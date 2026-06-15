@@ -1,0 +1,63 @@
+{
+  "id": "lab5-t06",
+  "title": "Dual of a 3-Constraint Maximization LP",
+  "lab": "lab5",
+  "labTitle": "Linear Duality, Linear Optimization Solution Methods",
+  "topic": "duality",
+  "type": "fill-in-blank",
+  "difficulty": "medium",
+  "concepts": ["dual-problem", "dual-variables", "primal-dual", "linear-duality"],
+  "estimatedMinutes": 18,
+  "problem": "A gym maximizes membership revenue: $\\max\\; 80x_1 + 120x_2$ (basic/premium plans) subject to $2x_1 + 3x_2 \\le 600$ (trainer hours), $x_1 + 2x_2 \\le 300$ (equipment slots), $x_1 + x_2 \\le 220$ (locker rooms). The dual introduces $\\lambda_1, \\lambda_2, \\lambda_3 \\ge 0$ for each constraint. Dual: $\\min\\; 600\\lambda_1 + 300\\lambda_2 + 220\\lambda_3$ subject to $A^T\\lambda \\ge c$. Fill in the dual constraint expressions.",
+  "formulation": {
+    "variables": "$\\lambda_1 \\ge 0$ (trainers); $\\lambda_2 \\ge 0$ (equipment); $\\lambda_3 \\ge 0$ (lockers).",
+    "objective": "$\\min\\; 600\\lambda_1 + 300\\lambda_2 + 220\\lambda_3$",
+    "constraints": "$2\\lambda_1 + \\lambda_2 + \\lambda_3 \\ge 80$ (for $x_1$); $\\; 3\\lambda_1 + 2\\lambda_2 + \\lambda_3 \\ge 120$ (for $x_2$).",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Gym Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)   # trainers dual\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)   # equipment dual\nm.l3 = pyo.Var(domain=pyo.NonNegativeReals)   # lockers dual\n\nm.obj = pyo.Objective(\n    expr=600*m.l1 + 300*m.l2 + 220*m.l3,\n    sense=pyo.minimize\n)\n\n# Dual constraint for x1: coefficients of x1 are (2, 1, 1); primal obj coeff = 80\nm.c1 = pyo.Constraint(expr=___ * m.l1 + ___ * m.l2 + ___ * m.l3 >= ___)  # BLANK_1..4\n\n# Dual constraint for x2: coefficients of x2 are (3, 2, 1); primal obj coeff = 120\nm.c2 = pyo.Constraint(expr=___ * m.l1 + ___ * m.l2 + ___ * m.l3 >= ___)  # BLANK_5..8\n\nSOLVER.solve(m)\nprint(\"l1={:.3f} l2={:.3f} l3={:.3f}\".format(\n    pyo.value(m.l1), pyo.value(m.l2), pyo.value(m.l3)))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+  "blanks": [
+    {"id": "BLANK_1", "label": "x1 coeff in trainer constraint", "answer": "2", "acceptable": ["2", "2.0"]},
+    {"id": "BLANK_2", "label": "x1 coeff in equipment constraint", "answer": "1", "acceptable": ["1", "1.0"]},
+    {"id": "BLANK_3", "label": "x1 coeff in locker constraint", "answer": "1", "acceptable": ["1", "1.0"]},
+    {"id": "BLANK_4", "label": "Primal obj coeff of x1", "answer": "80", "acceptable": ["80", "80.0"]},
+    {"id": "BLANK_5", "label": "x2 coeff in trainer constraint", "answer": "3", "acceptable": ["3", "3.0"]},
+    {"id": "BLANK_6", "label": "x2 coeff in equipment constraint", "answer": "2", "acceptable": ["2", "2.0"]},
+    {"id": "BLANK_7", "label": "x2 coeff in locker constraint", "answer": "1", "acceptable": ["1", "1.0"]},
+    {"id": "BLANK_8", "label": "Primal obj coeff of x2", "answer": "120", "acceptable": ["120", "120.0"]}
+  ],
+  "tips": [
+    "Read each variable's column from the primal A matrix — that column becomes the lambda coefficients in that variable's dual constraint.",
+    "The primal has 3 constraints, so the dual has 3 variables.",
+    "The primal has 2 variables, so the dual has 2 constraints."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "For each primal variable x_j, write one dual constraint. The lambda coefficients are x_j's column in A. The RHS is the primal objective coefficient of x_j."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "x1 column of A: (2, 1, 1). c1 = 80. So: 2*l1 + 1*l2 + 1*l3 >= 80. x2 column: (3, 2, 1). c2 = 120."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "c1: 2*m.l1 + 1*m.l2 + 1*m.l3 >= 80; c2: 3*m.l1 + 2*m.l2 + 1*m.l3 >= 120."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "BLANK_1-4 = 2,1,1,80; BLANK_5-8 = 3,2,1,120."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Gym Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)\nm.l3 = pyo.Var(domain=pyo.NonNegativeReals)\n\nm.obj = pyo.Objective(\n    expr=600*m.l1 + 300*m.l2 + 220*m.l3,\n    sense=pyo.minimize\n)\n\nm.c1 = pyo.Constraint(expr=2*m.l1 + 1*m.l2 + 1*m.l3 >= 80)\nm.c2 = pyo.Constraint(expr=3*m.l1 + 2*m.l2 + 1*m.l3 >= 120)\n\nSOLVER.solve(m)\nprint(\"l1={:.3f} l2={:.3f} l3={:.3f}\".format(\n    pyo.value(m.l1), pyo.value(m.l2), pyo.value(m.l3)))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+  "explanation": "With 3 primal constraints, the dual has 3 variables (l1, l2, l3). With 2 primal variables, the dual has 2 constraints. The dual constraint for x_j is the dot product of x_j's column in A with lambda, required to be >= the primal objective coefficient of x_j. This structure is mechanical once you identify the A matrix and the c vector from the primal problem.",
+  "professor": {
+    "originalLabReference": "Lab 5, Task 1-4 - Dual problem construction (extended to 3-constraint primal)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

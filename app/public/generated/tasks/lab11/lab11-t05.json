@@ -1,0 +1,56 @@
+{
+  "id": "lab11-t05",
+  "title": "Debug: Wrong Solver for a Quadratic Model",
+  "lab": "lab11",
+  "labTitle": "Convex Optimization Introduction, Modeling and Verification",
+  "topic": "convex-optimization",
+  "type": "debugging",
+  "difficulty": "medium",
+  "concepts": [
+    "ipopt-solver",
+    "quadratic-objective",
+    "nonlinear-objective"
+  ],
+  "estimatedMinutes": 12,
+  "problem": "A student minimizes a **quadratic** support-staffing cost but the model fails to solve (HiGHS rejects the nonlinear objective). There are **two issues**: the wrong solver is selected, and the squared term is written with `^` (which is XOR in Python) instead of `**`. Fix both so the convex model solves.",
+  "formulation": {
+    "variables": "$h \\ge 0$: support hours staffed.",
+    "objective": "$\\min\\; 0.5(h - 40)^2$ (penalty for deviating from a 40-hour target)",
+    "constraints": "$h \\ge 10$ (minimum coverage).",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\n# BUG 1: HiGHS cannot handle a nonlinear (quadratic) objective\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Support Hours\")\n\nm.h = pyo.Var(bounds=(10, None))\n\n@m.Objective(sense=pyo.minimize)\ndef penalty(mm):\n    return 0.5 * (mm.h - 40)^2       # BUG 2: '^' is not 'to the power'\n\nSOLVER.solve(m)\nprint(m.h())",
+  "tips": [
+    "Quadratic/nonlinear objectives need a nonlinear solver such as ipopt.",
+    "In Python, 'a ** 2' is power; 'a ^ 2' is bitwise XOR."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Two things block this: the solver can't handle nonlinearity, and one operator means the wrong thing in Python."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Objective 0.5*(h - 40)^2 is convex; it just needs the correct power operator and a nonlinear solver."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Use SolverFactory(\"ipopt\") and write (mm.h - 40)**2."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "SOLVER = pyo.SolverFactory(\"ipopt\"); return 0.5 * (mm.h - 40)**2."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"ipopt\")\nm = pyo.ConcreteModel(\"Support Hours\")\n\nm.h = pyo.Var(bounds=(10, None))\n\n@m.Objective(sense=pyo.minimize)\ndef penalty(mm):\n    return 0.5 * (mm.h - 40)**2\n\nSOLVER.solve(m)\nprint(m.h())",
+  "explanation": "Two distinct bugs. First, HiGHS (appsi_highs) only solves linear and mixed-integer-linear models; a squared term makes the objective nonlinear, so the convex problem must go to a nonlinear solver like ipopt. Second, Python's `^` operator is bitwise XOR, not exponentiation; the squared penalty must use `**`. With both corrected, the strictly convex penalty 0.5(h - 40)^2 is minimized at h = 40, which satisfies the h >= 10 coverage bound.",
+  "professor": {
+    "originalLabReference": "Lab 11, Task 3 - Student Support Hours Allocation (quadratic penalty; solver choice)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

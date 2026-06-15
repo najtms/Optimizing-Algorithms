@@ -1,0 +1,58 @@
+{
+  "id": "lab4-t02",
+  "title": "Convert to Canonical Form",
+  "lab": "lab4",
+  "labTitle": "Linear Optimization Formulation, Modeling Techniques",
+  "topic": "linear-optimization",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": [
+    "canonical-form",
+    "standard-form",
+    "modeling-techniques",
+    "linear-program"
+  ],
+  "estimatedMinutes": 16,
+  "problem": "A streaming service plans new features. The raw model is:\n\n**minimize** $\\; -5a - 8b$\n\nsubject to $\\; a + b \\ge 4$, $\\; 2a - b = 6$, $\\; a \\ge 0,\\; b\\ \\text{free}$.\n\nRewrite this LP in **canonical form** for a *maximization* problem: a maximization objective, all constraints as $\\le$, and all variables non-negative. State the transformed objective, constraints, and variable substitutions.",
+  "formulation": {
+    "variables": "$a \\ge 0$; $b$ free $\\to b = b^+ - b^-$ with $b^+, b^- \\ge 0$.",
+    "objective": "Convert min $-5a-8b$ to $\\max\\; \\_\\_\\_$",
+    "constraints": "Turn $\\ge$ into $\\le$ (multiply by $-1$); split the equality into two $\\le$ inequalities; substitute $b$.",
+    "sense": "maximize"
+  },
+  "starterCode": "# This is a pen-and-paper / formulation task. Fill in the canonical-form model.\n#\n# maximize:   ______________________________\n# subject to: ______________________________   (was a + b >= 4)\n#             ______________________________   (equality, half 1)\n#             ______________________________   (equality, half 2)\n#             a, b_plus, b_minus >= 0\n#\n# Optional: encode it in Pyomo to check it matches the original optimum.",
+  "tips": [
+    "max f = -min(-f): flipping the objective sign turns min into max.",
+    "A free variable becomes the difference of two non-negative variables.",
+    "An equality g = c is the pair g <= c and -g <= -c."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Canonical max form needs: a max objective, only <= constraints, and only non-negative variables. Handle each violation in turn."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Objective: maximize 5a + 8b. The >= becomes -(a+b) <= -4. The equality 2a - b = 6 becomes 2a - b <= 6 and -2a + b <= -6. Replace b with b+ - b-."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Declare a, b_plus, b_minus as NonNegativeReals; everywhere b appeared use (b_plus - b_minus)."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "max 5a + 8(b+ - b-); s.t. -(a + b+ - b-) <= -4; 2a - (b+ - b-) <= 6; -(2a - (b+ - b-)) <= -6; a, b+, b- >= 0."
+    }
+  ],
+  "solution": "Canonical (maximization) form:\n\nmaximize   5a + 8(b_plus - b_minus)\nsubject to -(a + b_plus - b_minus) <= -4\n           2a - (b_plus - b_minus) <= 6\n           -(2a - (b_plus - b_minus)) <= -6\n           a, b_plus, b_minus >= 0\n\nPyomo check (should match the original objective at optimum):\n\nimport pyomo.environ as pyo\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel()\nm.a = pyo.Var(domain=pyo.NonNegativeReals)\nm.bp = pyo.Var(domain=pyo.NonNegativeReals)\nm.bn = pyo.Var(domain=pyo.NonNegativeReals)\n@m.Objective(sense=pyo.maximize)\ndef obj(mm):\n    return 5*mm.a + 8*(mm.bp - mm.bn)\n@m.Constraint()\ndef c1(mm):\n    return -(mm.a + mm.bp - mm.bn) <= -4\n@m.Constraint()\ndef c2(mm):\n    return 2*mm.a - (mm.bp - mm.bn) <= 6\n@m.Constraint()\ndef c3(mm):\n    return -(2*mm.a - (mm.bp - mm.bn)) <= -6\nSOLVER.solve(m)",
+  "explanation": "Canonical form standardizes every LP so methods and duality can be applied uniformly. Three rules are used: (1) min f equals max -f, so the signs flip; (2) a >= constraint is multiplied by -1 to become <=; (3) an equality is two opposing <= inequalities; and a free variable is split into the difference of two non-negative parts. The transformed model has the same optimal point, just expressed in the standardized shape.",
+  "professor": {
+    "originalLabReference": "Lab 4, Task 2 - Mobile App Feature Development (Canonical Form Required)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

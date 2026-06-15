@@ -1,0 +1,47 @@
+{
+  "id": "lab6-t09",
+  "title": "Reading pyo.Param Values After Solve",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "theory-quiz",
+  "difficulty": "medium",
+  "concepts": ["pyo.Param", "pyo.value", "post-solve", "indexed-model"],
+  "estimatedMinutes": 7,
+  "problem": "After solving a model with `m.profit = pyo.Param(m.P, initialize=data['profit'].to_dict())`, you want to print each product's profit value. Which code snippet is correct?",
+  "formulation": {
+    "variables": "N/A",
+    "objective": "N/A",
+    "constraints": "N/A",
+    "sense": "N/A"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "for p in m.P: print(pyo.value(m.profit[p]))",
+      "for p in m.P: print(m.profit[p]())",
+      "for p in m.P: print(m.profit.value)",
+      "print(data['profit'].values)  # read from DataFrame directly, Param has no .value"
+    ],
+    "answer": 0,
+    "rationale": "pyo.value(expr) is the correct way to extract a numeric value from any Pyomo component including Param. Option B uses calling syntax () which works for Var but not Param in all Pyomo versions. Option C accesses a non-existent .value attribute on an indexed Param. Option D bypasses the model entirely."
+  },
+  "tips": [
+    "pyo.value() works on Var, Param, Objective, and arithmetic expressions.",
+    "Calling () works reliably for pyo.Var but is not guaranteed for pyo.Param.",
+    "Always use pyo.value() for portable code."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "pyo.value(m.profit[p]) extracts the numeric value of the Param for element p. This is the same pattern used for Var and Objective."},
+    {"level": 2, "type": "mathematical", "text": "Params are constants — they don't change after solve. pyo.value() reads their stored value."},
+    {"level": 3, "type": "pyomo", "text": "pyo.value(m.profit[p]) is the safe, portable pattern across all Pyomo versions."},
+    {"level": 4, "type": "almost-complete", "text": "Option 1 (pyo.value) is correct."}
+  ],
+  "solution": "Correct answer: option 1. Use pyo.value(m.profit[p]) to read indexed Param values.",
+  "explanation": "pyo.value() is the canonical way to extract numeric values from any Pyomo component. For Var, m.x[i]() and pyo.value(m.x[i]) both work. For Param, pyo.value(m.profit[p]) is reliable; the () calling syntax is not consistently implemented for Param across Pyomo versions. Option C (m.profit.value) would only make sense for a scalar Param, not an indexed one. Reading from the original DataFrame (option D) is reasonable for parameters but sidesteps the model abstraction — in more complex models, Params may be modified or derived, so reading from the model is safer.",
+  "professor": {
+    "originalLabReference": "Lab 6, general coding pattern - post-solve result extraction with pyo.value()",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

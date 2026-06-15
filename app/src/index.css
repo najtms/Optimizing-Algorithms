@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+    @apply dark:bg-gray-950 dark:text-gray-100;
+  }
+}
+
+.katex-display {
+  @apply my-3 overflow-x-auto;
+}
+
+.monaco-container {
+  height: 480px;
+}
+

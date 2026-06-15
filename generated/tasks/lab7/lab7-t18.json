@@ -1,0 +1,37 @@
+{
+  "id": "lab7-t18",
+  "title": "Multi-Product Setup Costs: Indexed Binary + Continuous",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "complete-formulation",
+  "difficulty": "hard",
+  "concepts": ["binary-variable", "fixed-cost", "indexed-MILP", "setup-cost"],
+  "estimatedMinutes": 30,
+  "problem": "A manufacturer can produce 4 products. Each has a fixed setup cost (if produced at all), a variable profit per unit, and a max capacity. Decide which products to produce and how many units to maximize net profit (variable profit minus setup costs). Use indexed binary (y) and continuous (x) variables.",
+  "formulation": {
+    "variables": "$y_i \\in \\{0,1\\}$: produce product $i$; $x_i \\ge 0$: units of $i$.",
+    "objective": "$\\max \\sum_i (profit_i \\cdot x_i - setup_i \\cdot y_i)$",
+    "constraints": "$x_i \\le cap_i \\cdot y_i \\;\\forall i$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nproducts = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\"]\nprofit = {\"Alpha\": 12, \"Beta\": 18, \"Gamma\": 9,  \"Delta\": 22}\nsetup  = {\"Alpha\": 400,\"Beta\": 600,\"Gamma\": 250,\"Delta\": 900}\ncap    = {\"Alpha\": 80, \"Beta\": 60, \"Gamma\": 120,\"Delta\": 50}\n\nm = pyo.ConcreteModel(\"MultiSetup\")\n\n# COMPLETE THIS MODEL\n# y[i] binary, x[i] continuous\n# Link: x[i] <= cap[i]*y[i]\n# Objective: sum(profit[i]*x[i] - setup[i]*y[i])\n\nSOLVER.solve(m)\nfor p in m.P:\n    if pyo.value(m.y[p]) > 0.5:\n        print(f\"{p}: {pyo.value(m.x[p]):.0f} units (setup cost ${setup[p]})\")\nprint(\"Net profit: $\", round(pyo.value(m.obj), 2))",
+  "tips": [
+    "Both y and x must be indexed on the same set m.P.",
+    "Link: x[i] <= cap[i]*y[i] forces x[i]=0 when product is not produced.",
+    "Objective subtracts setup costs from variable profit — setup is a sunk cost when y=1."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "m.P = pyo.Set. m.y = pyo.Var(m.P, domain=pyo.Binary). m.x = pyo.Var(m.P, domain=pyo.NonNegativeReals). One indexed link constraint. Objective has two terms per product."},
+    {"level": 2, "type": "mathematical", "text": "Link: @m.Constraint(m.P) def link(mm,i): return mm.x[i] <= mm.cap[i]*mm.y[i]. Obj: sum(mm.profit[i]*mm.x[i] - mm.setup[i]*mm.y[i])."},
+    {"level": 3, "type": "pyomo", "text": "Three Params (profit, setup, cap); two Vars (y Binary, x NonNegativeReals); one @m.Constraint(m.P); one objective."},
+    {"level": 4, "type": "almost-complete", "text": "Follow the warehouse pattern from lab7-t11: Params + indexed Binary y + continuous x + link constraint."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nproducts = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\"]\nprofit = {\"Alpha\": 12, \"Beta\": 18, \"Gamma\": 9,  \"Delta\": 22}\nsetup  = {\"Alpha\": 400,\"Beta\": 600,\"Gamma\": 250,\"Delta\": 900}\ncap    = {\"Alpha\": 80, \"Beta\": 60, \"Gamma\": 120,\"Delta\": 50}\n\nm = pyo.ConcreteModel(\"MultiSetup\")\nm.P      = pyo.Set(initialize=products)\nm.profit = pyo.Param(m.P, initialize=profit)\nm.setup  = pyo.Param(m.P, initialize=setup)\nm.cap    = pyo.Param(m.P, initialize=cap)\n\nm.y = pyo.Var(m.P, domain=pyo.Binary)\nm.x = pyo.Var(m.P, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef obj(mm):\n    return sum(mm.profit[i]*mm.x[i] - mm.setup[i]*mm.y[i] for i in mm.P)\n\n@m.Constraint(m.P)\ndef link(mm, i):\n    return mm.x[i] <= mm.cap[i] * mm.y[i]\n\nSOLVER.solve(m)\nfor p in m.P:\n    if pyo.value(m.y[p]) > 0.5:\n        print(f\"{p}: {pyo.value(m.x[p]):.0f} units (setup cost ${setup[p]})\")\nprint(\"Net profit: $\", round(pyo.value(m.obj), 2))",
+  "explanation": "This is the canonical fixed-cost MILP structure. For each product, the binary y[i] controls whether the setup is paid and whether production is allowed. The link x[i] <= cap[i]*y[i] ensures no production without paying setup. The objective subtracts setup costs from variable profit. Products with high profit/setup ratios and high capacity will be selected first. Delta ($22/unit, 50 units max = $1100 variable, -$900 setup = $200 net) versus Gamma ($9/unit, 120 units = $1080 variable, -$250 setup = $830 net) — the solver picks optimally by solving the MILP.",
+  "professor": {
+    "originalLabReference": "Lab 7, Task 3 - Fixed + Variable Cost pattern generalized to indexed multi-product MILP",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

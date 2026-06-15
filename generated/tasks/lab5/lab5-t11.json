@@ -1,0 +1,46 @@
+{
+  "id": "lab5-t11",
+  "title": "Dual When Primal Is Unbounded",
+  "lab": "lab5",
+  "labTitle": "Linear Duality, Linear Optimization Solution Methods",
+  "topic": "duality",
+  "type": "theory-quiz",
+  "difficulty": "easy",
+  "concepts": ["duality", "unbounded", "infeasible", "primal-dual"],
+  "estimatedMinutes": 5,
+  "problem": "A maximization primal LP has no upper bound on its objective — the solver reports it is **unbounded**. What must be true about the dual problem?",
+  "formulation": {
+    "variables": "primal unbounded.",
+    "objective": "max → +∞",
+    "constraints": "(some feasible constraint set)",
+    "sense": "maximize"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "The dual must be infeasible — an unbounded primal implies an infeasible dual.",
+      "The dual is also unbounded in the same direction.",
+      "The dual has the same optimal value as the primal (strong duality).",
+      "The dual is always feasible regardless of the primal status."
+    ],
+    "answer": 0,
+    "rationale": "By weak duality, any dual feasible solution provides an upper bound on the primal objective. If the primal is unbounded (no finite upper bound), no such dual feasible solution can exist, so the dual must be infeasible."
+  },
+  "tips": [
+    "Weak duality: dual feasible → finite upper bound on primal max.",
+    "If primal is unbounded, no finite upper bound exists, so the dual has no feasible solution."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "If a dual feasible solution existed, it would provide a finite upper bound on the primal max. But the primal is unbounded (no finite bound). Contradiction."},
+    {"level": 2, "type": "mathematical", "text": "Weak duality: Z_primal <= W_dual for all feasible dual solutions. Unbounded primal means no finite W_dual can exist."},
+    {"level": 3, "type": "pyomo", "text": "If HiGHS says primal is unbounded, expect dual to be infeasible when solved separately."},
+    {"level": 4, "type": "almost-complete", "text": "The answer is option 1: dual must be infeasible."}
+  ],
+  "solution": "Correct answer: option 1. If the primal is unbounded, the dual must be infeasible. This follows from weak duality: any dual feasible solution would cap the primal objective from above, but an unbounded primal has no finite cap.",
+  "explanation": "The primal-dual relationship for LP has four cases: (1) both feasible → both have optimal solutions and their optima are equal (strong duality); (2) primal infeasible → dual is either infeasible or unbounded; (3) dual infeasible → primal is either infeasible or unbounded; (4) primal unbounded → dual must be infeasible. Case 4 follows directly from weak duality: if a dual feasible solution existed, it would bound the primal objective, contradicting unboundedness.",
+  "professor": {
+    "originalLabReference": "Lab 5, Task 1-4 - Dual problem construction (primal-dual status relationships)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

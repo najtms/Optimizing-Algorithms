@@ -1,0 +1,36 @@
+{
+  "id": "lab7-t09",
+  "title": "Debug: Big-M Link Constraint in Wrong Direction",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "debugging",
+  "difficulty": "medium",
+  "concepts": ["big-m", "binary-variable", "debugging", "link-constraint"],
+  "estimatedMinutes": 16,
+  "problem": "The workshop model below has **two bugs**: (1) the link constraint uses `>=` instead of `<=`, allowing participants even when the workshop is not organized, (2) the objective subtracts revenue instead of adding it. Fix both.",
+  "formulation": {
+    "variables": "$x \\ge 0$: participants; $y \\in \\{0,1\\}$: organize decision.",
+    "objective": "$\\max\\; 20x - 400y$",
+    "constraints": "$x \\le 80$; $x \\ge 50y$; $x \\le 80y$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Workshop\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.y = pyo.Var(domain=pyo.Binary)\n\nm.capacity  = pyo.Constraint(expr=m.x <= 80)\nm.min_part  = pyo.Constraint(expr=m.x >= 50 * m.y)\n\n# BUG 1: should be <= 80*y (link x to y), not >= 80*y\nm.link = pyo.Constraint(expr=m.x >= 80 * m.y)\n\n# BUG 2: should be +20*x (revenue), not -20*x\nm.obj = pyo.Objective(\n    expr=-20 * m.x - 400 * m.y,\n    sense=pyo.maximize\n)\n\nSOLVER.solve(m)\nprint(\"x =\", pyo.value(m.x))\nprint(\"y =\", pyo.value(m.y))\nprint(\"Profit =\", 20*pyo.value(m.x) - 400*pyo.value(m.y))",
+  "tips": [
+    "The link constraint x <= 80*y forces x=0 when y=0. Writing x >= 80*y does the opposite.",
+    "The objective is profit = revenue - fixed_cost = 20x - 400y; both signs must be correct."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Bug 1: x >= 80*y forces x to be at least 80 when y=1, but doesn't force x=0 when y=0. Need <=. Bug 2: -20*x reduces with more participants — revenue should be positive."},
+    {"level": 2, "type": "mathematical", "text": "Fix 1: m.x <= 80*m.y. Fix 2: expr = 20*m.x - 400*m.y."},
+    {"level": 3, "type": "pyomo", "text": "m.link: expr=m.x <= 80*m.y. m.obj: expr=20*m.x - 400*m.y."},
+    {"level": 4, "type": "almost-complete", "text": "Change >= to <= in link; change -20 to +20 in objective."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Workshop\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.y = pyo.Var(domain=pyo.Binary)\n\nm.capacity  = pyo.Constraint(expr=m.x <= 80)\nm.min_part  = pyo.Constraint(expr=m.x >= 50 * m.y)\nm.link      = pyo.Constraint(expr=m.x <= 80 * m.y)\n\nm.obj = pyo.Objective(\n    expr=20 * m.x - 400 * m.y,\n    sense=pyo.maximize\n)\n\nSOLVER.solve(m)\nprint(\"x =\", pyo.value(m.x))\nprint(\"y =\", pyo.value(m.y))\nprint(\"Profit =\", 20*pyo.value(m.x) - 400*pyo.value(m.y))",
+  "explanation": "Bug 1: The Big-M link constraint x <= M*y forces x=0 when y=0 (0 <= 0) and allows x up to M when y=1. Writing x >= M*y has the opposite effect — it forces x >= M when y=1 (forces full capacity) and only requires x >= 0 when y=0, which doesn't prevent participants from attending a cancelled workshop. Bug 2: Revenue is earned per participant, so it must be positive (+20*x). Writing -20*x makes the objective decrease with more participants, causing the solver to set x=0.",
+  "professor": {
+    "originalLabReference": "Lab 7, Task 2 - Optional Constraint / Big-M Workshop (link constraint and objective structure)",
+    "originalLabSolution": "m.link = pyo.Constraint(expr=m.x <= 80*m.y)\nm.obj = pyo.Objective(expr=20*m.x - 400*m.y, sense=pyo.maximize)",
+    "hasOriginalSolution": true
+  }
+}

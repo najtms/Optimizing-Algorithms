@@ -1,0 +1,78 @@
+{
+  "id": "lab11-t01",
+  "title": "Workload Balancing (Quadratic Congestion)",
+  "lab": "lab11",
+  "labTitle": "Convex Optimization Introduction, Modeling and Verification",
+  "topic": "convex-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "easy",
+  "concepts": [
+    "quadratic-objective",
+    "convex-function",
+    "ipopt-solver",
+    "nonlinear-objective"
+  ],
+  "estimatedMinutes": 14,
+  "problem": "A service routes **100 requests/second** across two servers, A and B. Congestion cost grows **quadratically** with each server's load: cost $= 0.01x_A^2 + 0.01x_B^2$. All requests must be served: $x_A + x_B = 100$. Choose the load split to **minimize total congestion cost**. (Because the objective is convex and the constraint linear, this is a convex program — solve it with the nonlinear solver `ipopt`.)",
+  "formulation": {
+    "variables": "$x_A, x_B \\ge 0$: requests/sec routed to each server.",
+    "objective": "$\\min\\; 0.01x_A^2 + 0.01x_B^2$",
+    "constraints": "$x_A + x_B = 100$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(___)       # BLANK_1: nonlinear solver name (string)\nm = pyo.ConcreteModel(\"Workload Balancing\")\n\nm.x_A = pyo.Var(domain=pyo.NonNegativeReals)\nm.x_B = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef congestion(mm):\n    return 0.01 * mm.x_A**2 + 0.01 * ___     # BLANK_2: mm.x_B squared\n\n@m.Constraint()\ndef serve_all(mm):\n    return mm.x_A + mm.x_B == 100\n\nSOLVER.solve(m)\nprint(m.x_A(), m.x_B())",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Nonlinear solver name",
+      "answer": "\"ipopt\"",
+      "acceptable": [
+        "\"ipopt\"",
+        "'ipopt'",
+        "ipopt"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Squared load of server B",
+      "answer": "mm.x_B**2",
+      "acceptable": [
+        "mm.x_B**2",
+        "mm.x_B ** 2"
+      ]
+    }
+  ],
+  "tips": [
+    "A squared cost penalizes imbalance, so the optimum spreads load evenly.",
+    "HiGHS is for linear/MILP; use ipopt for smooth nonlinear objectives."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Quadratic congestion punishes large loads more than small ones, so balancing the two servers reduces total cost."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Minimize 0.01(x_A^2 + x_B^2) subject to x_A + x_B = 100; by symmetry the optimum is x_A = x_B = 50."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Use SolverFactory(\"ipopt\") and write the second term as 0.01 * mm.x_B**2."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "BLANK_1 = \"ipopt\", BLANK_2 = mm.x_B**2."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"ipopt\")\nm = pyo.ConcreteModel(\"Workload Balancing\")\n\nm.x_A = pyo.Var(domain=pyo.NonNegativeReals)\nm.x_B = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef congestion(mm):\n    return 0.01 * mm.x_A**2 + 0.01 * mm.x_B**2\n\n@m.Constraint()\ndef serve_all(mm):\n    return mm.x_A + mm.x_B == 100\n\nSOLVER.solve(m)\nprint(m.x_A(), m.x_B())",
+  "explanation": "A sum of squares is a convex function, and a linear equality keeps the feasible set convex, so any local minimum is the global minimum. Quadratic penalties model congestion/fatigue where overloading one resource is disproportionately costly; minimizing them spreads the work, giving x_A = x_B = 50. The solver choice matters: HiGHS handles only linear/MILP models, while ipopt is an interior-point solver for smooth nonlinear (here convex) problems.",
+  "professor": {
+    "originalLabReference": "Lab 11, Task 2 - Delivery Workload Balancing (quadratic effort objective)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

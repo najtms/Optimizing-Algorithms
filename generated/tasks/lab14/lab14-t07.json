@@ -1,0 +1,47 @@
+{
+  "id": "lab14-t07",
+  "title": "Why an Auxiliary Variable? Convexification of 1/x",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "theory-quiz",
+  "difficulty": "easy",
+  "concepts": ["cvxpy", "auxiliary-variable", "convexification", "EOQ"],
+  "estimatedMinutes": 8,
+  "problem": "In Lab 14 EOQ models, we introduce an auxiliary variable y alongside the order quantity x, and then write the cone constraint cp.quad_over_lin(1.0, x) <= y. What is the primary reason for introducing y?",
+  "formulation": {
+    "variables": "x = order quantity, y = auxiliary",
+    "objective": "Understand the role of y in making the EOQ model solvable by CVXPY",
+    "constraints": "N/A",
+    "sense": "N/A"
+  },
+  "starterCode": "# No code to write — select the correct answer below.\n# Options:\n# (A) y stores the solution cost for printing\n# (B) y replaces 1/x so the objective stays linear and CVXPY can handle it\n# (C) y is a slack variable for the demand constraint\n# (D) y is required because CVXPY does not support nonneg=True alone",
+  "quiz": {
+    "choices": [
+      "y stores the solution cost for printing",
+      "y replaces 1/x so the objective stays linear and CVXPY can handle it",
+      "y is a slack variable for the demand constraint",
+      "y is required because CVXPY does not support nonneg=True alone"
+    ],
+    "answer": "y replaces 1/x so the objective stays linear and CVXPY can handle it",
+    "rationale": "The EOQ objective min hx/2 + cd/x is not convex-linear — it contains the nonlinear term cd/x. CVXPY requires DCP-compliant (disciplined convex programming) expressions. By introducing y>=1/x (enforced via the cone constraint), the objective becomes hx/2 + cdy, which is linear in (x,y). CVXPY can then solve this as a conic program."
+  },
+  "tips": [
+    "CVXPY needs DCP-compliant expressions — pure 1/x is not directly accepted as a convex term.",
+    "The cone constraint xy>=1 forces y=1/x at the optimum (it's tight).",
+    "Linearizing the objective via auxiliary variables is a standard conic reformulation trick."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "The objective min hx/2 + cd/x has 1/x which is nonlinear. CVXPY cannot handle this directly."},
+    {"level": 2, "type": "mathematical", "text": "Introducing y with xy>=1 means y>=1/x. The objective becomes hx/2 + cdy — now linear."},
+    {"level": 3, "type": "pyomo", "text": "Answer: B. y replaces 1/x so the objective stays linear."},
+    {"level": 4, "type": "almost-complete", "text": "Answer is B: y replaces 1/x so the objective stays linear and CVXPY can handle it."}
+  ],
+  "solution": "# Answer: B — y replaces 1/x so the objective stays linear and CVXPY can handle it\n#\n# The original EOQ objective is: min h*x/2 + c*d/x\n# The term c*d/x is nonlinear. CVXPY requires DCP-compliant expressions.\n#\n# Fix: introduce y >= 1/x (via cone constraint quad_over_lin(1,x)<=y)\n# Objective becomes: min h*x/2 + c*d*y  (linear!)\n# At the optimum, y = 1/x (cone is tight), so the models are equivalent.",
+  "explanation": "CVXPY enforces Disciplined Convex Programming (DCP) rules: every expression must be classifiable as convex or concave. The term cd/x (convex in x>0) is not representable directly in CVXPY's atom library. The standard conic reformulation introduces y as an upper bound on 1/x — the cone constraint cp.quad_over_lin(1,x)<=y enforces this. The objective then becomes linear in (x,y), which CVXPY handles natively. At the optimum, the cone constraint is tight (y* = 1/x*), so the solutions are identical.",
+  "professor": {
+    "originalLabReference": "Lab 14 — conceptual quiz on auxiliary variable",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

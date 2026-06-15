@@ -1,0 +1,86 @@
+{
+  "id": "lab4-t06",
+  "title": "Encoding a Range (Double-Sided) Constraint",
+  "lab": "lab4",
+  "labTitle": "Linear Optimization Formulation, Modeling Techniques",
+  "topic": "linear-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "easy",
+  "concepts": [
+    "range-constraint",
+    "modeling-techniques",
+    "linear-constraint",
+    "bounds"
+  ],
+  "estimatedMinutes": 10,
+  "problem": "A blending plant mixes two ingredients, **A** and **B** (in kg). The blend must contain **between 30 % and 60 %** of ingredient A by weight. The total batch size is fixed at **100 kg**: $x_A + x_B = 100$. Since the total is known, the percentage rule simplifies to $30 \\le x_A \\le 60$. Write the Pyomo constraints that encode the double-sided range for A and the equality for total batch size.",
+  "formulation": {
+    "variables": "$x_A, x_B \\ge 0$ (kg).",
+    "objective": "(feasibility / any cost objective)",
+    "constraints": "$30 \\le x_A \\le 60$; $\\; x_A + x_B = 100$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Blending\")\n\nmodel.xA = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.xB = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.minimize)\ndef dummy(m):\n    return m.xA + m.xB   # feasibility objective\n\n# Double-sided range: Pyomo accepts a 3-tuple (lower, expr, upper)\n@model.Constraint()\ndef a_range(m):\n    return ___, m.xA, ___   # BLANK_1, BLANK_2: (lower, expr, upper)\n\n@model.Constraint()\ndef batch(m):\n    return m.xA + m.xB == ___   # BLANK_3: total batch size\n\nSOLVER.solve(model)\nprint(\"xA =\", model.xA(), \"xB =\", model.xB())",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Lower bound for A (30 % of 100 kg)",
+      "answer": "30",
+      "acceptable": [
+        "30",
+        "30.0"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Upper bound for A (60 % of 100 kg)",
+      "answer": "60",
+      "acceptable": [
+        "60",
+        "60.0"
+      ]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "Total batch size",
+      "answer": "100",
+      "acceptable": [
+        "100",
+        "100.0"
+      ]
+    }
+  ],
+  "tips": [
+    "Pyomo accepts a 3-tuple (lower, expr, upper) for range constraints — more concise than two separate inequalities.",
+    "An equality constraint uses == in the return statement."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "A range constraint 30 <= xA <= 60 can be expressed as a 3-tuple (30, m.xA, 60) in Pyomo. What are the bounds here given a 100 kg total?"
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "30 % of 100 kg = 30; 60 % of 100 kg = 60. The equality is xA + xB = 100."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Return (30, m.xA, 60) for the range; return m.xA + m.xB == 100 for the batch equality."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "BLANK_1 = 30, BLANK_2 = 60, BLANK_3 = 100."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Blending\")\n\nmodel.xA = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.xB = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.minimize)\ndef dummy(m):\n    return m.xA + m.xB\n\n@model.Constraint()\ndef a_range(m):\n    return 30, m.xA, 60\n\n@model.Constraint()\ndef batch(m):\n    return m.xA + m.xB == 100\n\nSOLVER.solve(model)\nprint(\"xA =\", model.xA(), \"xB =\", model.xB())",
+  "explanation": "Pyomo supports a 3-tuple (lower, expression, upper) syntax for range constraints, which is more concise than writing two separate inequality constraints. The equality m.xA + m.xB == 100 uses == directly in the return statement. Since the total is fixed at 100 kg, the percentage range 30 %–60 % reduces to absolute values 30–60, which could alternatively be encoded as bounds on xA. The 3-tuple form is particularly useful when the expression inside is more complex than a single variable.",
+  "professor": {
+    "originalLabReference": "Lab 4, Task 2 - Mobile App Feature Development (range and equality constraints as canonical form modeling techniques)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

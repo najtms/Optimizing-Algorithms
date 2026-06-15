@@ -1,0 +1,37 @@
+{
+  "id": "lab7-t08",
+  "title": "Sprint Feature Selection: Knapsack MILP",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": ["binary-variable", "knapsack", "pyo.Binary", "indexed-MILP"],
+  "estimatedMinutes": 20,
+  "problem": "A product team must choose features for the next sprint. Each feature has a user value score, an implementation cost (story points), and a risk score. Budget: 30 story points. Risk ceiling: average risk score <= 3.5 (equivalently, sum(risk*x) <= 3.5 * total_selected). Maximize total user value. Use pyo.Binary variables.",
+  "formulation": {
+    "variables": "$x_i \\in \\{0,1\\}$: 1 if feature $i$ is selected.",
+    "objective": "$\\max \\sum_i value_i \\cdot x_i$",
+    "constraints": "$\\sum_i points_i \\cdot x_i \\le 30$; $\\sum_i risk_i \\cdot x_i \\le 3.5 \\sum_i x_i$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nfeatures = [\"Auth\", \"Search\", \"Dashboard\", \"API\", \"Notify\", \"Export\", \"Analytics\"]\nvalue  = {\"Auth\": 9,  \"Search\": 7,  \"Dashboard\": 10, \"API\": 8,  \"Notify\": 5,  \"Export\": 6,  \"Analytics\": 11}\npoints = {\"Auth\": 8,  \"Search\": 5,  \"Dashboard\": 12, \"API\": 10, \"Notify\": 3,  \"Export\": 4,  \"Analytics\": 13}\nrisk   = {\"Auth\": 2,  \"Search\": 1,  \"Dashboard\": 4,  \"API\": 3,  \"Notify\": 2,  \"Export\": 2,  \"Analytics\": 5}\n\nm = pyo.ConcreteModel(\"SprintPlanning\")\n\n# COMPLETE THIS MODEL\n# Define m.F (Set), m.x (Binary Var), objective, sprint budget constraint, risk constraint\n\nSOLVER.solve(m)\nselected = [f for f in m.F if pyo.value(m.x[f]) > 0.5]\nprint(\"Selected:\", selected)\nprint(\"Total value:\", sum(value[f] for f in selected))\nprint(\"Total points:\", sum(points[f] for f in selected))",
+  "tips": [
+    "pyo.Binary is the correct domain for select/don't-select decisions.",
+    "The risk constraint can be rewritten as: sum(risk*x - 3.5*x) <= 0.",
+    "Read pyo.value(m.x[f]) > 0.5 to check if a binary variable is selected."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "m.F = pyo.Set; m.x = pyo.Var(m.F, domain=pyo.Binary). Objective maximizes sum(value*x). Two constraints: budget and risk average."},
+    {"level": 2, "type": "mathematical", "text": "Risk constraint: sum(risk[i]*x[i]) <= 3.5*sum(x[i]), i.e., sum((risk[i]-3.5)*x[i]) <= 0."},
+    {"level": 3, "type": "pyomo", "text": "m.risk_con = pyo.Constraint(expr=sum((risk[f]-3.5)*m.x[f] for f in m.F) <= 0)"},
+    {"level": 4, "type": "almost-complete", "text": "Two constraints: sum(points*x)<=30, sum((risk-3.5)*x)<=0. Objective: sum(value*x). Var: pyo.Binary."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nfeatures = [\"Auth\", \"Search\", \"Dashboard\", \"API\", \"Notify\", \"Export\", \"Analytics\"]\nvalue  = {\"Auth\": 9,  \"Search\": 7,  \"Dashboard\": 10, \"API\": 8,  \"Notify\": 5,  \"Export\": 6,  \"Analytics\": 11}\npoints = {\"Auth\": 8,  \"Search\": 5,  \"Dashboard\": 12, \"API\": 10, \"Notify\": 3,  \"Export\": 4,  \"Analytics\": 13}\nrisk   = {\"Auth\": 2,  \"Search\": 1,  \"Dashboard\": 4,  \"API\": 3,  \"Notify\": 2,  \"Export\": 2,  \"Analytics\": 5}\n\nm = pyo.ConcreteModel(\"SprintPlanning\")\nm.F = pyo.Set(initialize=features)\nm.x = pyo.Var(m.F, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(value[f] * m.x[f] for f in m.F),\n    sense=pyo.maximize\n)\n\nm.budget = pyo.Constraint(\n    expr=sum(points[f] * m.x[f] for f in m.F) <= 30\n)\n\nm.risk_con = pyo.Constraint(\n    expr=sum((risk[f] - 3.5) * m.x[f] for f in m.F) <= 0\n)\n\nSOLVER.solve(m)\nselected = [f for f in m.F if pyo.value(m.x[f]) > 0.5]\nprint(\"Selected:\", selected)\nprint(\"Total value:\", sum(value[f] for f in selected))\nprint(\"Total points:\", sum(points[f] for f in selected))",
+  "explanation": "The knapsack pattern extends naturally to multiple constraints. Here, besides the story-points budget, there is a risk ceiling expressed as an average: sum(risk*x) / sum(x) <= 3.5. Since dividing by sum(x) is nonlinear, we rearrange to sum((risk-3.5)*x) <= 0, which is linear and valid for MILP. The binary variables x[f] are 1 if the feature is selected, 0 otherwise. Reading results with pyo.value(m.x[f]) > 0.5 handles any tiny floating-point imprecision in the solver's binary output.",
+  "professor": {
+    "originalLabReference": "Lab 7, Example 3 + Task 5 - Knapsack Feature Selection (binary indexed model pattern)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

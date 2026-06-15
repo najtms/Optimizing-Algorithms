@@ -1,0 +1,58 @@
+{
+  "id": "lab4-t11",
+  "title": "Fuel Blending with Proportion Constraints",
+  "lab": "lab4",
+  "labTitle": "Linear Optimization Formulation, Modeling Techniques",
+  "topic": "linear-optimization",
+  "type": "complete-formulation",
+  "difficulty": "hard",
+  "concepts": [
+    "blending-constraints",
+    "modeling-techniques",
+    "linear-program",
+    "linear-constraint"
+  ],
+  "estimatedMinutes": 25,
+  "problem": "A refinery blends three crude inputs — **A**, **B**, **C** — to produce **1,000 barrels** of fuel. Cost per barrel: A=€30, B=€20, C=€25. Quality rules: the blend must contain **at most 40 %** of A ($x_A \\le 400$); **at least 25 %** of B ($x_B \\ge 250$); and the combined share of A and C must be **at most 60 %** ($x_A + x_C \\le 600$). **Minimize blending cost.** Write the complete Pyomo model.",
+  "formulation": {
+    "variables": "$x_A, x_B, x_C \\ge 0$ (barrels).",
+    "objective": "$\\min\\; 30x_A + 20x_B + 25x_C$",
+    "constraints": "$x_A + x_B + x_C = 1000$; $\\; x_A \\le 400$; $\\; x_B \\ge 250$; $\\; x_A + x_C \\le 600$; $\\; x_{i} \\ge 0$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Fuel Blending\")\n\nmodel.xA = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.xB = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.xC = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.minimize)\ndef cost(m):\n    return ___   # COMPLETE: weighted blending cost\n\n@model.Constraint()\ndef total(m):\n    return ___   # COMPLETE: must produce exactly 1000 barrels\n\n@model.Constraint()\ndef max_A(m):\n    return ___   # COMPLETE: A <= 40% of total\n\n@model.Constraint()\ndef min_B(m):\n    return ___   # COMPLETE: B >= 25% of total\n\n@model.Constraint()\ndef max_AC(m):\n    return ___   # COMPLETE: A + C <= 60% of total\n\nSOLVER.solve(model)\nprint(\"xA=\", model.xA(), \"xB=\", model.xB(), \"xC=\", model.xC())",
+  "tips": [
+    "Since total is fixed at 1000, percentage constraints simplify to fixed RHS values.",
+    "The total constraint is an equality (==).",
+    "The A+C constraint couples two variables and cannot be expressed as individual bounds."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "With a fixed total of 1000 barrels, 40 % = 400, 25 % = 250, 60 % = 600. Percentage constraints become constants."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "cost = 30xA + 20xB + 25xC. total: xA+xB+xC = 1000. max_A: xA <= 400. min_B: xB >= 250. max_AC: xA+xC <= 600."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "cost returns 30*m.xA + 20*m.xB + 25*m.xC; total returns m.xA + m.xB + m.xC == 1000; min_B returns m.xB >= 250."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "cost: 30*m.xA + 20*m.xB + 25*m.xC; total: == 1000; max_A: m.xA <= 400; min_B: m.xB >= 250; max_AC: m.xA + m.xC <= 600."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Fuel Blending\")\n\nmodel.xA = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.xB = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.xC = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.minimize)\ndef cost(m):\n    return 30 * m.xA + 20 * m.xB + 25 * m.xC\n\n@model.Constraint()\ndef total(m):\n    return m.xA + m.xB + m.xC == 1000\n\n@model.Constraint()\ndef max_A(m):\n    return m.xA <= 400\n\n@model.Constraint()\ndef min_B(m):\n    return m.xB >= 250\n\n@model.Constraint()\ndef max_AC(m):\n    return m.xA + m.xC <= 600\n\nSOLVER.solve(model)\nprint(\"xA=\", model.xA(), \"xB=\", model.xB(), \"xC=\", model.xC())",
+  "explanation": "Blending problems are a classic LP application. The fixed total (1000 barrels) is an equality constraint — unusual compared to most <= constraints in these labs. Percentage constraints simplify to absolute barrel counts when the total is fixed. The A+C constraint couples two variables and cannot be expressed as individual bounds. Because B is cheapest at €20/barrel and has a minimum floor of 250, the optimizer will tend to maximize B's share; the A cap and A+C cap limit the more and moderately expensive options. The optimal blend will typically saturate one or more constraints.",
+  "professor": {
+    "originalLabReference": "Lab 4, Task 2 - Mobile App Feature Development (blending/proportion constraints as a modeling technique variant)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

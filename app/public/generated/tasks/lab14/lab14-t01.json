@@ -1,0 +1,54 @@
+{
+  "id": "lab14-t01",
+  "title": "USB Inventory: EOQ with Rotated Cone",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "easy",
+  "concepts": ["cvxpy", "quad_over_lin", "EOQ", "rotated-cone"],
+  "estimatedMinutes": 15,
+  "problem": "An IT department orders USB drives (h=0.75, c=500, d=10000). The EOQ problem: min hx/2 + cdy subject to xy≥1, x,y≥0. Fill in the cone constraint expression and the solver call.",
+  "formulation": {
+    "variables": "$x \\ge 0$: order quantity; $y \\ge 0$: auxiliary ($y = 1/x$ at optimum).",
+    "objective": "$\\min\\; \\frac{hx}{2} + cdy$",
+    "constraints": "$xy \\ge 1$ (rotated quadratic cone).",
+    "sense": "minimize"
+  },
+  "starterCode": "import cvxpy as cp\nimport numpy as np\n\nh = 0.75\nc = 500.0\nd = 10000.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\n# Rotated cone: xy >= 1  <=>  1/x <= y  <=>  quad_over_lin(1, x) <= y\nconstraints = [___ <= y]  # BLANK_1: cone constraint expression\n\nobjective = cp.Minimize(h * x / 2 + c * d * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=___)    # BLANK_2: CLARABEL solver\n\nprint(f\"x* = {x.value:.2f} USB drives\")\nprint(f\"Min cost = {prob.value:.2f}\")\nprint(f\"Analytical check: {np.sqrt(2*c*d/h):.2f}\")",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Cone constraint: 1/x represented via quad_over_lin",
+      "answer": "cp.quad_over_lin(1.0, x)",
+      "acceptable": [
+        "cp.quad_over_lin(1.0, x)",
+        "cp.quad_over_lin(1, x)"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "CLARABEL solver constant",
+      "answer": "cp.CLARABEL",
+      "acceptable": ["cp.CLARABEL"]
+    }
+  ],
+  "tips": [
+    "cp.quad_over_lin(a, b) computes a²/b. Use a=1 to get 1²/x = 1/x.",
+    "The cone constraint 1/x <= y is equivalent to xy >= 1.",
+    "Always pass solver=cp.CLARABEL to prob.solve() in this lab."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "We need 1/x <= y. The function quad_over_lin(1, x) = 1²/x = 1/x. So the constraint is cp.quad_over_lin(1.0, x) <= y."},
+    {"level": 2, "type": "mathematical", "text": "quad_over_lin(a,b) = a²/b. With a=1,b=x: 1/x. Constraint: cp.quad_over_lin(1.0,x) <= y."},
+    {"level": 3, "type": "pyomo", "text": "BLANK_1 = cp.quad_over_lin(1.0, x). BLANK_2 = cp.CLARABEL."},
+    {"level": 4, "type": "almost-complete", "text": "BLANK_1=cp.quad_over_lin(1.0, x); BLANK_2=cp.CLARABEL."}
+  ],
+  "solution": "import cvxpy as cp\nimport numpy as np\n\nh = 0.75\nc = 500.0\nd = 10000.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\nconstraints = [cp.quad_over_lin(1.0, x) <= y]\n\nobjective = cp.Minimize(h * x / 2 + c * d * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x* = {x.value:.2f} USB drives\")\nprint(f\"Min cost = {prob.value:.2f}\")\nprint(f\"Analytical check: {np.sqrt(2*c*d/h):.2f}\")",
+  "explanation": "The EOQ objective min hx/2 + cd/x is nonlinear due to 1/x. To make it conic-compatible, introduce y=1/x as an auxiliary variable so the objective becomes linear: hx/2 + cdy. The constraint xy>=1 (equivalently 1/x<=y) is expressed as cp.quad_over_lin(1.0, x) <= y, because quad_over_lin(1,x)=1/x. At the optimum, y=1/x* is tight. The analytical EOQ formula gives x*=sqrt(2cd/h)≈3651 units.",
+  "professor": {
+    "originalLabReference": "Lab 14, Task 1 - USB Drive Inventory Optimization (FOCUS)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

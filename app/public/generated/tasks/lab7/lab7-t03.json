@@ -1,0 +1,74 @@
+{
+  "id": "lab7-t03",
+  "title": "Fixed + Variable Cost (3D-Print Batch)",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "medium",
+  "concepts": [
+    "fixed-cost",
+    "binary-variable",
+    "big-m"
+  ],
+  "estimatedMinutes": 16,
+  "problem": "A workshop can 3D-print figurines. If it prints **0 figurines**, it pays **nothing**. If it prints **any positive number**, it first pays a **€100 machine setup**, plus €3 material per figurine. Each figurine sells for €8. The printer can make at most **70 per run**. Decide how many to print, $x$, to **maximize profit**, paying the setup cost only when printing.",
+  "formulation": {
+    "variables": "$z \\in \\{0,1\\}$ (setup incurred); $x \\ge 0$ figurines.",
+    "objective": "$\\max\\; 8x - 3x - 100z$",
+    "constraints": "Link production to setup: $x \\le 70z$ (so $x>0 \\Rightarrow z=1$).",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Fixed + Variable Cost\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.z = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    return 8 * mm.x - 3 * mm.x - ___ * mm.z     # BLANK_1: setup cost\n\n@m.Constraint()\ndef setup_link(mm):\n    return mm.x <= ___ * mm.z                    # BLANK_2: capacity * z\n\nSOLVER.solve(m)",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Fixed setup cost",
+      "answer": "100",
+      "acceptable": [
+        "100"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Max production (Big-M = capacity)",
+      "answer": "70",
+      "acceptable": [
+        "70"
+      ]
+    }
+  ],
+  "tips": [
+    "The setup cost multiplies the binary z, so it is charged only when z = 1.",
+    "x <= 70z forces z = 1 the moment x > 0."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Separate the one-time setup from the per-unit cost; the setup only applies if anything is produced."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Profit = 8x - 3x - 100z, with x <= 70z linking production to the setup decision."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Use 100 * mm.z for the setup term and mm.x <= 70 * mm.z to force the setup whenever x > 0."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "BLANK_1 = 100, BLANK_2 = 70."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Fixed + Variable Cost\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.z = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    return 8 * mm.x - 3 * mm.x - 100 * mm.z\n\n@m.Constraint()\ndef setup_link(mm):\n    return mm.x <= 70 * mm.z\n\nSOLVER.solve(m)",
+  "explanation": "Fixed-charge (setup) modeling splits cost into a one-time part and a per-unit part. The binary z carries the €100 setup, and the link x <= 70z (Big-M = the production capacity) guarantees that producing anything forces z = 1, so the setup is paid exactly when needed. Because the objective is being maximized, the solver will only set z = 1 if the resulting production is profitable enough to cover the €100 setup.",
+  "professor": {
+    "originalLabReference": "Lab 7, Task 3 - Fixed Cost + Variable Cost (Setup Cost), sell 7 / unit 3 / setup 120 / max 70",
+    "originalLabSolution": "def poster_production():\n    m = pyo.ConcreteModel(\"Fixed + Variable Cost\")\n    sell_price = 7; unit_cost = 3; setup_cost = 120; max_prod = 70\n    m.x = pyo.Var(domain=pyo.NonNegativeReals)\n    m.z = pyo.Var(domain=pyo.Binary)\n    @m.Objective(sense=pyo.maximize)\n    def profit(mm): return sell_price*mm.x - unit_cost*mm.x - setup_cost*mm.z\n    @m.Constraint()\n    def link(mm): return mm.x <= max_prod*mm.z\n    return m",
+    "hasOriginalSolution": true
+  }
+}

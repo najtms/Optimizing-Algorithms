@@ -1,0 +1,47 @@
+{
+  "id": "lab7-t24",
+  "title": "NonNegativeIntegers vs Binary: When to Use Which",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "theory-quiz",
+  "difficulty": "medium",
+  "concepts": ["pyo.NonNegativeIntegers", "pyo.Binary", "domain-selection", "MILP"],
+  "estimatedMinutes": 6,
+  "problem": "You are modeling two decisions: (A) how many boxes to ship (0, 1, 2, ... up to 50), (B) whether to open a warehouse (yes or no). Which Pyomo domains should you use?",
+  "formulation": {
+    "variables": "boxes shipped; warehouse open/closed.",
+    "objective": "N/A",
+    "constraints": "N/A",
+    "sense": "N/A"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "A: pyo.NonNegativeIntegers with bounds=(0,50); B: pyo.Binary — boxes need a counted integer, warehouse needs a yes/no switch.",
+      "A: pyo.Binary; B: pyo.NonNegativeIntegers — use binary for countable quantities and integers for switches.",
+      "Both: pyo.Binary — all MILP variables should be binary.",
+      "Both: pyo.NonNegativeIntegers — integers can represent both counts and yes/no (0 or 1)."
+    ],
+    "answer": 0,
+    "rationale": "pyo.NonNegativeIntegers is for countable quantities (0,1,2,...). pyo.Binary is for yes/no decisions restricted to {0,1}. While NonNegativeIntegers with bounds (0,1) is technically equivalent to Binary, pyo.Binary is the idiomatic choice for switch decisions. Mixing them up (option B) would allow boxes to be only 0 or 1 (not 2, 3, ...) and warehouse to be any non-negative integer."
+  },
+  "tips": [
+    "Use pyo.Binary for decisions that are yes/no, open/closed, selected/not-selected.",
+    "Use pyo.NonNegativeIntegers for quantities that must be whole numbers but can exceed 1.",
+    "Add bounds=(0, max_value) to cap NonNegativeIntegers variables."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Boxes: can be 0, 1, 2, ..., 50 → integer count. Warehouse: only 0 or 1 → binary switch."},
+    {"level": 2, "type": "mathematical", "text": "x_boxes ∈ Z, 0 <= x_boxes <= 50. y_warehouse ∈ {0, 1}."},
+    {"level": 3, "type": "pyomo", "text": "m.boxes = pyo.Var(bounds=(0,50), domain=pyo.NonNegativeIntegers). m.open = pyo.Var(domain=pyo.Binary)."},
+    {"level": 4, "type": "almost-complete", "text": "Option 1 is correct."}
+  ],
+  "solution": "Correct answer: option 1. pyo.NonNegativeIntegers for box counts (can be 0..50); pyo.Binary for the warehouse open/close switch (only 0 or 1).",
+  "explanation": "The choice of integer domain reflects the semantics of the decision. pyo.Binary is specifically for variables that encode a choice between two states — it's self-documenting and slightly more efficient for the solver. pyo.NonNegativeIntegers handles any non-negative whole number. Option D (both NonNegativeIntegers) is technically correct but non-idiomatic — binary decisions should use pyo.Binary for clarity. Option C (both Binary) is wrong because boxes can take values 2, 3, ..., 50, which Binary prohibits. In Pyomo: m.boxes = pyo.Var(bounds=(0,50), domain=pyo.NonNegativeIntegers); m.open = pyo.Var(domain=pyo.Binary).",
+  "professor": {
+    "originalLabReference": "Lab 7, Examples 1-3 — domain selection: pyo.NonNegativeIntegers (microchips) vs pyo.Binary (activation/assignment)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

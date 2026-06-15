@@ -1,0 +1,66 @@
+{
+  "id": "lab7-t05",
+  "title": "What Does Big-M Actually Do?",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "theory-quiz",
+  "difficulty": "medium",
+  "concepts": [
+    "big-m",
+    "binary-variable",
+    "indicator-constraint"
+  ],
+  "estimatedMinutes": 6,
+  "problem": "In a Big-M formulation such as $a \\ge 60 - M(1 - y)$ with binary $y$, why is it important to choose $M$ **as small as possible** while still valid?",
+  "formulation": {
+    "variables": "$y \\in \\{0,1\\}$, $a \\ge 0$.",
+    "objective": "n/a (conceptual).",
+    "constraints": "$a \\ge 60 - M(1 - y)$.",
+    "sense": "maximize"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "A smaller (but still valid) M gives a tighter LP relaxation, so branch-and-bound converges faster; an oversized M weakens the relaxation and can cause numerical issues.",
+      "A smaller M changes the optimal integer solution to a better one.",
+      "M must be small so the binary variable can become fractional.",
+      "The value of M has no effect; any large number works equally well."
+    ],
+    "answer": 0,
+    "rationale": "All sufficiently large M values give the same integer-feasible set, but smaller valid M values produce a tighter LP relaxation. Tighter relaxations mean fewer branch-and-bound nodes and better numerical conditioning."
+  },
+  "tips": [
+    "The integer solutions are the same for any valid M; the difference is in the relaxation.",
+    "Huge M values cause loose bounds and floating-point trouble."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Think about the LP relaxation that branch-and-bound solves at each node, not the final integer answer."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Any M >= (largest possible slack) is valid; the smallest such M makes the relaxed feasible region tightest."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "In the pop-up example M = 60 (the attendance minimum) is the natural tight value."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "The first option is correct."
+    }
+  ],
+  "solution": "Correct answer: option 1 — a smaller valid M tightens the LP relaxation, speeding branch-and-bound and improving numerical stability, without changing the integer-feasible set.",
+  "explanation": "Big-M constraints only need M large enough to deactivate the constraint when the binary is off. Every valid M yields the same set of integer solutions, but the solver works on LP relaxations where the binary may be fractional; an unnecessarily large M lets those relaxations drift far from the integer hull, producing weak bounds, more branching, and potential floating-point errors. The modeling discipline is therefore: pick the smallest M you can justify from the data.",
+  "professor": {
+    "originalLabReference": "Lab 7 - Big-M discussion across Tasks 2 and 4",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

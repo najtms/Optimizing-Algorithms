@@ -1,0 +1,66 @@
+{
+  "id": "lab7-t13",
+  "title": "Either-Or: Two Production Modes",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "medium",
+  "concepts": ["either-or", "binary-variable", "production-modes", "big-m"],
+  "estimatedMinutes": 18,
+  "problem": "A factory can run in one of two modes. Mode A (standard): produce 10–60 units/day at €5/unit cost. Mode B (intensive): produce 40–100 units/day at €8/unit cost. Revenue is €15/unit regardless. Use y=0 for Mode A, y=1 for Mode B. Fill in the three blanks to encode the mode-dependent production bounds.",
+  "formulation": {
+    "variables": "$x \\ge 0$: units produced; $y \\in \\{0,1\\}$: mode (0=A, 1=B).",
+    "objective": "$\\max\\; 15x - (5(1-y) + 8y)x = \\max\\; 15x - 5x + 3xy$",
+    "constraints": "$10(1-y) + 40y \\le x \\le 60(1-y) + 100y$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"ProductionMode\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.y = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    # Revenue 15/unit minus mode-dependent cost\n    # Mode A cost=5, Mode B cost=8\n    cost = 5*(1 - mm.y) + 8*mm.y\n    return (15 - cost) * mm.x\n\n@m.Constraint()\ndef lower_bound(mm):\n    # x >= 10 in Mode A (y=0), x >= 40 in Mode B (y=1)\n    return ___ <= mm.x  # BLANK_1: 10*(1-y) + 40*y\n\n@m.Constraint()\ndef upper_bound(mm):\n    # x <= 60 in Mode A, x <= 100 in Mode B\n    return mm.x <= ___  # BLANK_2: 60*(1-y) + 100*y\n\n# Force x=0 if somehow neither mode chosen (redundant safety)\n@m.Constraint()\ndef active(mm):\n    return mm.y <= ___  # BLANK_3: 1 (y is already binary, but show it explicitly)\n\nSOLVER.solve(m)\nmode = \"B\" if pyo.value(m.y) > 0.5 else \"A\"\nprint(f\"Mode {mode}: {pyo.value(m.x):.1f} units, profit={pyo.value(m.profit):.2f}\")",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Lower bound expression (mode-dependent)",
+      "answer": "10*(1 - mm.y) + 40*mm.y",
+      "acceptable": [
+        "10*(1 - mm.y) + 40*mm.y",
+        "10*(1-mm.y) + 40*mm.y",
+        "10 - 10*mm.y + 40*mm.y",
+        "10 + 30*mm.y"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Upper bound expression (mode-dependent)",
+      "answer": "60*(1 - mm.y) + 100*mm.y",
+      "acceptable": [
+        "60*(1 - mm.y) + 100*mm.y",
+        "60*(1-mm.y) + 100*mm.y",
+        "60 + 40*mm.y"
+      ]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "Upper bound on binary y (explicit show)",
+      "answer": "1",
+      "acceptable": ["1"]
+    }
+  ],
+  "tips": [
+    "Pattern: value_A*(1-y) + value_B*y selects value_A when y=0, value_B when y=1.",
+    "Lower bound: 10*(1-y)+40*y. Upper bound: 60*(1-y)+100*y.",
+    "This is the either-or technique from Task 4 (student evening choice)."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Use the convex combination trick: value = A*(1-y) + B*y selects A or B based on y."},
+    {"level": 2, "type": "mathematical", "text": "Lower: 10*(1-y)+40*y. Upper: 60*(1-y)+100*y. Simplify: 10+30*y and 60+40*y."},
+    {"level": 3, "type": "pyomo", "text": "BLANK_1 = 10*(1-mm.y)+40*mm.y. BLANK_2 = 60*(1-mm.y)+100*mm.y. BLANK_3 = 1."},
+    {"level": 4, "type": "almost-complete", "text": "10+30*mm.y, 60+40*mm.y, 1."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"ProductionMode\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.y = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    cost = 5*(1 - mm.y) + 8*mm.y\n    return (15 - cost) * mm.x\n\n@m.Constraint()\ndef lower_bound(mm):\n    return 10*(1 - mm.y) + 40*mm.y <= mm.x\n\n@m.Constraint()\ndef upper_bound(mm):\n    return mm.x <= 60*(1 - mm.y) + 100*mm.y\n\n@m.Constraint()\ndef active(mm):\n    return mm.y <= 1\n\nSOLVER.solve(m)\nmode = \"B\" if pyo.value(m.y) > 0.5 else \"A\"\nprint(f\"Mode {mode}: {pyo.value(m.x):.1f} units, profit={pyo.value(m.profit):.2f}\")",
+  "explanation": "The either-or technique encodes two-mode problems with a single binary variable. The pattern value_A*(1-y) + value_B*y is a weighted combination where y=0 picks value_A and y=1 picks value_B. Here: lower bound is 10*(1-y)+40*y and upper bound is 60*(1-y)+100*y. Mode B has a higher cost per unit (€8 vs €5) but also a higher ceiling (100 vs 60), so the solver must decide whether the extra units in Mode B justify the higher cost. With revenue at €15/unit, Mode B's net margin is €7 vs €10 for Mode A, but Mode B allows 100 units vs 60, so total profit in Mode B (7×100=700) beats Mode A (10×60=600).",
+  "professor": {
+    "originalLabReference": "Lab 7, Task 4 - Either-Or Constraint (evening choice pattern generalized to production modes)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

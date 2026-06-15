@@ -1,0 +1,37 @@
+{
+  "id": "lab14-t09",
+  "title": "Debug: Wrong Cone Argument Order",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "debugging",
+  "difficulty": "medium",
+  "concepts": ["cvxpy", "quad_over_lin", "debugging", "argument-order"],
+  "estimatedMinutes": 15,
+  "problem": "A student models the USB inventory EOQ problem but gets a CVXPY DCP error. Find and fix the two bugs in the code below.\n\nBug hints:\n1. The arguments to quad_over_lin are in the wrong order.\n2. The objective minimizes the wrong expression (y/2 instead of x/2).",
+  "formulation": {
+    "variables": "$x, y \\ge 0$",
+    "objective": "$\\min\\; hx/2 + cdy$",
+    "constraints": "$xy \\ge 1$",
+    "sense": "minimize"
+  },
+  "starterCode": "import cvxpy as cp\nimport numpy as np\n\nh = 0.75\nc = 500.0\nd = 10000.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\n# BUG: arguments are swapped in quad_over_lin\nconstraints = [cp.quad_over_lin(x, 1.0) <= y]\n\n# BUG: should be h*x/2 not h*y/2\nobjective = cp.Minimize(h * y / 2 + c * d * y)\n\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\nprint(f\"x* = {x.value:.2f}\")",
+  "tips": [
+    "quad_over_lin(a, b) = a²/b. To get 1/x you need a=1 and b=x.",
+    "If you write quad_over_lin(x, 1.0), you get x²/1 = x² — not 1/x.",
+    "Double-check the objective: holding cost is h*x/2, not h*y/2."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Bug 1: quad_over_lin(x, 1.0) = x²/1 = x², not 1/x. The arguments must be (1.0, x). Bug 2: the holding cost is based on x (order quantity), not y."},
+    {"level": 2, "type": "mathematical", "text": "Fix 1: cp.quad_over_lin(1.0, x) <= y. Fix 2: h*x/2 (not h*y/2)."},
+    {"level": 3, "type": "pyomo", "text": "Line 12: cp.quad_over_lin(1.0, x) <= y. Line 15: cp.Minimize(h*x/2 + c*d*y)."},
+    {"level": 4, "type": "almost-complete", "text": "constraints=[cp.quad_over_lin(1.0, x)<=y]; objective=cp.Minimize(h*x/2+c*d*y)."}
+  ],
+  "solution": "import cvxpy as cp\nimport numpy as np\n\nh = 0.75\nc = 500.0\nd = 10000.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\n# FIX 1: arguments corrected — (1.0, x) gives 1²/x = 1/x\nconstraints = [cp.quad_over_lin(1.0, x) <= y]\n\n# FIX 2: holding cost is h*x/2 not h*y/2\nobjective = cp.Minimize(h * x / 2 + c * d * y)\n\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\nprint(f\"x* = {x.value:.2f}\")",
+  "explanation": "Bug 1: quad_over_lin(x, 1.0) = x²/1 = x², which is not the 1/x term needed. The correct call is quad_over_lin(1.0, x) = 1²/x = 1/x. This is a common confusion since the function signature is quad_over_lin(NUMERATOR, DENOMINATOR) — the scalar goes first. Bug 2: the EOQ holding cost is h*x/2 (proportional to order quantity x, not to the auxiliary y). Writing h*y/2 mixes up the physical meaning — y is an internal reformulation variable, not the order quantity.",
+  "professor": {
+    "originalLabReference": "Lab 14 — debugging quad_over_lin argument order",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

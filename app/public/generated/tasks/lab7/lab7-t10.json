@@ -1,0 +1,57 @@
+{
+  "id": "lab7-t10",
+  "title": "Lab Seating Assignment: Binary 2D Model",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "hard",
+  "concepts": ["binary-variable", "assignment-problem", "two-index", "pyo.ConstraintList"],
+  "estimatedMinutes": 28,
+  "problem": "Complete the lab seating assignment model (from Example 2). Each student gets exactly one PC and each PC gets at most one student. Fill in: (1) the binary variable declaration, (2) the one-pc-per-student equality constraint body, (3) the one-student-per-pc inequality constraint body.",
+  "formulation": {
+    "variables": "$x_{s,p} \\in \\{0,1\\}$: 1 if student $s$ is assigned to PC $p$.",
+    "objective": "$\\min \\sum_{s,p} cost_{s,p} \\cdot x_{s,p}$",
+    "constraints": "$\\sum_p x_{s,p} = 1 \\;\\forall s$; $\\sum_s x_{s,p} \\le 1 \\;\\forall p$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nstudents = [\"S1\",\"S2\",\"S3\",\"S4\",\"S5\",\"S6\"]\npcs      = [\"PC1\",\"PC2\",\"PC3\",\"PC4\",\"PC5\",\"PC6\"]\ncost = {\n    (\"S1\",\"PC1\"):2,(\"S1\",\"PC2\"):3,(\"S1\",\"PC3\"):1,(\"S1\",\"PC4\"):4,(\"S1\",\"PC5\"):6,(\"S1\",\"PC6\"):5,\n    (\"S2\",\"PC1\"):3,(\"S2\",\"PC2\"):2,(\"S2\",\"PC3\"):4,(\"S2\",\"PC4\"):1,(\"S2\",\"PC5\"):5,(\"S2\",\"PC6\"):6,\n    (\"S3\",\"PC1\"):6,(\"S3\",\"PC2\"):6,(\"S3\",\"PC3\"):6,(\"S3\",\"PC4\"):6,(\"S3\",\"PC5\"):1,(\"S3\",\"PC6\"):2,\n    (\"S4\",\"PC1\"):1,(\"S4\",\"PC2\"):3,(\"S4\",\"PC3\"):2,(\"S4\",\"PC4\"):4,(\"S4\",\"PC5\"):5,(\"S4\",\"PC6\"):6,\n    (\"S5\",\"PC1\"):2,(\"S5\",\"PC2\"):1,(\"S5\",\"PC3\"):3,(\"S5\",\"PC4\"):2,(\"S5\",\"PC5\"):4,(\"S5\",\"PC6\"):5,\n    (\"S6\",\"PC1\"):3,(\"S6\",\"PC2\"):2,(\"S6\",\"PC3\"):1,(\"S6\",\"PC4\"):2,(\"S6\",\"PC5\"):3,(\"S6\",\"PC6\"):4,\n}\n\nm = pyo.ConcreteModel(\"LabSeating\")\nm.S = pyo.Set(initialize=students)\nm.P = pyo.Set(initialize=pcs)\n\nm.x = pyo.Var(m.S, m.P, domain=___)   # BLANK_1: binary assignment variable\n\nm.obj = pyo.Objective(\n    expr=sum(cost[s,p]*m.x[s,p] for s in m.S for p in m.P),\n    sense=pyo.minimize\n)\n\n@m.Constraint(m.S)\ndef one_pc(mm, s):\n    return sum(mm.x[s,p] for p in mm.P) == ___  # BLANK_2: exactly one PC per student\n\n@m.Constraint(m.P)\ndef one_student(mm, p):\n    return sum(mm.x[s,p] for s in mm.S) <= ___ # BLANK_3: at most one student per PC\n\nSOLVER.solve(m)\nprint(\"Total dissatisfaction:\", pyo.value(m.obj))\nfor s in m.S:\n    for p in m.P:\n        if pyo.value(m.x[s,p]) > 0.5:\n            print(s, \"->\", p)",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Domain of the assignment variable",
+      "answer": "pyo.Binary",
+      "acceptable": ["pyo.Binary", "Binary"]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "RHS for one-PC-per-student equality",
+      "answer": "1",
+      "acceptable": ["1"]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "RHS for at-most-one-student-per-PC",
+      "answer": "1",
+      "acceptable": ["1"]
+    }
+  ],
+  "tips": [
+    "The assignment variable x[s,p] is binary: 1 if assigned, 0 if not.",
+    "Each student must be assigned to exactly ONE PC: sum over P == 1.",
+    "Each PC can have AT MOST one student: sum over S <= 1 (not == 1, since some PCs may be empty)."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "BLANK_1: x is a yes/no assignment, so pyo.Binary. BLANK_2: every student needs exactly 1 PC. BLANK_3: PCs can be empty but not shared."},
+    {"level": 2, "type": "mathematical", "text": "sum_p x[s,p] = 1 for each s. sum_s x[s,p] <= 1 for each p."},
+    {"level": 3, "type": "pyomo", "text": "domain=pyo.Binary; == 1 for one_pc; <= 1 for one_student."},
+    {"level": 4, "type": "almost-complete", "text": "BLANK_1=pyo.Binary, BLANK_2=1, BLANK_3=1."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nstudents = [\"S1\",\"S2\",\"S3\",\"S4\",\"S5\",\"S6\"]\npcs      = [\"PC1\",\"PC2\",\"PC3\",\"PC4\",\"PC5\",\"PC6\"]\ncost = {\n    (\"S1\",\"PC1\"):2,(\"S1\",\"PC2\"):3,(\"S1\",\"PC3\"):1,(\"S1\",\"PC4\"):4,(\"S1\",\"PC5\"):6,(\"S1\",\"PC6\"):5,\n    (\"S2\",\"PC1\"):3,(\"S2\",\"PC2\"):2,(\"S2\",\"PC3\"):4,(\"S2\",\"PC4\"):1,(\"S2\",\"PC5\"):5,(\"S2\",\"PC6\"):6,\n    (\"S3\",\"PC1\"):6,(\"S3\",\"PC2\"):6,(\"S3\",\"PC3\"):6,(\"S3\",\"PC4\"):6,(\"S3\",\"PC5\"):1,(\"S3\",\"PC6\"):2,\n    (\"S4\",\"PC1\"):1,(\"S4\",\"PC2\"):3,(\"S4\",\"PC3\"):2,(\"S4\",\"PC4\"):4,(\"S4\",\"PC5\"):5,(\"S4\",\"PC6\"):6,\n    (\"S5\",\"PC1\"):2,(\"S5\",\"PC2\"):1,(\"S5\",\"PC3\"):3,(\"S5\",\"PC4\"):2,(\"S5\",\"PC5\"):4,(\"S5\",\"PC6\"):5,\n    (\"S6\",\"PC1\"):3,(\"S6\",\"PC2\"):2,(\"S6\",\"PC3\"):1,(\"S6\",\"PC4\"):2,(\"S6\",\"PC5\"):3,(\"S6\",\"PC6\"):4,\n}\n\nm = pyo.ConcreteModel(\"LabSeating\")\nm.S = pyo.Set(initialize=students)\nm.P = pyo.Set(initialize=pcs)\nm.x = pyo.Var(m.S, m.P, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(cost[s,p]*m.x[s,p] for s in m.S for p in m.P),\n    sense=pyo.minimize\n)\n\n@m.Constraint(m.S)\ndef one_pc(mm, s):\n    return sum(mm.x[s,p] for p in mm.P) == 1\n\n@m.Constraint(m.P)\ndef one_student(mm, p):\n    return sum(mm.x[s,p] for s in mm.S) <= 1\n\nSOLVER.solve(m)\nprint(\"Total dissatisfaction:\", pyo.value(m.obj))\nfor s in m.S:\n    for p in m.P:\n        if pyo.value(m.x[s,p]) > 0.5:\n            print(s, \"->\", p)",
+  "explanation": "The assignment problem is a classic MILP structure: a binary matrix x[s,p] where each row (student) must sum to exactly 1 (must be assigned somewhere) and each column (PC) must sum to at most 1 (can't be shared). The cost matrix encodes dissatisfaction; the solver minimizes total dissatisfaction. Note that one_student uses <= 1 (not == 1) because there are 6 students and 6 PCs here, but in general some PCs might be left empty.",
+  "professor": {
+    "originalLabReference": "Lab 7, Example 2 - Lab Seating Assignment (binary 2D assignment model)",
+    "originalLabSolution": "m.x = pyo.Var(m.S, m.P, domain=pyo.Binary)\none_pc: sum(x[s,p] for p in P) == 1\none_student: sum(x[s,p] for s in S) <= 1",
+    "hasOriginalSolution": true
+  }
+}

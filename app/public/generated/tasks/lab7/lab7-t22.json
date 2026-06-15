@@ -1,0 +1,37 @@
+{
+  "id": "lab7-t22",
+  "title": "Diet Problem with Integer Servings",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": ["pyo.NonNegativeIntegers", "integer-LP", "diet-problem"],
+  "estimatedMinutes": 20,
+  "problem": "A student plans meals from 5 food items. Each serving is indivisible (whole units only). Minimize total cost while meeting daily nutritional minimums: protein >= 50g, carbs >= 200g, calories >= 2000. Data given as dicts.",
+  "formulation": {
+    "variables": "$x_i \\in \\mathbb{Z}_{\\ge 0}$: servings of food $i$.",
+    "objective": "$\\min \\sum_i cost_i \\cdot x_i$",
+    "constraints": "$\\sum_i protein_i \\cdot x_i \\ge 50$; $\\sum_i carbs_i \\cdot x_i \\ge 200$; $\\sum_i cal_i \\cdot x_i \\ge 2000$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nfoods = [\"Rice\", \"Chicken\", \"Eggs\", \"Beans\", \"Bread\"]\ncost    = {\"Rice\": 0.5,  \"Chicken\": 2.0, \"Eggs\": 0.3, \"Beans\": 0.8, \"Bread\": 0.4}\nprotein = {\"Rice\": 3,    \"Chicken\": 25,  \"Eggs\": 6,   \"Beans\": 8,   \"Bread\": 4}\ncarbs   = {\"Rice\": 45,   \"Chicken\": 0,   \"Eggs\": 1,   \"Beans\": 20,  \"Bread\": 30}\ncal     = {\"Rice\": 200,  \"Chicken\": 165, \"Eggs\": 78,  \"Beans\": 130, \"Bread\": 120}\n\nm = pyo.ConcreteModel(\"DietProblem\")\n\n# COMPLETE THIS MODEL\n# Integer servings, minimize cost, meet protein/carbs/calorie minimums\n\nSOLVER.solve(m)\nfor f in m.F:\n    v = int(pyo.value(m.x[f]))\n    if v > 0:\n        print(f\"{f}: {v} serving(s), cost=${cost[f]*v:.2f}\")\nprint(\"Total cost: $\", round(pyo.value(m.obj), 2))",
+  "tips": [
+    "Use pyo.NonNegativeIntegers for indivisible servings.",
+    "Three >= constraints: one per nutrient.",
+    "Access pyo.value(m.x[f]) and int() it for clean integer output."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Integer diet: m.F = Set, m.x = Var(m.F, pyo.NonNegativeIntegers), minimize cost, three nutrient lower bounds."},
+    {"level": 2, "type": "mathematical", "text": "Protein: sum(protein[f]*x[f]) >= 50. Carbs: sum(carbs*x) >= 200. Cal: sum(cal*x) >= 2000."},
+    {"level": 3, "type": "pyomo", "text": "@m.Constraint() def prot(mm): return sum(protein[f]*mm.x[f] for f in mm.F) >= 50."},
+    {"level": 4, "type": "almost-complete", "text": "Three @m.Constraint() functions for protein, carbs, calories with >= bounds. domain=pyo.NonNegativeIntegers."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nfoods = [\"Rice\", \"Chicken\", \"Eggs\", \"Beans\", \"Bread\"]\ncost    = {\"Rice\": 0.5,  \"Chicken\": 2.0, \"Eggs\": 0.3, \"Beans\": 0.8, \"Bread\": 0.4}\nprotein = {\"Rice\": 3,    \"Chicken\": 25,  \"Eggs\": 6,   \"Beans\": 8,   \"Bread\": 4}\ncarbs   = {\"Rice\": 45,   \"Chicken\": 0,   \"Eggs\": 1,   \"Beans\": 20,  \"Bread\": 30}\ncal     = {\"Rice\": 200,  \"Chicken\": 165, \"Eggs\": 78,  \"Beans\": 130, \"Bread\": 120}\n\nm = pyo.ConcreteModel(\"DietProblem\")\nm.F = pyo.Set(initialize=foods)\nm.x = pyo.Var(m.F, domain=pyo.NonNegativeIntegers)\n\n@m.Objective(sense=pyo.minimize)\ndef obj(mm):\n    return sum(cost[f] * mm.x[f] for f in mm.F)\n\n@m.Constraint()\ndef prot(mm):\n    return sum(protein[f] * mm.x[f] for f in mm.F) >= 50\n\n@m.Constraint()\ndef carbs_con(mm):\n    return sum(carbs[f] * mm.x[f] for f in mm.F) >= 200\n\n@m.Constraint()\ndef cal_con(mm):\n    return sum(cal[f] * mm.x[f] for f in mm.F) >= 2000\n\nSOLVER.solve(m)\nfor f in m.F:\n    v = int(pyo.value(m.x[f]))\n    if v > 0:\n        print(f\"{f}: {v} serving(s), cost=${cost[f]*v:.2f}\")\nprint(\"Total cost: $\", round(pyo.value(m.obj), 2))",
+  "explanation": "The diet problem is a classic LP that becomes an ILP when servings must be whole numbers. With pyo.NonNegativeIntegers, the solver cannot split servings (e.g., 1.7 eggs). The three >= constraints enforce nutritional minimums simultaneously — the solver may need to over-satisfy one nutrient to hit another. Rice is cheap (€0.50) and high-carb/calorie, so the solution likely uses many Rice servings, supplemented by Eggs (cheap protein at €0.30/6g) and possibly Chicken for the protein minimum.",
+  "professor": {
+    "originalLabReference": "Lab 7, Example 1 - Microchip Production (pyo.NonNegativeIntegers pattern generalized to diet problem)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

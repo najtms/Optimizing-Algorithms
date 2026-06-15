@@ -1,0 +1,37 @@
+{
+  "id": "lab6-t02",
+  "title": "Digital Marketing Channel Allocation",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": ["pyo.Set", "pyo.Param", "DataFrame", "multi-constraint"],
+  "estimatedMinutes": 20,
+  "problem": "A digital agency has a €120,000 marketing budget across five channels (SEO, PPC, Social, Email, Influencer). Each channel has a cost-per-unit, expected reach (users), and a maximum spend limit. Maximize total reach subject to total budget and per-channel limits. Data is in a pandas DataFrame.",
+  "formulation": {
+    "variables": "$x_i \\ge 0$: spend (€) on channel $i$.",
+    "objective": "$\\max \\sum_i reach_i \\cdot x_i$",
+    "constraints": "$\\sum_i x_i \\le 120000$; $\\; x_i \\le max\\_spend_i \\;\\forall i$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"channel\":   [\"SEO\",  \"PPC\",  \"Social\", \"Email\", \"Influencer\"],\n    \"reach\":     [0.08,   0.15,   0.12,     0.25,    0.10],\n    \"max_spend\": [30000,  40000,  25000,    15000,   35000]\n}).set_index(\"channel\")\n\nm = pyo.ConcreteModel(\"DigitalMarketing\")\n\n# COMPLETE THIS MODEL\n# Define m.CH, m.reach, m.max_spend, m.x\n# Objective: maximize total reach\n# Constraints: total budget <= 120000, per-channel limit\n\nSOLVER.solve(m)\nfor ch in m.CH:\n    print(f\"{ch}: €{m.x[ch]():.0f}\")\nprint(\"Total reach:\", round(pyo.value(m.total_reach), 0))",
+  "tips": [
+    "Follow the same Set/Param/Var/Objective/Constraint pattern as the E-Learning task.",
+    "The indexed constraint @m.Constraint(m.CH) passes the channel name as the second argument to the function.",
+    "Reach is users per euro spent, so total reach = sum(reach_i * x_i)."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Define m.CH as a Set over channel names. Then Params for reach and max_spend, Var x indexed on CH, one budget constraint, and one indexed hour_limit constraint."},
+    {"level": 2, "type": "mathematical", "text": "obj: sum(mm.reach[i]*mm.x[i]). budget: sum(x[i]) <= 120000. limit: x[i] <= max_spend[i]."},
+    {"level": 3, "type": "pyomo", "text": "m.CH = pyo.Set(initialize=data.index.tolist()); m.reach = pyo.Param(m.CH, initialize=data['reach'].to_dict()); @m.Constraint(m.CH) def spend_limit(mm, i): return mm.x[i] <= mm.max_spend[i]."},
+    {"level": 4, "type": "almost-complete", "text": "Add m.max_spend similarly; m.x = pyo.Var(m.CH, domain=pyo.NonNegativeReals); budget constraint sums over m.CH."}
+  ],
+  "solution": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"channel\":   [\"SEO\",  \"PPC\",  \"Social\", \"Email\", \"Influencer\"],\n    \"reach\":     [0.08,   0.15,   0.12,     0.25,    0.10],\n    \"max_spend\": [30000,  40000,  25000,    15000,   35000]\n}).set_index(\"channel\")\n\nm = pyo.ConcreteModel(\"DigitalMarketing\")\nm.CH       = pyo.Set(initialize=data.index.tolist())\nm.reach    = pyo.Param(m.CH, initialize=data[\"reach\"].to_dict())\nm.max_spend = pyo.Param(m.CH, initialize=data[\"max_spend\"].to_dict())\n\nm.x = pyo.Var(m.CH, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_reach(mm):\n    return sum(mm.reach[i] * mm.x[i] for i in mm.CH)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.x[i] for i in mm.CH) <= 120000\n\n@m.Constraint(m.CH)\ndef spend_limit(mm, i):\n    return mm.x[i] <= mm.max_spend[i]\n\nSOLVER.solve(m)\nfor ch in m.CH:\n    print(f\"{ch}: €{m.x[ch]():.0f}\")\nprint(\"Total reach:\", round(pyo.value(m.total_reach), 0))",
+  "explanation": "This follows the standard Lab 6 pattern: (1) load data into a DataFrame with set_index; (2) define pyo.Set from the index; (3) define pyo.Param for each numeric column using .to_dict(); (4) define indexed pyo.Var; (5) write objective and constraints that iterate over the set. The indexed constraint @m.Constraint(m.CH) creates one constraint per channel automatically — the decorator passes the current element as the second argument (i).",
+  "professor": {
+    "originalLabReference": "Lab 6, Task 2 - Digital Marketing Budget Allocation (multi-channel indexed model)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

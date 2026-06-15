@@ -1,0 +1,67 @@
+{
+  "id": "lab4-t09",
+  "title": "Shadow Prices and Constraint Value",
+  "lab": "lab4",
+  "labTitle": "Linear Optimization Formulation, Modeling Techniques",
+  "topic": "linear-optimization",
+  "type": "theory-quiz",
+  "difficulty": "medium",
+  "concepts": [
+    "sensitivity-analysis",
+    "dual-variables",
+    "modeling-techniques",
+    "linear-program"
+  ],
+  "estimatedMinutes": 8,
+  "problem": "After solving an LP, the **shadow price** (dual value) of the machine-hours constraint is **€15**. The constraint is $2x + 3y \\le 120$ (machine hours available). What does this shadow price tell you?",
+  "formulation": {
+    "variables": "$x, y \\ge 0$.",
+    "objective": "$\\max$ (revenue)",
+    "constraints": "$2x + 3y \\le 120$ (machine-hours).",
+    "sense": "maximize"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "Adding one more machine-hour (raising the RHS to 121) would increase optimal revenue by approximately €15.",
+      "The current solution uses €15 worth of machine hours.",
+      "The shadow price means x or y must be reduced by 15 units.",
+      "A shadow price of €15 indicates the constraint is non-binding and has slack."
+    ],
+    "answer": 0,
+    "rationale": "A shadow price (dual variable) is the marginal value of relaxing the constraint RHS by one unit. Raising the machine-hours limit from 120 to 121 improves the optimal objective by approximately €15. This only holds for binding constraints within the current basis range."
+  },
+  "tips": [
+    "Shadow price = marginal improvement in the objective per unit relaxation of the constraint RHS.",
+    "A non-binding constraint has a shadow price of 0."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Think of the shadow price as the 'price' the optimizer would pay for one extra unit of the constrained resource."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Shadow price = dZ*/db where Z* is the optimal objective and b is the constraint RHS. Here dZ*/d(120) ≈ €15."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "In Pyomo, retrieve dual values via model.dual[model.machine] after attaching a pyo.Suffix(direction=pyo.Suffix.IMPORT) named 'dual'."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "The answer is option 1: one more machine-hour adds approximately €15 to the optimum."
+    }
+  ],
+  "solution": "Correct answer: option 1. The shadow price of €15 means that relaxing the machine-hours constraint by one unit (from 120 to 121) improves the optimal objective by approximately €15.",
+  "explanation": "Shadow prices (dual variables) quantify the marginal value of each constraint's right-hand side. A shadow price of €15 on the machine-hours constraint means the solver would 'pay' up to €15 for one additional hour of machine time. This insight guides investment decisions: if renting an extra machine-hour costs less than €15, it is profitable to do so. A shadow price of 0 indicates a non-binding (slack) constraint — its RHS can be tightened without affecting the objective. Shadow prices are only valid within a range (the basis remains unchanged); large changes require re-solving.",
+  "professor": {
+    "originalLabReference": "Lab 4, Task 4 - Maximizing Revenue-to-Cost Ratio (sensitivity and dual variable discussion in the lab notebook)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "lab14-t05",
+  "title": "Network Bandwidth: Cone + Capacity Bounds",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "medium",
+  "concepts": ["cvxpy", "quad_over_lin", "capacity-constraint", "CLARABEL"],
+  "estimatedMinutes": 18,
+  "problem": "Two network links (x, y Mbps) with costs 1 and 4 per Mbps. Require xy≥16. Both links capped at 10 Mbps. Minimize x+4y. Fill in the three blanks: (1) cone constraint, (2) x capacity, (3) y capacity.",
+  "formulation": {
+    "variables": "$x, y \\ge 0$: bandwidth (Mbps).",
+    "objective": "$\\min\\; x + 4y$",
+    "constraints": "$xy \\ge 16$; $x \\le 10$; $y \\le 10$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import cvxpy as cp\nimport numpy as np\n\na, b = 1.0, 4.0\nK, xmax, ymax = 16.0, 10.0, 10.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\nconstraints = [\n    ___,          # BLANK_1: xy >= 16 via quad_over_lin\n    ___,          # BLANK_2: x capacity limit\n    ___           # BLANK_3: y capacity limit\n]\n\nobjective = cp.Minimize(a * x + b * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"Link 1 (x*) = {x.value:.4f} Mbps\")\nprint(f\"Link 2 (y*) = {y.value:.4f} Mbps\")\nprint(f\"x*y* = {x.value*y.value:.4f}  (need >= {K})\")\nprint(f\"Min cost = {prob.value:.4f}\")",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Rotated cone constraint for xy >= 16",
+      "answer": "cp.quad_over_lin(np.sqrt(K), x) <= y",
+      "acceptable": [
+        "cp.quad_over_lin(np.sqrt(K), x) <= y",
+        "cp.quad_over_lin(np.sqrt(16.0), x) <= y",
+        "cp.quad_over_lin(4.0, x) <= y"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "x upper bound (capacity)",
+      "answer": "x <= xmax",
+      "acceptable": ["x <= xmax", "x <= 10", "x <= 10.0"]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "y upper bound (capacity)",
+      "answer": "y <= ymax",
+      "acceptable": ["y <= ymax", "y <= 10", "y <= 10.0"]
+    }
+  ],
+  "tips": [
+    "For xy>=K: cp.quad_over_lin(np.sqrt(K), x) <= y. sqrt(16)=4.",
+    "Capacity constraints are plain linear inequalities: x<=xmax, y<=ymax.",
+    "Unconstrained optimum is x*=8, y*=2 — both under 10, so capacity does NOT bind here."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "BLANK_1 is the same pattern as Task 4 but with K=16. BLANK_2 and BLANK_3 are simple linear bounds."},
+    {"level": 2, "type": "mathematical", "text": "BLANK_1: cp.quad_over_lin(np.sqrt(16),x)<=y. BLANK_2: x<=xmax. BLANK_3: y<=ymax."},
+    {"level": 3, "type": "pyomo", "text": "np.sqrt(16)=4.0. So cp.quad_over_lin(4.0,x)<=y."},
+    {"level": 4, "type": "almost-complete", "text": "cp.quad_over_lin(np.sqrt(K),x)<=y; x<=xmax; y<=ymax."}
+  ],
+  "solution": "import cvxpy as cp\nimport numpy as np\n\na, b = 1.0, 4.0\nK, xmax, ymax = 16.0, 10.0, 10.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\nconstraints = [\n    cp.quad_over_lin(np.sqrt(K), x) <= y,\n    x <= xmax,\n    y <= ymax\n]\n\nobjective = cp.Minimize(a * x + b * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"Link 1 (x*) = {x.value:.4f} Mbps\")\nprint(f\"Link 2 (y*) = {y.value:.4f} Mbps\")\nprint(f\"x*y* = {x.value*y.value:.4f}  (need >= {K})\")\nprint(f\"Min cost = {prob.value:.4f}\")",
+  "explanation": "The three constraint types here demonstrate that CVXPY handles linear and conic constraints in the same problem. The cone constraint (BLANK_1) encodes the throughput requirement. The capacity constraints (BLANK_2, BLANK_3) are plain linear bounds. The unconstrained optimum is x*=sqrt(b*K/a)=sqrt(4*16/1)=8 and y*=16/8=2 — both under 10, so the capacity constraints are not active in this case. Increasing K to 100 would make x*=20>10 binding.",
+  "professor": {
+    "originalLabReference": "Lab 14, Task 5 - Network Bandwidth Allocation (Optional)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "lab3-t04",
+  "title": "Debug: Solar Installer Profit Model",
+  "lab": "lab3",
+  "labTitle": "Modeling and Solving Problems With Pyomo",
+  "topic": "modeling-basics",
+  "type": "debugging",
+  "difficulty": "medium",
+  "concepts": [
+    "objective-function",
+    "linear-constraint",
+    "solver-interface"
+  ],
+  "estimatedMinutes": 15,
+  "problem": "A solar installer fits **rooftop** and **carport** systems. Each rooftop install yields €1,200 profit and uses 3 crew-days; each carport yields €1,500 and uses 5 crew-days. The crew has **40 crew-days** this month, and at most **10 installs** total can be scheduled. The code below is supposed to **maximize profit** but returns a wrong/empty answer. **Find and fix the three bugs.**",
+  "formulation": {
+    "variables": "$x_r \\ge 0$ rooftop installs; $x_c \\ge 0$ carport installs (integers).",
+    "objective": "$\\max\\; 1200x_r + 1500x_c$",
+    "constraints": "$3x_r + 5x_c \\le 40$ (crew-days); $\\; x_r + x_c \\le 10$ (schedule).",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Solar Installer\")\n\nmodel.x_r = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_c = pyo.Var(domain=pyo.NonNegativeIntegers)\n\n# BUG 1: wrong optimization sense\n@model.Objective(sense=pyo.minimize)\ndef profit(m):\n    return 1200 * m.x_r + 1500 * m.x_c\n\n# BUG 2: inequality points the wrong way\n@model.Constraint()\ndef crew(m):\n    return 3 * m.x_r + 5 * m.x_c >= 40\n\n# BUG 3: missing 'return' makes the rule produce None\n@model.Constraint()\ndef schedule(m):\n    m.x_r + m.x_c <= 10\n\nSOLVER.solve(model)\nprint(pyo.value(model.profit))",
+  "tips": [
+    "Profit should be made as large as possible.",
+    "A resource limit is an upper bound (<=).",
+    "A constraint rule must return an expression."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Three things are off: the direction of optimization, the direction of a resource limit, and a rule that returns nothing."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "We maximize profit; crew-days are limited so 3x_r + 5x_c <= 40; the schedule rule must express x_r + x_c <= 10."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Change sense=pyo.minimize to sense=pyo.maximize, flip >= to <=, and add the missing return in schedule()."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "sense=pyo.maximize; return 3*m.x_r + 5*m.x_c <= 40; return m.x_r + m.x_c <= 10."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Solar Installer\")\n\nmodel.x_r = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_c = pyo.Var(domain=pyo.NonNegativeIntegers)\n\n@model.Objective(sense=pyo.maximize)\ndef profit(m):\n    return 1200 * m.x_r + 1500 * m.x_c\n\n@model.Constraint()\ndef crew(m):\n    return 3 * m.x_r + 5 * m.x_c <= 40\n\n@model.Constraint()\ndef schedule(m):\n    return m.x_r + m.x_c <= 10\n\nSOLVER.solve(model)\nprint(pyo.value(model.profit))",
+  "explanation": "Bug 1: maximizing profit requires sense=pyo.maximize; minimizing drives both variables to zero. Bug 2: crew-days are a budget, so usage must be at most 40 (<=), not at least 40. Bug 3: a Pyomo constraint rule must return its relational expression; without return the rule yields None and the constraint is not built. After all three fixes the model maximizes profit within the crew-day and scheduling limits.",
+  "professor": {
+    "originalLabReference": "Lab 3, Task 3 - Application Deployment Planning (debugging variant; original was a correct formulation task)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

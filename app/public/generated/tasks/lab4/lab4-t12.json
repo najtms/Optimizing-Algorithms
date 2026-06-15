@@ -1,0 +1,68 @@
+{
+  "id": "lab4-t12",
+  "title": "Complementary Slackness and Shadow Prices",
+  "lab": "lab4",
+  "labTitle": "Linear Optimization Formulation, Modeling Techniques",
+  "topic": "linear-optimization",
+  "type": "theory-quiz",
+  "difficulty": "hard",
+  "concepts": [
+    "duality",
+    "complementary-slackness",
+    "sensitivity-analysis",
+    "linear-program"
+  ],
+  "estimatedMinutes": 10,
+  "problem": "At the optimal solution of a maximization LP, constraint **C1** is **binding** (zero slack) and constraint **C2** has **positive slack** of 8 units. According to **complementary slackness**, which statement is correct?",
+  "formulation": {
+    "variables": "$x \\ge 0$.",
+    "objective": "$\\max$ (some linear objective)",
+    "constraints": "C1 (binding, slack = 0); C2 (slack = 8).",
+    "sense": "maximize"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "The dual variable (shadow price) for C2 must be zero; the shadow price for C1 can be non-zero.",
+      "Both C1 and C2 must have shadow prices equal to zero at optimality.",
+      "The dual variable for C1 must be zero because it is the binding constraint.",
+      "A shadow price equal to the slack (8) is automatically assigned to C2."
+    ],
+    "answer": 0,
+    "rationale": "Complementary slackness: for each constraint, primal_slack * dual_variable = 0. C2 has positive primal slack (8), so its dual must be 0 — relaxing C2 further cannot help. C1 is binding (primal slack = 0), so its dual is free to be non-zero — it is a genuine bottleneck."
+  },
+  "tips": [
+    "Complementary slackness: primal_slack × dual_variable = 0 for every constraint.",
+    "Binding constraint: primal slack = 0, so dual CAN be non-zero.",
+    "Slack constraint: primal slack > 0, so dual MUST be zero."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Complementary slackness says a non-binding constraint (positive slack) has no marginal value, so its shadow price is zero."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "For C2: slack = 8 > 0 implies dual = 0 (complementary slackness). For C1: slack = 0, dual can be >= 0."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Retrieve duals with model.dual[model.c1] and model.dual[model.c2] after attaching a pyo.Suffix for duals. C2's dual will read 0."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "The answer is option 1: C2's dual is forced to 0 by positive slack; C1's dual can be non-zero."
+    }
+  ],
+  "solution": "Correct answer: option 1. By complementary slackness, C2's positive slack forces its dual variable to zero. C1 is binding (zero slack), so its dual variable is free to be non-zero, representing the marginal value of relaxing that constraint.",
+  "explanation": "Complementary slackness is a fundamental optimality condition linking the primal and dual solutions of any LP. For every constraint, the product of its primal slack and its dual variable must equal zero at optimality. Consequently, a non-binding constraint (positive slack) must have a zero shadow price — relaxing a constraint that isn't tight cannot improve the objective. A binding constraint (zero slack) is the active bottleneck and can have a non-zero shadow price. This is why practitioners focus sensitivity analysis on binding constraints: they are the ones where additional resources (relaxed RHS) generate objective improvement.",
+  "professor": {
+    "originalLabReference": "Lab 4, Task 4 - Maximizing Revenue-to-Cost Ratio (the lab discusses duality and shadow prices for the transformed LP)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

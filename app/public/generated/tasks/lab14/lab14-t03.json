@@ -1,0 +1,57 @@
+{
+  "id": "lab14-t03",
+  "title": "Two-Product Inventory with Storage Constraint",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "medium",
+  "concepts": ["cvxpy", "quad_over_lin", "multi-product", "storage-constraint"],
+  "estimatedMinutes": 20,
+  "problem": "Two products (USB drives and keyboards) share a storage room (max 4000 units). Fill in the three blanks: (1) cone constraint for USB drives, (2) cone constraint for keyboards, (3) the linear storage constraint.",
+  "formulation": {
+    "variables": "$x_1, y_1$: USB drives; $x_2, y_2$: keyboards.",
+    "objective": "$\\min\\; \\frac{h_1 x_1}{2} + c_1 d_1 y_1 + \\frac{h_2 x_2}{2} + c_2 d_2 y_2$",
+    "constraints": "$x_1 y_1 \\ge 1$; $x_2 y_2 \\ge 1$; $x_1 + x_2 \\le 4000$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import cvxpy as cp\nimport numpy as np\n\nh1, c1, d1 = 0.75, 500.0, 10000.0\nh2, c2, d2 = 1.0,  200.0,  6000.0\nS = 4000.0\n\nx1 = cp.Variable(nonneg=True)\ny1 = cp.Variable(nonneg=True)\nx2 = cp.Variable(nonneg=True)\ny2 = cp.Variable(nonneg=True)\n\nconstraints = [\n    ___,            # BLANK_1: cone for USB drives (x1*y1 >= 1)\n    ___,            # BLANK_2: cone for keyboards  (x2*y2 >= 1)\n    ___             # BLANK_3: storage limit x1+x2 <= S\n]\n\nobjective = cp.Minimize(\n    h1*x1/2 + c1*d1*y1 +\n    h2*x2/2 + c2*d2*y2\n)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x1* = {x1.value:.2f} (USB),  x2* = {x2.value:.2f} (KB)\")\nprint(f\"Storage used: {x1.value + x2.value:.2f} / {S}\")\nprint(f\"Total cost: {prob.value:.2f}\")",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Cone constraint for product 1 (USB drives)",
+      "answer": "cp.quad_over_lin(1.0, x1) <= y1",
+      "acceptable": ["cp.quad_over_lin(1.0, x1) <= y1", "cp.quad_over_lin(1, x1) <= y1"]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Cone constraint for product 2 (keyboards)",
+      "answer": "cp.quad_over_lin(1.0, x2) <= y2",
+      "acceptable": ["cp.quad_over_lin(1.0, x2) <= y2", "cp.quad_over_lin(1, x2) <= y2"]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "Linear storage capacity constraint",
+      "answer": "x1 + x2 <= S",
+      "acceptable": ["x1 + x2 <= S", "x1 + x2 <= 4000", "x1 + x2 <= 4000.0"]
+    }
+  ],
+  "tips": [
+    "Each product gets its own independent cone constraint with its own variables.",
+    "The storage constraint is a plain linear inequality — no cone needed.",
+    "The unconstrained optima (x1*≈3651, x2*≈1549) sum to ~5200 > 4000, so the constraint will bind."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "BLANK_1 and BLANK_2 follow the same pattern as Task 1 but for x1,y1 and x2,y2 respectively. BLANK_3 is a simple linear constraint."},
+    {"level": 2, "type": "mathematical", "text": "BLANK_1: cp.quad_over_lin(1.0,x1)<=y1. BLANK_2: cp.quad_over_lin(1.0,x2)<=y2. BLANK_3: x1+x2<=S."},
+    {"level": 3, "type": "pyomo", "text": "All three go inside the constraints list. CLARABEL handles mixed linear+conic constraints."},
+    {"level": 4, "type": "almost-complete", "text": "cp.quad_over_lin(1.0,x1)<=y1; cp.quad_over_lin(1.0,x2)<=y2; x1+x2<=S."}
+  ],
+  "solution": "import cvxpy as cp\nimport numpy as np\n\nh1, c1, d1 = 0.75, 500.0, 10000.0\nh2, c2, d2 = 1.0,  200.0,  6000.0\nS = 4000.0\n\nx1 = cp.Variable(nonneg=True)\ny1 = cp.Variable(nonneg=True)\nx2 = cp.Variable(nonneg=True)\ny2 = cp.Variable(nonneg=True)\n\nconstraints = [\n    cp.quad_over_lin(1.0, x1) <= y1,\n    cp.quad_over_lin(1.0, x2) <= y2,\n    x1 + x2 <= S\n]\n\nobjective = cp.Minimize(\n    h1*x1/2 + c1*d1*y1 +\n    h2*x2/2 + c2*d2*y2\n)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x1* = {x1.value:.2f} (USB),  x2* = {x2.value:.2f} (KB)\")\nprint(f\"Storage used: {x1.value + x2.value:.2f} / {S}\")\nprint(f\"Total cost: {prob.value:.2f}\")",
+  "explanation": "Two independent cone constraints handle each product's EOQ relationship. The storage constraint links the two products — it is the only coupling between them. Since the unconstrained optima sum to ~5200 > 4000, the solver must compress both order quantities. It allocates storage to minimize the total cost increase, which favors reducing the product whose marginal cost of reducing x is lower.",
+  "professor": {
+    "originalLabReference": "Lab 14, Task 3 - Two-Product Inventory with Storage Constraint",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

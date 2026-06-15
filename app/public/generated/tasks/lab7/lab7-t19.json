@@ -1,0 +1,37 @@
+{
+  "id": "lab7-t19",
+  "title": "Debug: Assignment Model with Wrong Equality",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "debugging",
+  "difficulty": "medium",
+  "concepts": ["binary-variable", "assignment-problem", "debugging", "equality-vs-inequality"],
+  "estimatedMinutes": 16,
+  "problem": "The assignment model has **two bugs**: (1) the one-pc-per-student constraint uses `<=` instead of `==` (students may be assigned to 0 PCs), (2) the one-student-per-pc constraint uses `==` instead of `<=` (forces every PC to have exactly one student, which is impossible if there are fewer students than PCs). Fix both.",
+  "formulation": {
+    "variables": "$x_{s,p} \\in \\{0,1\\}$.",
+    "objective": "minimize dissatisfaction",
+    "constraints": "$\\sum_p x_{s,p} = 1 \\;\\forall s$; $\\sum_s x_{s,p} \\le 1 \\;\\forall p$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nstudents = [\"S1\",\"S2\",\"S3\"]\npcs = [\"PC1\",\"PC2\",\"PC3\",\"PC4\"]  # 4 PCs, only 3 students\ncost = {\n    (\"S1\",\"PC1\"):3,(\"S1\",\"PC2\"):1,(\"S1\",\"PC3\"):4,(\"S1\",\"PC4\"):2,\n    (\"S2\",\"PC1\"):2,(\"S2\",\"PC2\"):4,(\"S2\",\"PC3\"):1,(\"S2\",\"PC4\"):3,\n    (\"S3\",\"PC1\"):4,(\"S3\",\"PC2\"):2,(\"S3\",\"PC3\"):3,(\"S3\",\"PC4\"):1,\n}\n\nm = pyo.ConcreteModel(\"Assignment\")\nm.S = pyo.Set(initialize=students)\nm.P = pyo.Set(initialize=pcs)\nm.x = pyo.Var(m.S, m.P, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(cost[s,p]*m.x[s,p] for s in m.S for p in m.P),\n    sense=pyo.minimize\n)\n\n@m.Constraint(m.S)\ndef one_pc(mm, s):\n    # BUG 1: <= allows a student to be assigned to 0 PCs\n    return sum(mm.x[s,p] for p in mm.P) <= 1\n\n@m.Constraint(m.P)\ndef one_student(mm, p):\n    # BUG 2: == forces every PC to have exactly 1 student (infeasible: 3 students, 4 PCs)\n    return sum(mm.x[s,p] for s in mm.S) == 1\n\nSOLVER.solve(m)\nfor s in m.S:\n    for p in m.P:\n        if pyo.value(m.x[s,p]) > 0.5:\n            print(f\"{s} -> {p}\")",
+  "tips": [
+    "one_pc must be == 1: every student must be assigned to exactly one PC.",
+    "one_student must be <= 1: each PC has at most one student (can be empty if students < PCs).",
+    "When |students| < |PCs|, using == on the PC constraint makes the problem infeasible."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Bug 1: <= 1 allows the solver to assign students to 0 PCs (cost=0, always feasible). Bug 2: == 1 on PC side forces all 4 PCs to be filled with 3 students — impossible."},
+    {"level": 2, "type": "mathematical", "text": "Fix 1: one_pc == 1. Fix 2: one_student <= 1."},
+    {"level": 3, "type": "pyomo", "text": "one_pc: return sum(...) == 1. one_student: return sum(...) <= 1."},
+    {"level": 4, "type": "almost-complete", "text": "Line 25: == 1. Line 31: <= 1."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nstudents = [\"S1\",\"S2\",\"S3\"]\npcs = [\"PC1\",\"PC2\",\"PC3\",\"PC4\"]\ncost = {\n    (\"S1\",\"PC1\"):3,(\"S1\",\"PC2\"):1,(\"S1\",\"PC3\"):4,(\"S1\",\"PC4\"):2,\n    (\"S2\",\"PC1\"):2,(\"S2\",\"PC2\"):4,(\"S2\",\"PC3\"):1,(\"S2\",\"PC4\"):3,\n    (\"S3\",\"PC1\"):4,(\"S3\",\"PC2\"):2,(\"S3\",\"PC3\"):3,(\"S3\",\"PC4\"):1,\n}\n\nm = pyo.ConcreteModel(\"Assignment\")\nm.S = pyo.Set(initialize=students)\nm.P = pyo.Set(initialize=pcs)\nm.x = pyo.Var(m.S, m.P, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(cost[s,p]*m.x[s,p] for s in m.S for p in m.P),\n    sense=pyo.minimize\n)\n\n@m.Constraint(m.S)\ndef one_pc(mm, s):\n    return sum(mm.x[s,p] for p in mm.P) == 1\n\n@m.Constraint(m.P)\ndef one_student(mm, p):\n    return sum(mm.x[s,p] for s in mm.S) <= 1\n\nSOLVER.solve(m)\nfor s in m.S:\n    for p in m.P:\n        if pyo.value(m.x[s,p]) > 0.5:\n            print(f\"{s} -> {p}\")",
+  "explanation": "Bug 1: The student-side constraint must be == 1 (each student is assigned to exactly one PC). Using <= 1 allows assigning 0 PCs, which the minimizer exploits by setting all x=0 (cost=0). Bug 2: The PC-side constraint must be <= 1 because some PCs may remain empty when there are fewer students than PCs. Using == 1 on the PC side requires 4 assignments for 4 PCs, but only 3 students are available — making the problem infeasible (solver returns 'infeasible' status). The asymmetry (== for students, <= for PCs) reflects: every student MUST sit somewhere, but not every PC MUST be used.",
+  "professor": {
+    "originalLabReference": "Lab 7, Example 2 - Lab Seating Assignment (one_pc == 1 vs one_student <= 1 — equality direction)",
+    "originalLabSolution": "one_pc: == 1; one_student: <= 1",
+    "hasOriginalSolution": true
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "lab4-t03",
+  "title": "Canonical vs Standard Form",
+  "lab": "lab4",
+  "labTitle": "Linear Optimization Formulation, Modeling Techniques",
+  "topic": "linear-optimization",
+  "type": "theory-quiz",
+  "difficulty": "medium",
+  "concepts": [
+    "canonical-form",
+    "standard-form"
+  ],
+  "estimatedMinutes": 5,
+  "problem": "In linear optimization, what is the key structural difference between **standard form** and **canonical form** as used in this course?",
+  "formulation": {
+    "variables": "n/a (conceptual).",
+    "objective": "n/a",
+    "constraints": "n/a",
+    "sense": "minimize"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "Standard form uses equality constraints (with slack variables) and non-negative variables; canonical form uses inequality (<=) constraints with non-negative variables.",
+      "Standard form allows free variables while canonical form forbids any constraints.",
+      "They are identical; the two names are interchangeable.",
+      "Canonical form must be a minimization and standard form must be a maximization."
+    ],
+    "answer": 0,
+    "rationale": "Standard form (used by the simplex method) expresses constraints as equalities by adding slack/surplus variables, with all variables non-negative. Canonical form keeps constraints as inequalities (<=) with non-negative variables. Both can be max or min after sign adjustment."
+  },
+  "tips": [
+    "Think about which form the simplex method consumes.",
+    "Slack variables turn <= into =."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "One form is built from inequalities; the other converts them to equalities for the algorithm."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Adding a slack s >= 0 turns ax <= b into ax + s = b (standard form)."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "In modeling you usually write inequalities (canonical); solvers internally use the equality/slack (standard) representation."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "The first option is correct."
+    }
+  ],
+  "solution": "Correct answer: option 1 — standard form uses equalities + slack variables and non-negative variables; canonical form uses <= inequalities with non-negative variables.",
+  "explanation": "Both forms describe the same feasible region but package it differently. Canonical form is convenient for stating models and for duality; standard form, obtained by introducing slack/surplus variables, gives the equality system the simplex method operates on. Converting between them is a routine modeling skill emphasized in Lab 4.",
+  "professor": {
+    "originalLabReference": "Lab 4 - Formulation & Modeling Techniques (canonical/standard form discussion)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

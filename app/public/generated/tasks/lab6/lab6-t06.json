@@ -1,0 +1,57 @@
+{
+  "id": "lab6-t06",
+  "title": "University Lab Scheduling: Indexed Time Slots",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "fill-in-blank",
+  "difficulty": "medium",
+  "concepts": ["pyo.Set", "pyo.Param", "indexed-constraints", "DataFrame"],
+  "estimatedMinutes": 20,
+  "problem": "A university schedules 6 labs across morning and afternoon slots. Each lab has a usage fee and an equipment cost per session. Fill in the blanks to build the model that minimizes total cost while ensuring each lab runs at least its minimum sessions and total sessions meet a weekly target of 30.",
+  "formulation": {
+    "variables": "$x_i \\ge 0$: sessions scheduled for lab $i$.",
+    "objective": "$\\min \\sum_i (fee_i + equip_i) \\cdot x_i$",
+    "constraints": "$\\sum_i x_i \\ge 30$; $\\; x_i \\ge min\\_sessions_i \\;\\forall i$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"lab\":          [\"ChemA\", \"ChemB\", \"PhysA\", \"PhysB\", \"BioA\",  \"BioB\"],\n    \"fee\":          [200,      180,     220,      190,     160,     170],\n    \"equip_cost\":   [50,       45,      70,       60,      40,      42],\n    \"min_sessions\": [3,        2,       4,        3,       2,       2]\n}).set_index(\"lab\")\n\nm = pyo.ConcreteModel(\"UnivLabs\")\nm.L = pyo.Set(initialize=data.index.tolist())\nm.fee  = pyo.Param(m.L, initialize=data[\"fee\"].to_dict())\nm.equip = pyo.Param(m.L, initialize=data[\"equip_cost\"].to_dict())\nm.min_s = pyo.Param(m.L, initialize=data[\"min_sessions\"].to_dict())\n\nm.x = pyo.Var(m.L, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef total_cost(mm):\n    return sum((mm.fee[i] + mm.equip[i]) * mm.x[i] for i in mm.L)\n\n@m.Constraint()\ndef weekly_target(mm):\n    return sum(mm.x[i] for i in mm.L) >= ___  # BLANK_1: minimum total sessions\n\n@m.Constraint(___) # BLANK_2: indexed over labs\ndef min_run(mm, i):\n    return mm.x[i] >= ___  # BLANK_3: minimum sessions for lab i\n\nSOLVER.solve(m)\nfor lab in m.L:\n    print(f\"{lab}: {m.x[lab]():.1f} sessions\")",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Total sessions weekly target",
+      "answer": "30",
+      "acceptable": ["30"]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Decorator set for indexed constraint",
+      "answer": "m.L",
+      "acceptable": ["m.L"]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "Minimum sessions RHS for lab i",
+      "answer": "mm.min_s[i]",
+      "acceptable": ["mm.min_s[i]", "m.min_s[i]"]
+    }
+  ],
+  "tips": [
+    "BLANK_1 is just the numeric target (30).",
+    "BLANK_2 is the set that the indexed constraint iterates over.",
+    "BLANK_3 uses the Param to get the per-lab minimum."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "The weekly_target constraint needs a numeric RHS. The min_run constraint needs both a set for the decorator and the param value in the body."},
+    {"level": 2, "type": "mathematical", "text": "BLANK_1 = 30; BLANK_2 = m.L; BLANK_3 = mm.min_s[i]."},
+    {"level": 3, "type": "pyomo", "text": "@m.Constraint(m.L) creates one constraint per lab. mm.min_s[i] looks up the minimum for lab i."},
+    {"level": 4, "type": "almost-complete", "text": "30, m.L, mm.min_s[i]."}
+  ],
+  "solution": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"lab\":          [\"ChemA\", \"ChemB\", \"PhysA\", \"PhysB\", \"BioA\",  \"BioB\"],\n    \"fee\":          [200,      180,     220,      190,     160,     170],\n    \"equip_cost\":   [50,       45,      70,       60,      40,      42],\n    \"min_sessions\": [3,        2,       4,        3,       2,       2]\n}).set_index(\"lab\")\n\nm = pyo.ConcreteModel(\"UnivLabs\")\nm.L = pyo.Set(initialize=data.index.tolist())\nm.fee  = pyo.Param(m.L, initialize=data[\"fee\"].to_dict())\nm.equip = pyo.Param(m.L, initialize=data[\"equip_cost\"].to_dict())\nm.min_s = pyo.Param(m.L, initialize=data[\"min_sessions\"].to_dict())\n\nm.x = pyo.Var(m.L, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef total_cost(mm):\n    return sum((mm.fee[i] + mm.equip[i]) * mm.x[i] for i in mm.L)\n\n@m.Constraint()\ndef weekly_target(mm):\n    return sum(mm.x[i] for i in mm.L) >= 30\n\n@m.Constraint(m.L)\ndef min_run(mm, i):\n    return mm.x[i] >= mm.min_s[i]\n\nSOLVER.solve(m)\nfor lab in m.L:\n    print(f\"{lab}: {m.x[lab]():.1f} sessions\")",
+  "explanation": "The three blanks reinforce three distinct skills: (1) writing a numeric bound in a scalar constraint; (2) writing the set argument to the @m.Constraint decorator to create an indexed constraint; (3) accessing a Pyomo Param by element name inside a constraint body. The minimization objective pushes toward cheaper labs, but the minimum-sessions constraints protect each lab's required floor.",
+  "professor": {
+    "originalLabReference": "Lab 6, additional task - University Lab Scheduling (indexed >= floor constraints)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

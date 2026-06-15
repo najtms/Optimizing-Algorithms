@@ -1,0 +1,37 @@
+{
+  "id": "lab7-t23",
+  "title": "Debug: Either-Or with Wrong Complement Expression",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "debugging",
+  "difficulty": "medium",
+  "concepts": ["either-or", "binary-variable", "debugging", "complement"],
+  "estimatedMinutes": 15,
+  "problem": "An either-or model chooses between Option A (y=0) and Option B (y=1). It has **two bugs**: (1) the time constraint uses `y` instead of `(1-y)` for Option A's time, (2) the objective uses `+` to combine benefit terms instead of selecting between them. Fix both.",
+  "formulation": {
+    "variables": "$y \\in \\{0,1\\}$: 0=Option A, 1=Option B.",
+    "objective": "$\\max\\; 8(1-y) + (-6)y = \\max\\; 8 - 14y$",
+    "constraints": "$2(1-y) + 4y \\le 4$ (time limit).",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"EveningChoice\")\n\ntime_A, cost_A, benefit_A = 2, 0, 8\ntime_B, cost_B, benefit_B = 4, 20, 14\ntime_limit = 4\n\nm.y = pyo.Var(domain=pyo.Binary)\n\n# BUG 1: should be time_A*(1-y) + time_B*y\n#         but written as time_A*y + time_B*y (both use y)\nm.time_con = pyo.Constraint(\n    expr=time_A * m.y + time_B * m.y <= time_limit\n)\n\n# BUG 2: should be (benefit_A-cost_A)*(1-y) + (benefit_B-cost_B)*y\n#         but written with + instead of selecting via (1-y) and y\nm.obj = pyo.Objective(\n    expr=(benefit_A - cost_A) + (benefit_B - cost_B),\n    sense=pyo.maximize\n)\n\nSOLVER.solve(m)\nchosen = \"B\" if pyo.value(m.y) > 0.5 else \"A\"\nprint(f\"Choice: Option {chosen}, net value={pyo.value(m.obj):.1f}\")",
+  "tips": [
+    "Option A's time uses (1-y): when y=0, contributes time_A; when y=1, contributes 0.",
+    "Objective must weight each option's net value by its indicator: A_net*(1-y) + B_net*y.",
+    "The constant expression `(benefit_A-cost_A) + (benefit_B-cost_B)` has no y — it's always the same value regardless of the binary choice."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Bug 1: time_A*y + time_B*y = (time_A+time_B)*y — doesn't represent Option A when y=0. Need time_A*(1-y)+time_B*y. Bug 2: constant expression has no y at all — can't optimize a constant."},
+    {"level": 2, "type": "mathematical", "text": "Fix 1: time_A*(1-m.y)+time_B*m.y <= time_limit. Fix 2: (8-0)*(1-m.y)+(14-20)*m.y."},
+    {"level": 3, "type": "pyomo", "text": "time_con: time_A*(1-m.y)+time_B*m.y <= time_limit. obj: (benefit_A-cost_A)*(1-m.y)+(benefit_B-cost_B)*m.y."},
+    {"level": 4, "type": "almost-complete", "text": "time_A*(1-m.y)+time_B*m.y; (benefit_A-cost_A)*(1-m.y)+(benefit_B-cost_B)*m.y."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"EveningChoice\")\n\ntime_A, cost_A, benefit_A = 2, 0, 8\ntime_B, cost_B, benefit_B = 4, 20, 14\ntime_limit = 4\n\nm.y = pyo.Var(domain=pyo.Binary)\n\nm.time_con = pyo.Constraint(\n    expr=time_A * (1 - m.y) + time_B * m.y <= time_limit\n)\n\nm.obj = pyo.Objective(\n    expr=(benefit_A - cost_A) * (1 - m.y) + (benefit_B - cost_B) * m.y,\n    sense=pyo.maximize\n)\n\nSOLVER.solve(m)\nchosen = \"B\" if pyo.value(m.y) > 0.5 else \"A\"\nprint(f\"Choice: Option {chosen}, net value={pyo.value(m.obj):.1f}\")",
+  "explanation": "Bug 1: time_A*y + time_B*y = (time_A+time_B)*y which is 0 when y=0 (no time cost for either option?!) and 6 when y=1 (sum of both times). The correct form time_A*(1-y)+time_B*y gives time_A when y=0 (Option A) and time_B when y=1 (Option B). Bug 2: A constant expression `8 + (-6) = 2` is the same regardless of y — the optimizer has nothing to optimize and may return any y value. The correct form (8)*(1-y)+(-6)*y lets the optimizer choose y=0 (net value 8) or y=1 (net value -6), and will correctly choose y=0.",
+  "professor": {
+    "originalLabReference": "Lab 7, Task 4 - Either-Or Constraint (debugging the complement and weighted objective patterns)",
+    "originalLabSolution": "time_A*(1-m.y)+time_B*m.y <= time_limit\n(benefit_A-cost_A)*(1-m.y)+(benefit_B-cost_B)*m.y",
+    "hasOriginalSolution": true
+  }
+}

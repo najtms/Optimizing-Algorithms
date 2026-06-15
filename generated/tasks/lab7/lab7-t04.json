@@ -1,0 +1,57 @@
+{
+  "id": "lab7-t04",
+  "title": "Either-Or Delivery Plan",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "complete-formulation",
+  "difficulty": "hard",
+  "concepts": [
+    "either-or-constraint",
+    "big-m",
+    "binary-variable"
+  ],
+  "estimatedMinutes": 22,
+  "problem": "A courier must fulfil an order by **exactly one** of two methods. **Option A (own van):** time 2 h, cost €0, benefit 8. **Option B (third-party):** time 1 h, cost €6, benefit 12. The courier has a **time budget of 2 h** and a **money budget of €6**, but each option only consumes its own resources *when it is the chosen one*. Choose exactly one option to **maximize benefit**. Model the mutually exclusive choice with a binary selector and Big-M.",
+  "formulation": {
+    "variables": "$s \\in \\{0,1\\}$: $s=0$ choose A, $s=1$ choose B.",
+    "objective": "$\\max\\; 8(1-s) + 12s$",
+    "constraints": "Time for A active only if chosen: $2(1-s) \\le 2$; cost for B active only if chosen: $6s \\le 6$ (exactly-one captured by $s$).",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Either-Or Delivery\")\n\n# s = 0 -> Option A, s = 1 -> Option B (exactly one)\nm.s = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef benefit(mm):\n    return ___                       # 8 if A chosen, 12 if B chosen\n\n@m.Constraint()\ndef time_budget(mm):\n    return ___ <= 2                  # A's 2h applies only when A chosen\n\n@m.Constraint()\ndef money_budget(mm):\n    return 6 * mm.s <= 6             # B's cost applies only when B chosen\n\nSOLVER.solve(m)",
+  "tips": [
+    "A single binary selector s already enforces 'exactly one' between two options.",
+    "Multiply each option's resource use by its activation: A is active when (1 - s), B when s.",
+    "Benefit is a convex combination switched by s."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "With only two mutually exclusive options, one binary suffices: A when s=0, B when s=1."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "benefit = 8(1 - s) + 12s = 8 + 4s; time used = 2(1 - s) <= 2; cost used = 6s <= 6."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "benefit returns 8*(1 - mm.s) + 12*mm.s; time_budget returns 2*(1 - mm.s) <= 2."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "benefit: return 8*(1 - mm.s) + 12*mm.s; time_budget: return 2*(1 - mm.s) <= 2."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Either-Or Delivery\")\n\nm.s = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef benefit(mm):\n    return 8 * (1 - mm.s) + 12 * mm.s\n\n@m.Constraint()\ndef time_budget(mm):\n    return 2 * (1 - mm.s) <= 2\n\n@m.Constraint()\ndef money_budget(mm):\n    return 6 * mm.s <= 6\n\nSOLVER.solve(m)\nprint(\"Chose Option\", \"B\" if m.s() > 0.5 else \"A\")",
+  "explanation": "Either-or (mutually exclusive) choices are the canonical use of a binary selector. Here s toggles which option is 'on': A's resource terms are multiplied by (1 - s) and B's by s, so each option only consumes its own resources when selected — the Big-M idea applied to whole constraint sets. Because B yields strictly more benefit (12 > 8) and still fits both budgets, the solver sets s = 1. With more options you would use one binary per option plus a 'sum of binaries = 1' constraint.",
+  "professor": {
+    "originalLabReference": "Lab 7, Task 4 - Either-Or Constraint (Study at home vs Library), time/cost/benefit options",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

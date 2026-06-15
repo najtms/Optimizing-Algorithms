@@ -1,0 +1,47 @@
+{
+  "id": "lab14-t08",
+  "title": "EOQ Analytical Formula Quiz",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "theory-quiz",
+  "difficulty": "medium",
+  "concepts": ["EOQ", "analytical-solution", "quad_over_lin"],
+  "estimatedMinutes": 10,
+  "problem": "For the EOQ problem min ax + by subject to xy >= K (a,b,K>0), what is the analytical formula for the optimal x*?",
+  "formulation": {
+    "variables": "$x, y \\ge 0$",
+    "objective": "$\\min\\; ax + by$",
+    "constraints": "$xy \\ge K$",
+    "sense": "minimize"
+  },
+  "starterCode": "# No code to write — select the correct formula for x*.\n# Options:\n# (A) x* = sqrt(a*K/b)\n# (B) x* = sqrt(b*K/a)\n# (C) x* = K/b\n# (D) x* = sqrt(2*a*b*K)",
+  "quiz": {
+    "choices": [
+      "x* = sqrt(a*K/b)",
+      "x* = sqrt(b*K/a)",
+      "x* = K/b",
+      "x* = sqrt(2*a*b*K)"
+    ],
+    "answer": "x* = sqrt(b*K/a)",
+    "rationale": "At the optimum xy=K is tight, so y=K/x. Substituting: minimize ax + bK/x. Take derivative: a - bK/x² = 0 → x² = bK/a → x* = sqrt(bK/a). Similarly y* = sqrt(aK/b). Sanity check: when b>a (y is more expensive), x* is larger (use more of the cheaper resource). For Lab 14 Task 4: a=4, b=9, K=36 → x*=sqrt(9*36/4)=sqrt(81)=9. ✓"
+  },
+  "tips": [
+    "Set the derivative of ax + bK/x to zero: a = bK/x² → x* = sqrt(bK/a).",
+    "Notice the symmetry: x* grows when b increases (y is expensive, so use more x).",
+    "For the basic EOQ (min hx/2 + cd/x): a=h/2, b=cd, K=1 → x*=sqrt(2cd/h). ✓"
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "At optimum, xy=K is tight. Substitute y=K/x, then minimize a single-variable function."},
+    {"level": 2, "type": "mathematical", "text": "f(x) = ax + bK/x. f'(x)=a-bK/x²=0 → x²=bK/a → x*=sqrt(bK/a)."},
+    {"level": 3, "type": "pyomo", "text": "Answer: B. x* = sqrt(b*K/a)."},
+    {"level": 4, "type": "almost-complete", "text": "Answer is B: x* = sqrt(bK/a). Verify with Task 4: sqrt(9*36/4)=9. ✓"}
+  ],
+  "solution": "# Answer: B — x* = sqrt(b*K/a)\n#\n# Derivation:\n# At optimum, xy = K (tight), so y = K/x.\n# Substitute: f(x) = a*x + b*K/x\n# df/dx = a - b*K/x^2 = 0\n# x^2 = b*K/a\n# x* = sqrt(b*K/a)\n# y* = K/x* = sqrt(a*K/b)\n#\n# Check Task 4: a=4, b=9, K=36 → x* = sqrt(9*36/4) = sqrt(81) = 9 ✓\n# Check Task 1: a=h/2=0.375, b=c*d=5e6, K=1 → x*=sqrt(5e6/0.375)≈3651 ✓",
+  "explanation": "The EOQ-type problem min ax+by s.t. xy>=K is solved by substituting y=K/x (the constraint is always tight at optimum since reducing y while keeping xy>=K is only beneficial if y appears positively in the objective — which it does). The resulting single-variable problem has the closed-form optimum x*=sqrt(bK/a). This formula appears throughout Lab 14: the standard EOQ (Task 1-2) and the server/network allocation problems (Tasks 4-5).",
+  "professor": {
+    "originalLabReference": "Lab 14 — analytical formula quiz",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

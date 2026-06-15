@@ -1,0 +1,47 @@
+{
+  "id": "lab7-t20",
+  "title": "Choosing the Big-M Value: Too Small vs Too Large",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "theory-quiz",
+  "difficulty": "hard",
+  "concepts": ["big-m", "MILP-modeling", "LP-relaxation", "numerical-stability"],
+  "estimatedMinutes": 8,
+  "problem": "You model a constraint `g(x) <= M*(1-y)` where M is a Big-M constant. The true maximum feasible value of g(x) is 500. You choose M=100. What goes wrong?",
+  "formulation": {
+    "variables": "$y \\in \\{0,1\\}$; $g(x)$: some linear expression with max value 500.",
+    "objective": "N/A",
+    "constraints": "$g(x) \\le M(1-y)$.",
+    "sense": "N/A"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "M=100 cuts off feasible solutions: when y=0, the constraint becomes g(x)<=100, but feasible g(x) can reach 500 — so valid solutions are incorrectly excluded.",
+      "M=100 makes the LP relaxation tighter, which speeds up branch-and-bound with no downside.",
+      "M=100 is too large, creating numerical instability in the solver.",
+      "The Big-M value does not affect feasibility — it only affects the objective value."
+    ],
+    "answer": 0,
+    "rationale": "When y=0, the Big-M constraint becomes g(x) <= M. If M is smaller than the true maximum of g(x), feasible solutions where y=0 and g(x)>M are incorrectly excluded. M must be at least as large as the maximum possible value of g(x) to avoid cutting off feasible solutions."
+  },
+  "tips": [
+    "Big-M must be large enough to be non-binding when y=0: M >= max possible g(x).",
+    "Too small M: cuts off feasible solutions (infeasibility or wrong optimum).",
+    "Too large M: weakens LP relaxation (solver is slower but still correct)."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "When y=0, the constraint is g(x) <= M. If the true max of g(x) exceeds M, some feasible points are cut off."},
+    {"level": 2, "type": "mathematical", "text": "Need M >= max{g(x) : x feasible}. Here max=500, M=100 — constraint is binding even when y=0, excluding g(x) in (100,500]."},
+    {"level": 3, "type": "pyomo", "text": "A correct M for this problem would be M=500 or slightly larger. Choosing M=1000 is safe but weaker LP relaxation."},
+    {"level": 4, "type": "almost-complete", "text": "Option 1: M too small cuts off feasible solutions."}
+  ],
+  "solution": "Correct answer: option 1. M=100 is too small — it incorrectly restricts g(x) to at most 100 even when y=0, excluding feasible solutions where g(x) is between 100 and 500.",
+  "explanation": "The Big-M technique relies on M being large enough to make the constraint non-binding when the binary switch is off. For g(x) <= M*(1-y): when y=1, the RHS is 0, enforcing g(x)<=0 (the intended restriction); when y=0, the RHS is M, which should be large enough to not bind — requiring M >= max feasible g(x). Choosing M too small (here 100 < 500) cuts off valid solutions. Choosing M too large (say 10^6) is always safe but weakens the LP relaxation, making branch-and-bound slower. The ideal M is the tightest valid upper bound on g(x).",
+  "professor": {
+    "originalLabReference": "Lab 7, Tasks 1-3 - Big-M constraint pattern (M value selection and consequences)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

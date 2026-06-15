@@ -1,0 +1,66 @@
+{
+  "id": "lab7-t17",
+  "title": "Lab Seating with Adjacency Constraints",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "hard",
+  "concepts": ["binary-variable", "assignment-problem", "pyo.ConstraintList", "adjacency"],
+  "estimatedMinutes": 28,
+  "problem": "Extend the lab seating model with two special rules. Fill in the blanks to add: (1) S3 must be assigned to PC5 or PC6 only, (2) S1 and S2 must NOT be assigned to adjacent PCs. Adjacent pairs: (PC1,PC2), (PC3,PC4), (PC5,PC6). Use pyo.ConstraintList for the adjacency rules.",
+  "formulation": {
+    "variables": "$x_{s,p} \\in \\{0,1\\}$.",
+    "objective": "$\\min$ dissatisfaction (already set up).",
+    "constraints": "S3 rule: $x_{S3,PC5}+x_{S3,PC6}=1$. Adjacency: $x_{S1,p}+x_{S2,q}\\le1$ for each adjacent pair $(p,q)$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nstudents = [\"S1\",\"S2\",\"S3\",\"S4\",\"S5\",\"S6\"]\npcs      = [\"PC1\",\"PC2\",\"PC3\",\"PC4\",\"PC5\",\"PC6\"]\ncost = {\n    (\"S1\",\"PC1\"):2,(\"S1\",\"PC2\"):3,(\"S1\",\"PC3\"):1,(\"S1\",\"PC4\"):4,(\"S1\",\"PC5\"):6,(\"S1\",\"PC6\"):5,\n    (\"S2\",\"PC1\"):3,(\"S2\",\"PC2\"):2,(\"S2\",\"PC3\"):4,(\"S2\",\"PC4\"):1,(\"S2\",\"PC5\"):5,(\"S2\",\"PC6\"):6,\n    (\"S3\",\"PC1\"):6,(\"S3\",\"PC2\"):6,(\"S3\",\"PC3\"):6,(\"S3\",\"PC4\"):6,(\"S3\",\"PC5\"):1,(\"S3\",\"PC6\"):2,\n    (\"S4\",\"PC1\"):1,(\"S4\",\"PC2\"):3,(\"S4\",\"PC3\"):2,(\"S4\",\"PC4\"):4,(\"S4\",\"PC5\"):5,(\"S4\",\"PC6\"):6,\n    (\"S5\",\"PC1\"):2,(\"S5\",\"PC2\"):1,(\"S5\",\"PC3\"):3,(\"S5\",\"PC4\"):2,(\"S5\",\"PC5\"):4,(\"S5\",\"PC6\"):5,\n    (\"S6\",\"PC1\"):3,(\"S6\",\"PC2\"):2,(\"S6\",\"PC3\"):1,(\"S6\",\"PC4\"):2,(\"S6\",\"PC5\"):3,(\"S6\",\"PC6\"):4,\n}\n\nm = pyo.ConcreteModel(\"LabSeating\")\nm.S = pyo.Set(initialize=students)\nm.P = pyo.Set(initialize=pcs)\nm.x = pyo.Var(m.S, m.P, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(cost[s,p]*m.x[s,p] for s in m.S for p in m.P),\n    sense=pyo.minimize\n)\n\n@m.Constraint(m.S)\ndef one_pc(mm, s):\n    return sum(mm.x[s,p] for p in mm.P) == 1\n\n@m.Constraint(m.P)\ndef one_student(mm, p):\n    return sum(mm.x[s,p] for s in mm.S) <= 1\n\n# Special rule: S3 must sit at PC5 or PC6\nm.s3_rule = pyo.Constraint(\n    expr=___ == 1  # BLANK_1: sum of S3's allowed PC assignments\n)\n\n# Adjacency: S1 and S2 must not be at adjacent PCs\nadjacent = [(\"PC1\",\"PC2\"), (\"PC3\",\"PC4\"), (\"PC5\",\"PC6\")]\nm.adj = pyo.ConstraintList()\nfor (p, q) in adjacent:\n    m.adj.add(___)  # BLANK_2: S1 at p AND S2 at q forbidden\n    m.adj.add(___)  # BLANK_3: S1 at q AND S2 at p forbidden\n\nSOLVER.solve(m)\nprint(\"Assignments:\")\nfor s in m.S:\n    for p in m.P:\n        if pyo.value(m.x[s,p]) > 0.5:\n            print(f\"  {s} -> {p}\")",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "S3 must be at PC5 or PC6 (sum of those two binary vars)",
+      "answer": "m.x[\"S3\",\"PC5\"] + m.x[\"S3\",\"PC6\"]",
+      "acceptable": [
+        "m.x[\"S3\",\"PC5\"] + m.x[\"S3\",\"PC6\"]",
+        "m.x['S3','PC5'] + m.x['S3','PC6']"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Forbid S1 at p and S2 at q simultaneously",
+      "answer": "m.x[\"S1\",p] + m.x[\"S2\",q] <= 1",
+      "acceptable": [
+        "m.x[\"S1\",p] + m.x[\"S2\",q] <= 1",
+        "m.x['S1',p] + m.x['S2',q] <= 1"
+      ]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "Forbid S1 at q and S2 at p simultaneously",
+      "answer": "m.x[\"S1\",q] + m.x[\"S2\",p] <= 1",
+      "acceptable": [
+        "m.x[\"S1\",q] + m.x[\"S2\",p] <= 1",
+        "m.x['S1',q] + m.x['S2',p] <= 1"
+      ]
+    }
+  ],
+  "tips": [
+    "S3 rule: sum of x[S3,PC5] + x[S3,PC6] == 1 forces S3 to exactly one of these two PCs.",
+    "Adjacency rule: x[S1,p] + x[S2,q] <= 1 says S1 and S2 can't both be at adjacent pair (p,q).",
+    "Two ConstraintList adds per adjacent pair: one for each direction."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "S3 must be at PC5 or PC6 — that's x['S3','PC5']+x['S3','PC6']==1. Adjacency forbids both S1 at p AND S2 at q simultaneously."},
+    {"level": 2, "type": "mathematical", "text": "BLANK_1: m.x['S3','PC5']+m.x['S3','PC6']. BLANK_2: m.x['S1',p]+m.x['S2',q]<=1. BLANK_3: m.x['S1',q]+m.x['S2',p]<=1."},
+    {"level": 3, "type": "pyomo", "text": "m.adj.add(m.x['S1',p]+m.x['S2',q]<=1) for each direction of each adjacent pair."},
+    {"level": 4, "type": "almost-complete", "text": "BLANK_1=m.x['S3','PC5']+m.x['S3','PC6']; BLANK_2=m.x['S1',p]+m.x['S2',q]<=1; BLANK_3=m.x['S1',q]+m.x['S2',p]<=1."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nstudents = [\"S1\",\"S2\",\"S3\",\"S4\",\"S5\",\"S6\"]\npcs      = [\"PC1\",\"PC2\",\"PC3\",\"PC4\",\"PC5\",\"PC6\"]\ncost = {\n    (\"S1\",\"PC1\"):2,(\"S1\",\"PC2\"):3,(\"S1\",\"PC3\"):1,(\"S1\",\"PC4\"):4,(\"S1\",\"PC5\"):6,(\"S1\",\"PC6\"):5,\n    (\"S2\",\"PC1\"):3,(\"S2\",\"PC2\"):2,(\"S2\",\"PC3\"):4,(\"S2\",\"PC4\"):1,(\"S2\",\"PC5\"):5,(\"S2\",\"PC6\"):6,\n    (\"S3\",\"PC1\"):6,(\"S3\",\"PC2\"):6,(\"S3\",\"PC3\"):6,(\"S3\",\"PC4\"):6,(\"S3\",\"PC5\"):1,(\"S3\",\"PC6\"):2,\n    (\"S4\",\"PC1\"):1,(\"S4\",\"PC2\"):3,(\"S4\",\"PC3\"):2,(\"S4\",\"PC4\"):4,(\"S4\",\"PC5\"):5,(\"S4\",\"PC6\"):6,\n    (\"S5\",\"PC1\"):2,(\"S5\",\"PC2\"):1,(\"S5\",\"PC3\"):3,(\"S5\",\"PC4\"):2,(\"S5\",\"PC5\"):4,(\"S5\",\"PC6\"):5,\n    (\"S6\",\"PC1\"):3,(\"S6\",\"PC2\"):2,(\"S6\",\"PC3\"):1,(\"S6\",\"PC4\"):2,(\"S6\",\"PC5\"):3,(\"S6\",\"PC6\"):4,\n}\n\nm = pyo.ConcreteModel(\"LabSeating\")\nm.S = pyo.Set(initialize=students)\nm.P = pyo.Set(initialize=pcs)\nm.x = pyo.Var(m.S, m.P, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(cost[s,p]*m.x[s,p] for s in m.S for p in m.P),\n    sense=pyo.minimize\n)\n\n@m.Constraint(m.S)\ndef one_pc(mm, s):\n    return sum(mm.x[s,p] for p in mm.P) == 1\n\n@m.Constraint(m.P)\ndef one_student(mm, p):\n    return sum(mm.x[s,p] for s in mm.S) <= 1\n\nm.s3_rule = pyo.Constraint(\n    expr=m.x[\"S3\",\"PC5\"] + m.x[\"S3\",\"PC6\"] == 1\n)\n\nadjacent = [(\"PC1\",\"PC2\"), (\"PC3\",\"PC4\"), (\"PC5\",\"PC6\")]\nm.adj = pyo.ConstraintList()\nfor (p, q) in adjacent:\n    m.adj.add(m.x[\"S1\",p] + m.x[\"S2\",q] <= 1)\n    m.adj.add(m.x[\"S1\",q] + m.x[\"S2\",p] <= 1)\n\nSOLVER.solve(m)\nprint(\"Assignments:\")\nfor s in m.S:\n    for p in m.P:\n        if pyo.value(m.x[s,p]) > 0.5:\n            print(f\"  {s} -> {p}\")",
+  "explanation": "Two MILP constraint patterns appear here. The S3 rule (x[S3,PC5]+x[S3,PC6]==1) forces S3 into exactly one of two specific PCs by combining with the global one_pc constraint. The adjacency rules use the key MILP technique for mutual exclusion: if two binary variables y1 and y2 cannot both be 1, write y1+y2<=1. For each adjacent pair (p,q) and each direction, this prevents S1 and S2 from simultaneously occupying the adjacent seats. pyo.ConstraintList allows adding these constraints programmatically in a loop.",
+  "professor": {
+    "originalLabReference": "Lab 7, Example 2 - Lab Seating Assignment (s3_rule and adjacency ConstraintList)",
+    "originalLabSolution": "m.s3_rule = pyo.Constraint(expr=m.x['S3','PC5']+m.x['S3','PC6']==1)\nm.adj.add(m.x['S1',p]+m.x['S2',q]<=1)",
+    "hasOriginalSolution": true
+  }
+}

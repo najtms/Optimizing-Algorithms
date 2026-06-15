@@ -1,0 +1,1120 @@
+﻿{
+    "lab":  "lab5",
+    "labTitle":  "LP Duality",
+    "schema":  "../schemas/task.schema.json",
+    "note":  "Phase 2 generated tasks.",
+    "tasks":  [
+                  {
+                      "id":  "lab5-t01",
+                      "title":  "Advertising Campaign: Constructing the Dual",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "duality",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "dual-problem",
+                                       "dual-variables",
+                                       "primal-dual",
+                                       "linear-duality"
+                                   ],
+                      "estimatedMinutes":  12,
+                      "problem":  "A company minimizes advertising cost: $\\min\\; 500x_1 + 900x_2$ subject to $1000x_1 + 2000x_2 \\ge 40000$ (reach) and $3x_1 + 4x_2 \\ge 90$ (engagement), $x_1, x_2 \\ge 0$.\n\nThe dual of a **minimization** LP with $\\ge$ constraints is a **maximization** LP: introduce $\\lambda_1 \\ge 0$ for reach and $\\lambda_2 \\ge 0$ for engagement. The dual objective is $\\max\\; 40000\\lambda_1 + 90\\lambda_2$ and dual constraints ensure $A^T\\lambda \\le c$. Complete the Pyomo dual model.",
+                      "formulation":  {
+                                          "variables":  "$\\lambda_1, \\lambda_2 \\ge 0$.",
+                                          "objective":  "$\\max\\; 40000\\lambda_1 + 90\\lambda_2$",
+                                          "constraints":  "$1000\\lambda_1 + 3\\lambda_2 \\le 500$; $\\; 2000\\lambda_1 + 4\\lambda_2 \\le 900$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Advertising Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)   # dual var for reach\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)   # dual var for engagement\n\nm.obj = pyo.Objective(\n    expr=___ * m.l1 + ___ * m.l2,   # BLANK_1, BLANK_2: dual objective coefficients (RHS of primal)\n    sense=pyo.maximize\n)\n\n# Dual constraint for x1: 1000*l1 + 3*l2 \u003c= 500\nm.c1 = pyo.Constraint(expr=1000*m.l1 + 3*m.l2 \u003c= ___) # BLANK_3: cost of x1 in primal\nm.c2 = pyo.Constraint(expr=2000*m.l1 + 4*m.l2 \u003c= 900)\n\nSOLVER.solve(m)\nprint(\"l1 =\", pyo.value(m.l1), \"l2 =\", pyo.value(m.l2))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Coefficient of l1 in dual objective (RHS of reach constraint)",
+                                         "answer":  "40000",
+                                         "acceptable":  [
+                                                            "40000",
+                                                            "40000.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Coefficient of l2 in dual objective (RHS of engagement constraint)",
+                                         "answer":  "90",
+                                         "acceptable":  [
+                                                            "90",
+                                                            "90.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "RHS of first dual constraint (cost coefficient of x1 in primal)",
+                                         "answer":  "500",
+                                         "acceptable":  [
+                                                            "500",
+                                                            "500.0"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "Dual objective coefficients = RHS of primal constraints (b vector).",
+                                   "Dual constraint RHS = objective coefficients of the primal (c vector)."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "For min c^Tx, Ax \u003e= b, x \u003e= 0, the dual is max b^T*lambda, A^T*lambda \u003c= c, lambda \u003e= 0. Match b and c from the primal."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "b = (40000, 90) â†’ dual objective: 40000*l1 + 90*l2. c = (500, 900) â†’ dual constraint RHS: 500 and 900."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "expr = 40000*m.l1 + 90*m.l2 for objective; c1 RHS is 500 (cost of one x1 package)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1 = 40000, BLANK_2 = 90, BLANK_3 = 500."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Advertising Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)\n\nm.obj = pyo.Objective(\n    expr=40000*m.l1 + 90*m.l2,\n    sense=pyo.maximize\n)\n\nm.c1 = pyo.Constraint(expr=1000*m.l1 + 3*m.l2 \u003c= 500)\nm.c2 = pyo.Constraint(expr=2000*m.l1 + 4*m.l2 \u003c= 900)\n\nSOLVER.solve(m)\nprint(\"l1 =\", pyo.value(m.l1), \"l2 =\", pyo.value(m.l2))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+                      "explanation":  "The dual of min c^Tx, Ax \u003e= b, x \u003e= 0 is max b^T*lambda, A^T*lambda \u003c= c, lambda \u003e= 0. The dual objective coefficients are the primal RHS values (b = [40000, 90]); the dual constraint RHS values are the primal objective coefficients (c = [500, 900]). By strong duality, the dual optimal value equals the primal optimal value. Each dual variable lambda_i represents the marginal cost reduction per unit increase in requirement i.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Task 1 - Advertising Campaign Planning (construct dual of minimization LP)",
+                                        "originalLabSolution":  "m.obj = pyo.Objective(expr=40000*m.l1 + 90*m.l2, sense=pyo.maximize)\nm.c1 = pyo.Constraint(expr=1000*m.l1 + 3*m.l2 \u003c= 500)\nm.c2 = pyo.Constraint(expr=2000*m.l1 + 4*m.l2 \u003c= 900)",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab5-t02",
+                      "title":  "Concert Ticket Sales: Full Dual Problem",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "duality",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "dual-problem",
+                                       "primal-dual",
+                                       "maximization-dual",
+                                       "linear-duality"
+                                   ],
+                      "estimatedMinutes":  18,
+                      "problem":  "A festival maximizes profit: $\\max\\; 50x_1 + 120x_2$ (standard/VIP tickets) subject to $x_1 + x_2 \\le 800$ (seats) and $x_1 + 3x_2 \\le 1500$ (staff), $x_1, x_2 \\ge 0$.\n\nThe dual of a **maximization** LP with $\\le$ constraints is a **minimization** LP: introduce $\\lambda_1 \\ge 0$ (seat constraint) and $\\lambda_2 \\ge 0$ (staff constraint). Dual: $\\min\\; 800\\lambda_1 + 1500\\lambda_2$ subject to $A^T\\lambda \\ge c$, $\\lambda \\ge 0$. Write and solve the complete Pyomo dual model.",
+                      "formulation":  {
+                                          "variables":  "$\\lambda_1, \\lambda_2 \\ge 0$.",
+                                          "objective":  "$\\min\\; 800\\lambda_1 + 1500\\lambda_2$",
+                                          "constraints":  "$\\lambda_1 + \\lambda_2 \\ge 50$ (for $x_1$); $\\; \\lambda_1 + 3\\lambda_2 \\ge 120$ (for $x_2$).",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Concert Dual\")\n\n# Define dual variables (one per primal constraint)\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)   # dual for seat constraint\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)   # dual for staff constraint\n\n# Dual objective: minimize b^T * lambda\nm.obj = pyo.Objective(\n    expr=___,     # COMPLETE: 800*l1 + 1500*l2\n    sense=pyo.minimize\n)\n\n# Dual constraints: A^T * lambda \u003e= c\n# For x1 (coefficients in primal: seat=1, staff=1; primal obj coeff c1=50)\nm.c1 = pyo.Constraint(expr=___)   # COMPLETE\n# For x2 (coefficients: seat=1, staff=3; primal obj coeff c2=120)\nm.c2 = pyo.Constraint(expr=___)   # COMPLETE\n\nSOLVER.solve(m)\nprint(\"l1 =\", pyo.value(m.l1), \"l2 =\", pyo.value(m.l2))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+                      "tips":  [
+                                   "For max c^Tx, Ax \u003c= b, x \u003e= 0, the dual is min b^T*lambda, A^T*lambda \u003e= c, lambda \u003e= 0.",
+                                   "Each dual constraint corresponds to one primal variable.",
+                                   "By strong duality, the dual optimal equals the primal optimal."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The primal has 2 constraints (seats, staff) and 2 variables (standard, VIP). The dual has 2 variables (l1, l2) and 2 constraints (one per primal variable)."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Dual obj: 800*l1 + 1500*l2. For x1: l1 + l2 \u003e= 50. For x2: l1 + 3*l2 \u003e= 120."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "expr=800*m.l1 + 1500*m.l2 for objective; c1: m.l1 + m.l2 \u003e= 50; c2: m.l1 + 3*m.l2 \u003e= 120."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "obj: 800*m.l1 + 1500*m.l2; c1: m.l1 + m.l2 \u003e= 50; c2: m.l1 + 3*m.l2 \u003e= 120."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Concert Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)\n\nm.obj = pyo.Objective(\n    expr=800*m.l1 + 1500*m.l2,\n    sense=pyo.minimize\n)\n\nm.c1 = pyo.Constraint(expr=m.l1 + m.l2 \u003e= 50)\nm.c2 = pyo.Constraint(expr=m.l1 + 3*m.l2 \u003e= 120)\n\nSOLVER.solve(m)\nprint(\"l1 =\", pyo.value(m.l1), \"l2 =\", pyo.value(m.l2))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+                      "explanation":  "For a standard max LP (max c^Tx, Ax \u003c= b, x \u003e= 0), the dual is min b^T*lambda, A^T*lambda \u003e= c, lambda \u003e= 0. The dual objective uses the primal constraint RHS (800 seats, 1500 staff) as coefficients. Each dual constraint corresponds to one primal variable: it sums the constraint coefficients of that variable, weighted by the dual variables, and requires the total to be \u003e= the primal objective coefficient. By strong duality, the dual and primal optima are equal when both are feasible.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Task 2 - Concert Ticket Sales (dual of maximization LP with \u003c= constraints)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab5-t03",
+                      "title":  "Mobile App A/B Testing: Dual Constraints",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "duality",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "dual-problem",
+                                       "dual-constraints",
+                                       "primal-dual",
+                                       "linear-duality"
+                                   ],
+                      "estimatedMinutes":  15,
+                      "problem":  "Primal: $\\max\\; 30x_1 + 20x_2$ (Action A/B units) subject to $4x_1 + 2x_2 \\le 120$ (dev-hours) and $200x_1 + 300x_2 \\le 9000$ (budget), $x_1, x_2 \\ge 0$.\n\nDual: $\\min\\; 120\\lambda_1 + 9000\\lambda_2$ subject to $A^T\\lambda \\ge c$, $\\lambda_1, \\lambda_2 \\ge 0$. Fill in the dual constraint expressions.",
+                      "formulation":  {
+                                          "variables":  "$\\lambda_1 \\ge 0$ (dev-hours); $\\lambda_2 \\ge 0$ (budget).",
+                                          "objective":  "$\\min\\; 120\\lambda_1 + 9000\\lambda_2$",
+                                          "constraints":  "$4\\lambda_1 + 200\\lambda_2 \\ge 30$ (for $x_1$); $\\; 2\\lambda_1 + 300\\lambda_2 \\ge 20$ (for $x_2$).",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"App AB Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)   # dev-hours dual\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)   # budget dual\n\nm.obj = pyo.Objective(expr=120*m.l1 + 9000*m.l2, sense=pyo.minimize)\n\n# Dual constraint for x1: coefficients of x1 in each primal constraint are (4, 200)\n# Primal obj coefficient of x1 is 30\nm.c1 = pyo.Constraint(expr=___ * m.l1 + ___ * m.l2 \u003e= ___)   # BLANK_1, _2, _3\n\n# Dual constraint for x2: coefficients of x2 in primal are (2, 300); obj coeff = 20\nm.c2 = pyo.Constraint(expr=___ * m.l1 + ___ * m.l2 \u003e= ___)   # BLANK_4, _5, _6\n\nSOLVER.solve(m)\nprint(pyo.value(m.l1), pyo.value(m.l2), pyo.value(m.obj))",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Coefficient of l1 in c1 (x1\u0027s coefficient in dev-hours constraint)",
+                                         "answer":  "4",
+                                         "acceptable":  [
+                                                            "4",
+                                                            "4.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Coefficient of l2 in c1 (x1\u0027s coefficient in budget constraint)",
+                                         "answer":  "200",
+                                         "acceptable":  [
+                                                            "200",
+                                                            "200.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "RHS of c1 (primal objective coefficient of x1)",
+                                         "answer":  "30",
+                                         "acceptable":  [
+                                                            "30",
+                                                            "30.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_4",
+                                         "label":  "Coefficient of l1 in c2 (x2\u0027s coefficient in dev-hours constraint)",
+                                         "answer":  "2",
+                                         "acceptable":  [
+                                                            "2",
+                                                            "2.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_5",
+                                         "label":  "Coefficient of l2 in c2 (x2\u0027s coefficient in budget constraint)",
+                                         "answer":  "300",
+                                         "acceptable":  [
+                                                            "300",
+                                                            "300.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_6",
+                                         "label":  "RHS of c2 (primal objective coefficient of x2)",
+                                         "answer":  "20",
+                                         "acceptable":  [
+                                                            "20",
+                                                            "20.0"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "Each dual constraint corresponds to one primal variable.",
+                                   "The coefficients of lambda in a dual constraint come from that variable\u0027s column in the primal A matrix.",
+                                   "The RHS of each dual constraint is the primal objective coefficient for that variable."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "For x1: look at x1\u0027s column in A. It appears with coefficient 4 in dev-hours and 200 in budget. The dual constraint is 4*l1 + 200*l2 \u003e= 30."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "A^T column for x1 = (4, 200); A^T column for x2 = (2, 300). c = (30, 20)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "c1: 4*m.l1 + 200*m.l2 \u003e= 30; c2: 2*m.l1 + 300*m.l2 \u003e= 20."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1=4, BLANK_2=200, BLANK_3=30, BLANK_4=2, BLANK_5=300, BLANK_6=20."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"App AB Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)\n\nm.obj = pyo.Objective(expr=120*m.l1 + 9000*m.l2, sense=pyo.minimize)\n\nm.c1 = pyo.Constraint(expr=4*m.l1 + 200*m.l2 \u003e= 30)\nm.c2 = pyo.Constraint(expr=2*m.l1 + 300*m.l2 \u003e= 20)\n\nSOLVER.solve(m)\nprint(pyo.value(m.l1), pyo.value(m.l2), pyo.value(m.obj))",
+                      "explanation":  "Each dual constraint corresponds to one primal decision variable. The dual constraint for x_j states that the weighted sum of dual variables (weighted by x_j\u0027s coefficients in each primal constraint) must be \u003e= the primal objective coefficient of x_j. Formally, for x1: (A column 1)^T * lambda \u003e= c_1, giving 4*l1 + 200*l2 \u003e= 30. The dual variable l1 represents the marginal value of one extra developer-hour, and l2 the marginal value of one extra budget dollar.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Task 3 - Mobile App A/B Testing Budget (dual constraints derivation)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab5-t04",
+                      "title":  "Software Feature Deployment: Full Dual",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "duality",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "dual-problem",
+                                       "primal-dual",
+                                       "modeling-techniques",
+                                       "linear-duality"
+                                   ],
+                      "estimatedMinutes":  18,
+                      "problem":  "Primal: $\\max\\; 15x_1 + 25x_2$ (features A/B) subject to $5x_1 + 8x_2 \\le 200$ (dev-hours) and $3x_1 + 6x_2 \\le 150$ (testing-hours), $x_1, x_2 \\ge 0$.\n\nDerive and implement the complete **dual problem** in Pyomo. The dual minimizes the value of resources: $\\min\\; 200\\lambda_1 + 150\\lambda_2$ subject to $A^T\\lambda \\ge c$, $\\lambda \\ge 0$. Confirm that the dual optimal equals the primal optimal by also solving the primal.",
+                      "formulation":  {
+                                          "variables":  "$\\lambda_1 \\ge 0$ (dev-hours); $\\lambda_2 \\ge 0$ (testing).",
+                                          "objective":  "$\\min\\; 200\\lambda_1 + 150\\lambda_2$",
+                                          "constraints":  "$5\\lambda_1 + 3\\lambda_2 \\ge 15$ (for $x_1$); $\\; 8\\lambda_1 + 6\\lambda_2 \\ge 25$ (for $x_2$).",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\n# --- Primal ---\nprimal = pyo.ConcreteModel(\"Feature Primal\")\nprimal.x1 = pyo.Var(domain=pyo.NonNegativeReals)\nprimal.x2 = pyo.Var(domain=pyo.NonNegativeReals)\nprimal.obj = pyo.Objective(expr=15*primal.x1 + 25*primal.x2, sense=pyo.maximize)\nprimal.dev  = pyo.Constraint(expr=5*primal.x1 + 8*primal.x2 \u003c= 200)\nprimal.test = pyo.Constraint(expr=3*primal.x1 + 6*primal.x2 \u003c= 150)\nSOLVER.solve(primal)\nprint(\"Primal obj =\", pyo.value(primal.obj))\n\n# --- Dual ---\ndual = pyo.ConcreteModel(\"Feature Dual\")\ndual.l1 = pyo.Var(domain=pyo.NonNegativeReals)\ndual.l2 = pyo.Var(domain=pyo.NonNegativeReals)\n\ndual.obj = pyo.Objective(\n    expr=___,   # COMPLETE: 200*l1 + 150*l2\n    sense=pyo.minimize\n)\n\ndual.c1 = pyo.Constraint(expr=___)   # COMPLETE: dual constraint for x1\ndual.c2 = pyo.Constraint(expr=___)   # COMPLETE: dual constraint for x2\n\nSOLVER.solve(dual)\nprint(\"Dual obj =\", pyo.value(dual.obj))",
+                      "tips":  [
+                                   "Dual objective: coefficients are the primal constraint RHS values (200, 150).",
+                                   "Each dual constraint uses x_j\u0027s column from the primal A matrix.",
+                                   "Both objectives should print the same optimal value (strong duality)."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The primal has 2 resource constraints, so the dual has 2 variables. The dual has 2 constraints (one per primal variable)."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Dual obj: 200*l1 + 150*l2. c1: 5*l1 + 3*l2 \u003e= 15. c2: 8*l1 + 6*l2 \u003e= 25."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "expr=200*dual.l1 + 150*dual.l2; c1: dual.l1*5 + dual.l2*3 \u003e= 15; c2: dual.l1*8 + dual.l2*6 \u003e= 25."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "obj: 200*dual.l1 + 150*dual.l2; c1: 5*dual.l1 + 3*dual.l2 \u003e= 15; c2: 8*dual.l1 + 6*dual.l2 \u003e= 25."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nprimal = pyo.ConcreteModel(\"Feature Primal\")\nprimal.x1 = pyo.Var(domain=pyo.NonNegativeReals)\nprimal.x2 = pyo.Var(domain=pyo.NonNegativeReals)\nprimal.obj = pyo.Objective(expr=15*primal.x1 + 25*primal.x2, sense=pyo.maximize)\nprimal.dev  = pyo.Constraint(expr=5*primal.x1 + 8*primal.x2 \u003c= 200)\nprimal.test = pyo.Constraint(expr=3*primal.x1 + 6*primal.x2 \u003c= 150)\nSOLVER.solve(primal)\nprint(\"Primal obj =\", pyo.value(primal.obj))\n\ndual = pyo.ConcreteModel(\"Feature Dual\")\ndual.l1 = pyo.Var(domain=pyo.NonNegativeReals)\ndual.l2 = pyo.Var(domain=pyo.NonNegativeReals)\n\ndual.obj = pyo.Objective(\n    expr=200*dual.l1 + 150*dual.l2,\n    sense=pyo.minimize\n)\n\ndual.c1 = pyo.Constraint(expr=5*dual.l1 + 3*dual.l2 \u003e= 15)\ndual.c2 = pyo.Constraint(expr=8*dual.l1 + 6*dual.l2 \u003e= 25)\n\nSOLVER.solve(dual)\nprint(\"Dual obj =\", pyo.value(dual.obj))",
+                      "explanation":  "The dual of max 15x1+25x2, 5x1+8x2\u003c=200, 3x1+6x2\u003c=150 is min 200l1+150l2, 5l1+3l2\u003e=15, 8l1+6l2\u003e=25, lambda\u003e=0. By strong duality, both optima are equal when both problems are feasible and bounded. The dual variables l1 and l2 represent the marginal value of one extra developer-hour and one extra testing-hour, respectively â€” i.e., how much more satisfaction score would be gained if each resource limit were relaxed by one unit.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Task 4 - Software Feature Deployment (dual of maximization LP, verify strong duality)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab5-t05",
+                      "title":  "Strong Duality Theorem",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "duality",
+                      "type":  "theory-quiz",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "strong-duality",
+                                       "primal-dual",
+                                       "linear-duality",
+                                       "optimal-value"
+                                   ],
+                      "estimatedMinutes":  6,
+                      "problem":  "A primal LP is solved to optimality with objective value **Z* = 18500**. The corresponding dual problem is also feasible. According to the **Strong Duality Theorem**, what is the optimal value of the dual problem?",
+                      "formulation":  {
+                                          "variables":  "primal variables $x \\ge 0$; dual variables $\\lambda \\ge 0$.",
+                                          "objective":  "primal max Z* = 18500",
+                                          "constraints":  "(standard LP pair)",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "18500 â€” the dual optimal equals the primal optimal by strong duality.",
+                                                   "The dual value is always strictly less than the primal value.",
+                                                   "The dual value cannot be determined without solving the dual separately.",
+                                                   "The dual optimal is 0 when the primal is a maximization problem."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "The Strong Duality Theorem states that if both the primal and dual LPs are feasible, their optimal objective values are equal. So the dual optimal must also be 18500."
+                               },
+                      "tips":  [
+                                   "Strong duality: primal optimal = dual optimal (when both are feasible and bounded).",
+                                   "Weak duality only guarantees: dual value provides a bound on the primal."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "What relationship does the Strong Duality Theorem establish between the primal and dual optimal values?"
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Strong duality: Z*_primal = Z*_dual when both problems are feasible."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "In practice: solve both in Pyomo and verify pyo.value(primal.obj) == pyo.value(dual.obj)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "The answer is option 1: dual optimal = 18500."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. By the Strong Duality Theorem, when both the primal and dual LPs are feasible, their optimal objective values are equal: Z*_primal = Z*_dual = 18500.",
+                      "explanation":  "The Strong Duality Theorem is one of the fundamental results in linear optimization. It states that for a primal-dual LP pair where both problems have feasible solutions, the optimal primal objective value exactly equals the optimal dual objective value. This is stronger than the Weak Duality Theorem (which only says the dual provides a bound). Strong duality is the mathematical basis for interpreting dual variables as shadow prices â€” the dual optimal value equals the total \u0027value\u0027 of the resources at the optimal solution.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Example 1 - BIM dual (the lab verifies strong duality: primal obj = dual upper bound = 17700)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab5-t06",
+                      "title":  "Dual of a 3-Constraint Maximization LP",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "duality",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "dual-problem",
+                                       "dual-variables",
+                                       "primal-dual",
+                                       "linear-duality"
+                                   ],
+                      "estimatedMinutes":  18,
+                      "problem":  "A gym maximizes membership revenue: $\\max\\; 80x_1 + 120x_2$ (basic/premium plans) subject to $2x_1 + 3x_2 \\le 600$ (trainer hours), $x_1 + 2x_2 \\le 300$ (equipment slots), $x_1 + x_2 \\le 220$ (locker rooms). The dual introduces $\\lambda_1, \\lambda_2, \\lambda_3 \\ge 0$ for each constraint. Dual: $\\min\\; 600\\lambda_1 + 300\\lambda_2 + 220\\lambda_3$ subject to $A^T\\lambda \\ge c$. Fill in the dual constraint expressions.",
+                      "formulation":  {
+                                          "variables":  "$\\lambda_1 \\ge 0$ (trainers); $\\lambda_2 \\ge 0$ (equipment); $\\lambda_3 \\ge 0$ (lockers).",
+                                          "objective":  "$\\min\\; 600\\lambda_1 + 300\\lambda_2 + 220\\lambda_3$",
+                                          "constraints":  "$2\\lambda_1 + \\lambda_2 + \\lambda_3 \\ge 80$ (for $x_1$); $\\; 3\\lambda_1 + 2\\lambda_2 + \\lambda_3 \\ge 120$ (for $x_2$).",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Gym Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)   # trainers dual\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)   # equipment dual\nm.l3 = pyo.Var(domain=pyo.NonNegativeReals)   # lockers dual\n\nm.obj = pyo.Objective(\n    expr=600*m.l1 + 300*m.l2 + 220*m.l3,\n    sense=pyo.minimize\n)\n\n# Dual constraint for x1: coefficients of x1 are (2, 1, 1); primal obj coeff = 80\nm.c1 = pyo.Constraint(expr=___ * m.l1 + ___ * m.l2 + ___ * m.l3 \u003e= ___)  # BLANK_1..4\n\n# Dual constraint for x2: coefficients of x2 are (3, 2, 1); primal obj coeff = 120\nm.c2 = pyo.Constraint(expr=___ * m.l1 + ___ * m.l2 + ___ * m.l3 \u003e= ___)  # BLANK_5..8\n\nSOLVER.solve(m)\nprint(\"l1={:.3f} l2={:.3f} l3={:.3f}\".format(\n    pyo.value(m.l1), pyo.value(m.l2), pyo.value(m.l3)))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "x1 coeff in trainer constraint",
+                                         "answer":  "2",
+                                         "acceptable":  [
+                                                            "2",
+                                                            "2.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "x1 coeff in equipment constraint",
+                                         "answer":  "1",
+                                         "acceptable":  [
+                                                            "1",
+                                                            "1.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "x1 coeff in locker constraint",
+                                         "answer":  "1",
+                                         "acceptable":  [
+                                                            "1",
+                                                            "1.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_4",
+                                         "label":  "Primal obj coeff of x1",
+                                         "answer":  "80",
+                                         "acceptable":  [
+                                                            "80",
+                                                            "80.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_5",
+                                         "label":  "x2 coeff in trainer constraint",
+                                         "answer":  "3",
+                                         "acceptable":  [
+                                                            "3",
+                                                            "3.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_6",
+                                         "label":  "x2 coeff in equipment constraint",
+                                         "answer":  "2",
+                                         "acceptable":  [
+                                                            "2",
+                                                            "2.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_7",
+                                         "label":  "x2 coeff in locker constraint",
+                                         "answer":  "1",
+                                         "acceptable":  [
+                                                            "1",
+                                                            "1.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_8",
+                                         "label":  "Primal obj coeff of x2",
+                                         "answer":  "120",
+                                         "acceptable":  [
+                                                            "120",
+                                                            "120.0"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "Read each variable\u0027s column from the primal A matrix â€” that column becomes the lambda coefficients in that variable\u0027s dual constraint.",
+                                   "The primal has 3 constraints, so the dual has 3 variables.",
+                                   "The primal has 2 variables, so the dual has 2 constraints."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "For each primal variable x_j, write one dual constraint. The lambda coefficients are x_j\u0027s column in A. The RHS is the primal objective coefficient of x_j."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "x1 column of A: (2, 1, 1). c1 = 80. So: 2*l1 + 1*l2 + 1*l3 \u003e= 80. x2 column: (3, 2, 1). c2 = 120."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "c1: 2*m.l1 + 1*m.l2 + 1*m.l3 \u003e= 80; c2: 3*m.l1 + 2*m.l2 + 1*m.l3 \u003e= 120."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1-4 = 2,1,1,80; BLANK_5-8 = 3,2,1,120."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Gym Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)\nm.l3 = pyo.Var(domain=pyo.NonNegativeReals)\n\nm.obj = pyo.Objective(\n    expr=600*m.l1 + 300*m.l2 + 220*m.l3,\n    sense=pyo.minimize\n)\n\nm.c1 = pyo.Constraint(expr=2*m.l1 + 1*m.l2 + 1*m.l3 \u003e= 80)\nm.c2 = pyo.Constraint(expr=3*m.l1 + 2*m.l2 + 1*m.l3 \u003e= 120)\n\nSOLVER.solve(m)\nprint(\"l1={:.3f} l2={:.3f} l3={:.3f}\".format(\n    pyo.value(m.l1), pyo.value(m.l2), pyo.value(m.l3)))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+                      "explanation":  "With 3 primal constraints, the dual has 3 variables (l1, l2, l3). With 2 primal variables, the dual has 2 constraints. The dual constraint for x_j is the dot product of x_j\u0027s column in A with lambda, required to be \u003e= the primal objective coefficient of x_j. This structure is mechanical once you identify the A matrix and the c vector from the primal problem.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Task 1-4 - Dual problem construction (extended to 3-constraint primal)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab5-t07",
+                      "title":  "Debug: Dual Implemented with Wrong Sense and Direction",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "duality",
+                      "type":  "debugging",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "dual-problem",
+                                       "primal-dual",
+                                       "linear-duality",
+                                       "solver-interface"
+                                   ],
+                      "estimatedMinutes":  15,
+                      "problem":  "A student implements the dual of a maximization LP (seats/staff festival problem) but makes **two bugs**: the dual sense is set to maximize instead of minimize, and one dual constraint uses \u003e= where it should be \u003c=. Fix both bugs.",
+                      "formulation":  {
+                                          "variables":  "$\\lambda_1, \\lambda_2 \\ge 0$.",
+                                          "objective":  "$\\min\\; 800\\lambda_1 + 1500\\lambda_2$",
+                                          "constraints":  "$\\lambda_1 + \\lambda_2 \\ge 50$; $\\; \\lambda_1 + 3\\lambda_2 \\ge 120$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Festival Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)\n\n# BUG 1: dual of a max LP should MINIMIZE, not maximize\nm.obj = pyo.Objective(\n    expr=800*m.l1 + 1500*m.l2,\n    sense=pyo.maximize   # wrong!\n)\n\nm.c1 = pyo.Constraint(expr=m.l1 + m.l2 \u003e= 50)\n# BUG 2: dual constraint should be \u003e= (A^T lambda \u003e= c), not \u003c=\nm.c2 = pyo.Constraint(expr=m.l1 + 3*m.l2 \u003c= 120)  # wrong direction!\n\nSOLVER.solve(m)\nprint(pyo.value(m.l1), pyo.value(m.l2), pyo.value(m.obj))",
+                      "tips":  [
+                                   "The dual of a maximization LP is a minimization LP.",
+                                   "Dual constraints for a max primal with \u003c= constraints are \u003e= (A^T lambda \u003e= c)."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Two things are wrong: the optimization direction and one constraint direction."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Dual of max LP: minimize b^T*lambda; all dual constraints: A^T*lambda \u003e= c."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Change sense=pyo.maximize to sense=pyo.minimize. Change \u003c= 120 to \u003e= 120 in c2."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "sense=pyo.minimize; m.c2 = pyo.Constraint(expr=m.l1 + 3*m.l2 \u003e= 120)."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Festival Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)\n\nm.obj = pyo.Objective(\n    expr=800*m.l1 + 1500*m.l2,\n    sense=pyo.minimize\n)\n\nm.c1 = pyo.Constraint(expr=m.l1 + m.l2 \u003e= 50)\nm.c2 = pyo.Constraint(expr=m.l1 + 3*m.l2 \u003e= 120)\n\nSOLVER.solve(m)\nprint(pyo.value(m.l1), pyo.value(m.l2), pyo.value(m.obj))",
+                      "explanation":  "Bug 1: The dual of a maximization LP is always a minimization LP. Using sense=pyo.maximize completely inverts the dual, finding the least constrained solution rather than the most constrained one. Bug 2: For a max primal with \u003c= constraints (Ax \u003c= b), the dual constraints are \u003e= (A^T lambda \u003e= c). The direction reversal in c2 creates an incorrect feasible region. With both fixes, the dual minimizes the value of resources, and by strong duality its optimal equals the primal\u0027s maximum profit.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Task 2 - Concert Ticket Sales dual (common implementation mistakes)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab5-t08",
+                      "title":  "Weak Duality and Bounds",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "duality",
+                      "type":  "theory-quiz",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "weak-duality",
+                                       "primal-dual",
+                                       "linear-duality",
+                                       "bounds"
+                                   ],
+                      "estimatedMinutes":  7,
+                      "problem":  "A maximization primal LP has a feasible solution with objective value **15,000**. Its dual (minimization) has a feasible solution with objective value **18,000**. What does **Weak Duality** tell you about these values, and what can you conclude about the primal optimal?",
+                      "formulation":  {
+                                          "variables":  "primal feasible point gives 15,000; dual feasible point gives 18,000.",
+                                          "objective":  "primal max Z â‰¤ dual min W",
+                                          "constraints":  "(any LP pair)",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "The primal optimal Z* is between 15,000 and 18,000 (inclusive): weak duality guarantees Z* â‰¤ 18,000.",
+                                                   "The primal optimal must equal exactly 18,000 by strong duality.",
+                                                   "The primal optimal is at least 18,000 because the dual provides a lower bound.",
+                                                   "Weak duality only applies when both problems are unbounded."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "Weak duality states that for any primal feasible solution with value Z and any dual feasible solution with value W (for a max/min pair), Z \u003c= W. So the primal optimal Z* \u003c= 18,000 (dual value), and Z* \u003e= 15,000 (any primal feasible value). The true optimal is in [15000, 18000]."
+                               },
+                      "tips":  [
+                                   "Weak duality: any feasible dual value is an upper bound on the primal optimal (for max primal).",
+                                   "A primal feasible value is a lower bound on the primal optimal."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Weak duality says every dual feasible solution gives an upper bound on the primal maximum. Every primal feasible solution is a lower bound."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Z_primal_feasible \u003c= Z*_primal \u003c= W_dual_feasible. So 15000 \u003c= Z* \u003c= 18000."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Keep searching for better primal solutions (higher Z) or tighter dual solutions (lower W) until Z = W, confirming optimality."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "The answer is option 1: Z* is between 15,000 and 18,000."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. Weak duality guarantees Z* \u003c= 18,000 (the dual feasible value is an upper bound on the primal). Combined with Z* \u003e= 15,000 (the primal feasible value), the optimal lies in [15,000, 18,000].",
+                      "explanation":  "Weak duality is the foundational inequality of LP duality: for any feasible primal solution x and any feasible dual solution lambda, c^Tx \u003c= b^T*lambda (for a max/min pair). This means every dual feasible solution provides a valid upper bound on the primal optimal, and every primal feasible solution provides a lower bound. The duality gap (W - Z) narrows as you approach optimality, and reaches zero at the optimum (by strong duality, when both optima exist). This is how branch-and-bound algorithms bound integer programs.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Example 1 - BIM dual (the dual gives an upper bound = 17700 on primal optimal)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab5-t09",
+                      "title":  "Two-Month Material Inventory Planning",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "multi-period-LP",
+                      "type":  "complete-formulation",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "multi-period",
+                                       "inventory",
+                                       "balance-constraint",
+                                       "linear-program"
+                                   ],
+                      "estimatedMinutes":  28,
+                      "problem":  "An electronics company must supply **chips** over two months. Monthly demand: Jan=80, Feb=120. Max purchase per month: 150. Purchase price: Jan=â‚¬10, Feb=â‚¬14. Holding cost: â‚¬1/unit/month. Initial stock: 0. Minimum final stock: 20. **Minimize total cost.** Variables: $x_J, x_F$ (purchased each month), $s_J$ (Jan ending stock). Write the full Pyomo model.",
+                      "formulation":  {
+                                          "variables":  "$x_J, x_F \\in [0, 150]$; $s_J \\ge 0$.",
+                                          "objective":  "$\\min\\; 10x_J + 14x_F + 1 \\cdot s_J$",
+                                          "constraints":  "$x_J = 80 + s_J$ (Jan balance: purchase = demand + stock); $\\; x_F + s_J \\ge 120 + 20$ (Feb balance: purchase + carryover \u003e= demand + min final stock); $x_J, x_F \\le 150$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Chip Inventory\")\n\nm.xJ = pyo.Var(bounds=(0, 150))   # chips purchased in January\nm.xF = pyo.Var(bounds=(0, 150))   # chips purchased in February\nm.sJ = pyo.Var(domain=pyo.NonNegativeReals)  # stock at end of January\n\n@m.Objective(sense=pyo.minimize)\ndef cost(mm):\n    return ___   # COMPLETE: purchase cost + holding cost\n\n@m.Constraint()\ndef jan_balance(mm):\n    # Jan: bought xJ, consumed 80, leftover = sJ\n    return ___   # COMPLETE: xJ == 80 + sJ\n\n@m.Constraint()\ndef feb_balance(mm):\n    # Feb: sJ carried over + xF \u003e= 120 demand + 20 min final stock\n    return ___   # COMPLETE\n\nSOLVER.solve(m)\nprint(\"xJ=\", m.xJ(), \"xF=\", m.xF(), \"sJ=\", m.sJ())\nprint(\"Total cost:\", pyo.value(m.cost))",
+                      "tips":  [
+                                   "Jan balance: what you buy = what you use + what you store (equality).",
+                                   "Feb balance: what you carry over + what you buy \u003e= what you use + minimum required stock (inequality).",
+                                   "Holding cost only applies to end-of-month stock, not purchases."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The January balance links purchase, demand, and carryover stock. February uses the carryover stock plus new purchases to meet demand and the final stock requirement."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "cost = 10*xJ + 14*xF + 1*sJ. Jan: xJ == 80 + sJ. Feb: xF + sJ \u003e= 120 + 20 = 140."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "cost: 10*mm.xJ + 14*mm.xF + mm.sJ; jan_balance: mm.xJ == 80 + mm.sJ; feb_balance: mm.xF + mm.sJ \u003e= 140."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "cost: return 10*mm.xJ + 14*mm.xF + mm.sJ; jan: return mm.xJ == 80 + mm.sJ; feb: return mm.xF + mm.sJ \u003e= 140."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Chip Inventory\")\n\nm.xJ = pyo.Var(bounds=(0, 150))\nm.xF = pyo.Var(bounds=(0, 150))\nm.sJ = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef cost(mm):\n    return 10*mm.xJ + 14*mm.xF + mm.sJ\n\n@m.Constraint()\ndef jan_balance(mm):\n    return mm.xJ == 80 + mm.sJ\n\n@m.Constraint()\ndef feb_balance(mm):\n    return mm.xF + mm.sJ \u003e= 140\n\nSOLVER.solve(m)\nprint(\"xJ=\", m.xJ(), \"xF=\", m.xF(), \"sJ=\", m.sJ())\nprint(\"Total cost:\", pyo.value(m.cost))",
+                      "explanation":  "This is a simplified version of the BIM acquisition and inventory model. The January balance is an equality: every chip purchased is either consumed (demand=80) or stored. February\u0027s inequality allows carryover stock plus new purchases to satisfy demand and the minimum ending stock of 20. The optimizer will buy more in January (cheaper at â‚¬10) to avoid costly February purchases (â‚¬14), limited by storage cost (â‚¬1/unit/month). The optimal strategy depends on whether the holding cost makes early buying worthwhile.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Example 2 - BIM Product Acquisition and Inventory (simplified two-month, two-variable version)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab5-t10",
+                      "title":  "Dual with Equality Constraint: Free Dual Variable",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "duality",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "dual-problem",
+                                       "equality-constraint",
+                                       "free-variable",
+                                       "linear-duality"
+                                   ],
+                      "estimatedMinutes":  22,
+                      "problem":  "Primal: $\\max\\; 4x_1 + 6x_2$ subject to $x_1 + x_2 = 10$ (equality, fixed total) and $x_1 \\le 7$ ($x_1$ cap), $x_1, x_2 \\ge 0$.\n\nDuality rule: an **equality** primal constraint produces an **unrestricted** (free) dual variable â€” it can be positive, negative, or zero. A $\\le$ primal constraint produces a $\\ge 0$ dual variable. The dual is: $\\min\\; 10\\mu + 7\\lambda$ subject to $\\mu + \\lambda \\ge 4$ (for $x_1$) and $\\mu \\ge 6$ (for $x_2$), where $\\mu$ is free, $\\lambda \\ge 0$. Fill in the domain declarations.",
+                      "formulation":  {
+                                          "variables":  "$\\mu$ free; $\\lambda \\ge 0$.",
+                                          "objective":  "$\\min\\; 10\\mu + 7\\lambda$",
+                                          "constraints":  "$\\mu + \\lambda \\ge 4$ (for $x_1$); $\\; \\mu \\ge 6$ (for $x_2$).",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Dual with Free Var\")\n\n# mu is dual variable for the EQUALITY constraint -\u003e FREE (no sign restriction)\nm.mu  = pyo.Var(domain=___)   # BLANK_1: free variable domain\n# lambda is dual variable for the \u003c= constraint -\u003e must be \u003e= 0\nm.lam = pyo.Var(domain=___)   # BLANK_2: non-negative domain\n\nm.obj = pyo.Objective(expr=10*m.mu + 7*m.lam, sense=pyo.minimize)\n\n# Dual constraint for x1: coeff in equality=1, coeff in cap=1; obj coeff=4\nm.c1 = pyo.Constraint(expr=m.mu + m.lam \u003e= 4)\n# Dual constraint for x2: coeff in equality=1, not in cap; obj coeff=6\nm.c2 = pyo.Constraint(expr=___)   # BLANK_3\n\nSOLVER.solve(m)\nprint(\"mu =\", pyo.value(m.mu), \"lambda =\", pyo.value(m.lam))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Domain for a free (unrestricted) dual variable",
+                                         "answer":  "pyo.Reals",
+                                         "acceptable":  [
+                                                            "pyo.Reals",
+                                                            "Reals"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Domain for a non-negative dual variable",
+                                         "answer":  "pyo.NonNegativeReals",
+                                         "acceptable":  [
+                                                            "pyo.NonNegativeReals",
+                                                            "NonNegativeReals"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "Dual constraint for x2: mu \u003e= 6",
+                                         "answer":  "m.mu \u003e= 6",
+                                         "acceptable":  [
+                                                            "m.mu \u003e= 6",
+                                                            "m.mu \u003e= 6.0"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "Equality constraint in primal â†’ free (unrestricted) dual variable, use domain=pyo.Reals.",
+                                   "\u003c= constraint in primal â†’ non-negative dual variable, use domain=pyo.NonNegativeReals.",
+                                   "x2 only appears in the equality constraint, so its dual constraint is just mu \u003e= 6."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The type of primal constraint determines the sign restriction on the dual variable. Equality â†’ free; inequality (\u003c= or \u003e=) â†’ sign restricted."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "mu is free (pyo.Reals). lam \u003e= 0 (pyo.NonNegativeReals). x2 dual constraint: mu \u003e= 6 (x2 only in equality, not in cap)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "BLANK_1 = pyo.Reals; BLANK_2 = pyo.NonNegativeReals; BLANK_3: m.mu \u003e= 6."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1 = pyo.Reals, BLANK_2 = pyo.NonNegativeReals, BLANK_3 = m.mu \u003e= 6."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Dual with Free Var\")\n\nm.mu  = pyo.Var(domain=pyo.Reals)\nm.lam = pyo.Var(domain=pyo.NonNegativeReals)\n\nm.obj = pyo.Objective(expr=10*m.mu + 7*m.lam, sense=pyo.minimize)\n\nm.c1 = pyo.Constraint(expr=m.mu + m.lam \u003e= 4)\nm.c2 = pyo.Constraint(expr=m.mu \u003e= 6)\n\nSOLVER.solve(m)\nprint(\"mu =\", pyo.value(m.mu), \"lambda =\", pyo.value(m.lam))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+                      "explanation":  "The sign of a dual variable depends on the type of its corresponding primal constraint. An equality constraint imposes no direction restriction, so its dual variable is free (unrestricted in sign). A \u003c= inequality in a maximization problem produces a non-negative dual. In Pyomo, pyo.Reals allows any real value (positive, negative, or zero), while pyo.NonNegativeReals enforces \u003e= 0. x2 only appears in the equality constraint, so its dual constraint is simply mu \u003e= 6 â€” no lambda term since x2 does not appear in the cap constraint.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Focus section - solve_dual_problem (extended to equality constraints and free dual variables)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab5-t11",
+                      "title":  "Dual When Primal Is Unbounded",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "duality",
+                      "type":  "theory-quiz",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "duality",
+                                       "unbounded",
+                                       "infeasible",
+                                       "primal-dual"
+                                   ],
+                      "estimatedMinutes":  5,
+                      "problem":  "A maximization primal LP has no upper bound on its objective â€” the solver reports it is **unbounded**. What must be true about the dual problem?",
+                      "formulation":  {
+                                          "variables":  "primal unbounded.",
+                                          "objective":  "max â†’ +âˆž",
+                                          "constraints":  "(some feasible constraint set)",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "The dual must be infeasible â€” an unbounded primal implies an infeasible dual.",
+                                                   "The dual is also unbounded in the same direction.",
+                                                   "The dual has the same optimal value as the primal (strong duality).",
+                                                   "The dual is always feasible regardless of the primal status."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "By weak duality, any dual feasible solution provides an upper bound on the primal objective. If the primal is unbounded (no finite upper bound), no such dual feasible solution can exist, so the dual must be infeasible."
+                               },
+                      "tips":  [
+                                   "Weak duality: dual feasible â†’ finite upper bound on primal max.",
+                                   "If primal is unbounded, no finite upper bound exists, so the dual has no feasible solution."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "If a dual feasible solution existed, it would provide a finite upper bound on the primal max. But the primal is unbounded (no finite bound). Contradiction."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Weak duality: Z_primal \u003c= W_dual for all feasible dual solutions. Unbounded primal means no finite W_dual can exist."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "If HiGHS says primal is unbounded, expect dual to be infeasible when solved separately."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "The answer is option 1: dual must be infeasible."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. If the primal is unbounded, the dual must be infeasible. This follows from weak duality: any dual feasible solution would cap the primal objective from above, but an unbounded primal has no finite cap.",
+                      "explanation":  "The primal-dual relationship for LP has four cases: (1) both feasible â†’ both have optimal solutions and their optima are equal (strong duality); (2) primal infeasible â†’ dual is either infeasible or unbounded; (3) dual infeasible â†’ primal is either infeasible or unbounded; (4) primal unbounded â†’ dual must be infeasible. Case 4 follows directly from weak duality: if a dual feasible solution existed, it would bound the primal objective, contradicting unboundedness.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Task 1-4 - Dual problem construction (primal-dual status relationships)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab5-t12",
+                      "title":  "Debug: Multi-Period Inventory Balance Errors",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "multi-period-LP",
+                      "type":  "debugging",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "multi-period",
+                                       "inventory",
+                                       "balance-constraint",
+                                       "linear-program"
+                                   ],
+                      "estimatedMinutes":  22,
+                      "problem":  "A two-month chip procurement model has **three bugs**: (1) January balance uses inequality instead of equality, (2) February balance missing the carryover stock term, (3) holding cost applied to purchase quantity instead of stock. Fix all three.",
+                      "formulation":  {
+                                          "variables":  "$x_J, x_F \\in [0, 150]$; $s_J \\ge 0$.",
+                                          "objective":  "$\\min\\; 10x_J + 14x_F + s_J$",
+                                          "constraints":  "$x_J = 80 + s_J$ (Jan balance); $x_F + s_J \\ge 140$ (Feb: demand 120 + min stock 20).",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Chip Inventory\")\n\nm.xJ = pyo.Var(bounds=(0, 150))\nm.xF = pyo.Var(bounds=(0, 150))\nm.sJ = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef cost(mm):\n    # BUG 3: holding cost should be on sJ (stock), not xJ (purchase)\n    return 10*mm.xJ + 14*mm.xF + 1*mm.xJ\n\n@m.Constraint()\ndef jan_balance(mm):\n    # BUG 1: should be equality ==, not \u003c=\n    return mm.xJ \u003c= 80 + mm.sJ\n\n@m.Constraint()\ndef feb_balance(mm):\n    # BUG 2: missing sJ (carryover stock)\n    return mm.xF \u003e= 140\n\nSOLVER.solve(m)\nprint(\"xJ=\", m.xJ(), \"xF=\", m.xF(), \"sJ=\", m.sJ())",
+                      "tips":  [
+                                   "Inventory balance in each period is an equality: in = out + stock.",
+                                   "Holding cost is charged on the quantity stored (sJ), not purchased.",
+                                   "February\u0027s supply comes from both February purchase (xF) and January carryover (sJ)."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Three distinct bugs: the balance direction, the missing carryover, and the wrong cost variable."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Jan: xJ == 80 + sJ. Feb: xF + sJ \u003e= 140. Cost: 10*xJ + 14*xF + sJ."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Change \u003c= to == in jan_balance; add + mm.sJ to feb_balance; change 1*mm.xJ to 1*mm.sJ in cost."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "cost: +1*mm.sJ; jan: mm.xJ == 80+mm.sJ; feb: mm.xF + mm.sJ \u003e= 140."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Chip Inventory\")\n\nm.xJ = pyo.Var(bounds=(0, 150))\nm.xF = pyo.Var(bounds=(0, 150))\nm.sJ = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef cost(mm):\n    return 10*mm.xJ + 14*mm.xF + 1*mm.sJ\n\n@m.Constraint()\ndef jan_balance(mm):\n    return mm.xJ == 80 + mm.sJ\n\n@m.Constraint()\ndef feb_balance(mm):\n    return mm.xF + mm.sJ \u003e= 140\n\nSOLVER.solve(m)\nprint(\"xJ=\", m.xJ(), \"xF=\", m.xF(), \"sJ=\", m.sJ())",
+                      "explanation":  "Bug 1: The inventory balance is always an equality â€” every unit bought must be accounted for (consumed or stored); a \u003c= allows \u0027virtual\u0027 disposal of chips and gives a wrong optimal. Bug 2: February supply is xF (new purchase) plus sJ (carryover from January); omitting sJ makes the model think February must self-supply entirely. Bug 3: Holding cost is charged on stored units (sJ) not purchased units (xJ); charging xJ makes the cost wrong and discourages buying in January even when it\u0027s cheaper.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Example 2 - BIM acquisition and inventory (balance equation and holding cost structure)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab5-t13",
+                      "title":  "Generic solve_dual_problem Function",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "duality",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "dual-problem",
+                                       "pyomo-sets",
+                                       "indexed-variable",
+                                       "linear-duality"
+                                   ],
+                      "estimatedMinutes":  20,
+                      "problem":  "Complete the generic `solve_dual_problem(b, A, c)` function that builds and solves: $\\max\\; b^T\\lambda$ subject to $A^T\\lambda \\le c$, $\\lambda \\ge 0$ (dual of a minimization LP with \u003e= constraints). The function takes lists b (objective coefficients), A (primal constraint matrix), c (dual constraint RHS). Fill in the objective expression and the constraint loop.",
+                      "formulation":  {
+                                          "variables":  "$\\lambda_i \\ge 0,\\; i = 0 \\dots n-1$.",
+                                          "objective":  "$\\max\\; \\sum_i b_i \\lambda_i$",
+                                          "constraints":  "$\\sum_i A_{ij} \\lambda_i \\le c_j \\; \\forall j$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndef solve_dual_problem(b, A, c):\n    m = pyo.ConcreteModel()\n\n    n_vars = len(b)          # number of dual variables\n    n_cons = len(c)          # number of dual constraints\n\n    m.l = pyo.Var(range(n_vars), domain=pyo.NonNegativeReals)\n\n    m.obj = pyo.Objective(\n        expr=___,            # BLANK_1: sum b[i]*l[i] for i in range(n_vars)\n        sense=pyo.maximize\n    )\n\n    m.constraints = pyo.ConstraintList()\n    for j in range(n_cons):\n        m.constraints.add(\n            ___              # BLANK_2: sum A[i][j]*l[i] for i \u003c= c[j]\n        )\n\n    SOLVER.solve(m)\n    lvals = [round(pyo.value(m.l[i]), 4) for i in range(n_vars)]\n    return lvals, round(pyo.value(m.obj), 4)\n\n# Test: advertising campaign dual\nb = [40000, 90]\nA = [[1000, 2000], [3, 4]]\nc = [500, 900]\nlambdas, obj = solve_dual_problem(b, A, c)\nprint(lambdas, obj)   # expected: [0.35, 50.0] 18500.0",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Objective expression: sum over dual variables",
+                                         "answer":  "sum(b[i] * m.l[i] for i in range(n_vars))",
+                                         "acceptable":  [
+                                                            "sum(b[i] * m.l[i] for i in range(n_vars))",
+                                                            "sum(b[i]*m.l[i] for i in range(n_vars))"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Constraint expression for column j",
+                                         "answer":  "sum(A[i][j] * m.l[i] for i in range(n_vars)) \u003c= c[j]",
+                                         "acceptable":  [
+                                                            "sum(A[i][j] * m.l[i] for i in range(n_vars)) \u003c= c[j]",
+                                                            "sum(A[i][j]*m.l[i] for i in range(n_vars)) \u003c= c[j]"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "The objective sums b[i]*l[i] over all dual variables.",
+                                   "Each constraint (column j of A^T) sums A[i][j]*l[i] over rows i, then compares to c[j].",
+                                   "pyo.ConstraintList() allows adding constraints in a loop."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The objective is b^T * lambda = sum of b[i]*l[i]. Each constraint is the j-th column of A^T (= j-th row of A transposed) dotted with lambda, \u003c= c[j]."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "obj: sum(b[i]*l[i]). constraint j: sum(A[i][j]*l[i] for i) \u003c= c[j]."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "BLANK_1: sum(b[i]*m.l[i] for i in range(n_vars)). BLANK_2: sum(A[i][j]*m.l[i] for i in range(n_vars)) \u003c= c[j]."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1 = sum(b[i]*m.l[i] for i in range(n_vars)); BLANK_2 = sum(A[i][j]*m.l[i] for i in range(n_vars)) \u003c= c[j]."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndef solve_dual_problem(b, A, c):\n    m = pyo.ConcreteModel()\n    n_vars = len(b)\n    n_cons = len(c)\n    m.l = pyo.Var(range(n_vars), domain=pyo.NonNegativeReals)\n    m.obj = pyo.Objective(\n        expr=sum(b[i] * m.l[i] for i in range(n_vars)),\n        sense=pyo.maximize\n    )\n    m.constraints = pyo.ConstraintList()\n    for j in range(n_cons):\n        m.constraints.add(\n            sum(A[i][j] * m.l[i] for i in range(n_vars)) \u003c= c[j]\n        )\n    SOLVER.solve(m)\n    lvals = [round(pyo.value(m.l[i]), 4) for i in range(n_vars)]\n    return lvals, round(pyo.value(m.obj), 4)\n\nb = [40000, 90]\nA = [[1000, 2000], [3, 4]]\nc = [500, 900]\nlambdas, obj = solve_dual_problem(b, A, c)\nprint(lambdas, obj)",
+                      "explanation":  "This function implements the dual of any minimization LP with \u003e= constraints. A[i][j] is the i-th constraint\u0027s coefficient for the j-th primal variable. In the dual, the j-th constraint (for primal variable x_j) is the dot product of A\u0027s j-th column with lambda, compared to c[j] (the primal objective coefficient). pyo.ConstraintList() allows adding constraints dynamically in a loop, making the function work for any matrix size.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Focus section - Implement a Function to Solve the Dual Problem (exact lab code pattern)",
+                                        "originalLabSolution":  "m.obj = pyo.Objective(expr=sum(b[i]*m.l[i] for i in range(n_dual_vars)), sense=pyo.maximize)\nm.constraints.add(sum(A[i][j]*m.l[i] for i in range(n_dual_vars)) \u003c= c[j])",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab5-t14",
+                      "title":  "Dual with ConstraintList: Three-Variable Problem",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "duality",
+                      "type":  "complete-formulation",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "dual-problem",
+                                       "pyomo-sets",
+                                       "constraint-list",
+                                       "linear-duality"
+                                   ],
+                      "estimatedMinutes":  25,
+                      "problem":  "Use the `solve_dual_problem(b, A, c)` pattern to solve the dual of the following primal:\n\n$\\min\\; 6x_1 + 8x_2 + 5x_3$ subject to $x_1 + 2x_2 \\ge 4$, $3x_1 + x_3 \\ge 6$, $x_2 + 2x_3 \\ge 5$, $x_i \\ge 0$.\n\nDerive b, A, and c from the primal, then call the function. Also state what each dual variable represents economically.",
+                      "formulation":  {
+                                          "variables":  "$\\lambda_1, \\lambda_2, \\lambda_3 \\ge 0$.",
+                                          "objective":  "$\\max\\; 4\\lambda_1 + 6\\lambda_2 + 5\\lambda_3$",
+                                          "constraints":  "$\\lambda_1 + 3\\lambda_2 \\le 6$; $\\; 2\\lambda_1 + \\lambda_3 \\le 8$; $\\; \\lambda_2 + 2\\lambda_3 \\le 5$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndef solve_dual_problem(b, A, c):\n    m = pyo.ConcreteModel()\n    n_vars = len(b)\n    n_cons = len(c)\n    m.l = pyo.Var(range(n_vars), domain=pyo.NonNegativeReals)\n    m.obj = pyo.Objective(\n        expr=sum(b[i] * m.l[i] for i in range(n_vars)),\n        sense=pyo.maximize\n    )\n    m.constraints = pyo.ConstraintList()\n    for j in range(n_cons):\n        m.constraints.add(\n            sum(A[i][j] * m.l[i] for i in range(n_vars)) \u003c= c[j]\n        )\n    SOLVER.solve(m)\n    return [round(pyo.value(m.l[i]), 4) for i in range(n_vars)], round(pyo.value(m.obj), 4)\n\n# Primal: min 6x1 + 8x2 + 5x3\n# subject to: x1 + 2x2 \u003e= 4\n#             3x1      + x3 \u003e= 6\n#                  x2 + 2x3 \u003e= 5\n#\n# COMPLETE: fill in b, A, c\nb = ___   # COMPLETE: RHS of primal constraints\nA = ___   # COMPLETE: primal constraint matrix (row = constraint, col = variable)\nc = ___   # COMPLETE: primal objective coefficients\n\nlambdas, obj = solve_dual_problem(b, A, c)\nprint(\"Dual variables:\", lambdas)\nprint(\"Dual obj (= primal min):\", obj)",
+                      "tips":  [
+                                   "b = RHS of primal constraints = [4, 6, 5].",
+                                   "A[i][j] = coefficient of x_j in constraint i. Build the matrix row by row.",
+                                   "c = primal objective coefficients = [6, 8, 5]."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "For a min LP with \u003e= constraints: dual obj uses b (RHS), dual constraints use A matrix, dual RHS uses c (obj coefficients)."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "b=[4,6,5]; A=[[1,2,0],[3,0,1],[0,1,2]]; c=[6,8,5]."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "b=[4,6,5]; A=[[1,2,0],[3,0,1],[0,1,2]]; c=[6,8,5]. Then call solve_dual_problem(b, A, c)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "b=[4,6,5], A=[[1,2,0],[3,0,1],[0,1,2]], c=[6,8,5]."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndef solve_dual_problem(b, A, c):\n    m = pyo.ConcreteModel()\n    n_vars = len(b)\n    n_cons = len(c)\n    m.l = pyo.Var(range(n_vars), domain=pyo.NonNegativeReals)\n    m.obj = pyo.Objective(\n        expr=sum(b[i] * m.l[i] for i in range(n_vars)),\n        sense=pyo.maximize\n    )\n    m.constraints = pyo.ConstraintList()\n    for j in range(n_cons):\n        m.constraints.add(\n            sum(A[i][j] * m.l[i] for i in range(n_vars)) \u003c= c[j]\n        )\n    SOLVER.solve(m)\n    return [round(pyo.value(m.l[i]), 4) for i in range(n_vars)], round(pyo.value(m.obj), 4)\n\nb = [4, 6, 5]\nA = [[1, 2, 0], [3, 0, 1], [0, 1, 2]]\nc = [6, 8, 5]\n\nlambdas, obj = solve_dual_problem(b, A, c)\nprint(\"Dual variables:\", lambdas)\nprint(\"Dual obj (= primal min):\", obj)",
+                      "explanation":  "To use solve_dual_problem, extract the three inputs from the primal: b = the RHS of primal constraints = [4,6,5]; A = the primal constraint coefficient matrix where A[i][j] is the coefficient of x_j in constraint i; c = the primal objective coefficients = [6,8,5]. The function solves max b^T*lambda, A^T*lambda \u003c= c. By strong duality, the dual optimal equals the primal minimum. Each dual variable lambda_i represents the marginal cost reduction per unit relaxation of primal constraint i.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Focus section - solve_dual_problem applied to a 3-constraint, 3-variable primal",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab5-t15",
+                      "title":  "Economic Interpretation of Dual Variables",
+                      "lab":  "lab5",
+                      "labTitle":  "Linear Duality, Linear Optimization Solution Methods",
+                      "topic":  "duality",
+                      "type":  "theory-quiz",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "dual-variables",
+                                       "shadow-prices",
+                                       "economic-interpretation",
+                                       "linear-duality"
+                                   ],
+                      "estimatedMinutes":  7,
+                      "problem":  "In the Concert Ticket Sales dual, $\\lambda_1$ (seat constraint, 800 seats) has an optimal value of **35** and $\\lambda_2$ (staff constraint, 1500 staff units) has optimal value **15**. Which statement best describes the economic meaning of $\\lambda_1 = 35$?",
+                      "formulation":  {
+                                          "variables":  "$\\lambda_1 = 35$; $\\lambda_2 = 15$.",
+                                          "objective":  "min 800*l1 + 1500*l2 (dual)",
+                                          "constraints":  "l1+l2\u003e=50; l1+3*l2\u003e=120",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "Adding one more seat (raising the seat limit from 800 to 801) would increase maximum festival profit by approximately â‚¬35.",
+                                                   "Each seat currently earns â‚¬35 in revenue.",
+                                                   "lambda_1 = 35 means the seat constraint is non-binding.",
+                                                   "The festival should reduce seats by 35 to maximize profit."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "Dual variables are shadow prices. lambda_1 = 35 means the primal optimal (maximum profit) increases by approximately â‚¬35 for each additional unit of the corresponding constraint\u0027s RHS (one more seat). This is the marginal value of the seat resource."
+                               },
+                      "tips":  [
+                                   "A dual variable equals the shadow price of the corresponding primal constraint.",
+                                   "Shadow price = rate of change of optimal objective per unit relaxation of the constraint RHS."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Dual variables measure how much the primal optimal changes when you give the model one more unit of a constrained resource."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "lambda_1 = dZ*/db_1 where b_1 is the seat limit. So Z* increases by ~35 per extra seat."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Verify: re-solve the primal with seats=801, compare new optimal to original. Difference â‰ˆ lambda_1."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "The answer is option 1: each extra seat adds ~â‚¬35 to maximum profit."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. lambda_1 = 35 means each additional seat (relaxing the seat constraint RHS by 1) increases the primal optimal profit by approximately â‚¬35.",
+                      "explanation":  "Dual variables have a direct economic interpretation as shadow prices or marginal values of resources. lambda_1 = 35 means the festival could profitably \u0027pay\u0027 up to â‚¬35 for one extra seat, because that seat would unlock â‚¬35 of additional profit. Similarly, lambda_2 = 15 means one extra staff unit is worth â‚¬15. This insight guides resource investment decisions: if renting an extra seat costs less than â‚¬35, it is profitable to do so. Non-binding constraints have dual variables of 0, indicating that relaxing them would not help.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 5, Task 2 - Concert Ticket Sales dual (interpretation of lambda_1 as value of one extra seat)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  }
+              ]
+}

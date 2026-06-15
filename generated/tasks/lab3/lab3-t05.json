@@ -1,0 +1,66 @@
+{
+  "id": "lab3-t05",
+  "title": "Why Is the Model Unbounded?",
+  "lab": "lab3",
+  "labTitle": "Modeling and Solving Problems With Pyomo",
+  "topic": "modeling-basics",
+  "type": "theory-quiz",
+  "difficulty": "medium",
+  "concepts": [
+    "objective-function",
+    "linear-constraint",
+    "concrete-model"
+  ],
+  "estimatedMinutes": 6,
+  "problem": "A student builds a Pyomo model that **maximizes** revenue `30*x_A + 70*x_B` with `x_A, x_B >= 0`, but defines **no other constraints**. When solved, HiGHS reports the problem is **unbounded**. What is the single best explanation?",
+  "formulation": {
+    "variables": "$x_A, x_B \\ge 0$.",
+    "objective": "$\\max\\; 30x_A + 70x_B$",
+    "constraints": "(none defined)",
+    "sense": "maximize"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "With no capacity/resource constraints, the variables can grow without limit, so the objective has no finite maximum.",
+      "HiGHS cannot solve maximization problems and must be switched to minimization.",
+      "The model is missing an objective function.",
+      "Non-negativity bounds always make a maximization problem unbounded."
+    ],
+    "answer": 0,
+    "rationale": "An objective with only non-negativity and no upper-limiting constraints lets x_A, x_B (and thus revenue) increase indefinitely. The fix is to add the resource constraints (e.g. CPU and RAM limits) that bound the feasible region."
+  },
+  "tips": [
+    "'Unbounded' is different from 'infeasible'.",
+    "Ask what stops the variables from growing."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "What in a model prevents a maximization objective from increasing forever?"
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Without an upper-bounding constraint, sup(30x_A + 70x_B) over x>=0 is +infinity."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Adding @model.Constraint() rules for the resource limits bounds the feasible region."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "The answer is the first option: no constraints means unbounded growth."
+    }
+  ],
+  "solution": "Correct answer: option 1. The objective is unbounded because there are no constraints limiting x_A and x_B; adding the resource (e.g. CPU/RAM) constraints makes the feasible region bounded and yields a finite optimum.",
+  "explanation": "An optimization model has three parts: variables, an objective, and constraints. This model has variables and an objective but no limiting constraints, so the solver can push revenue to infinity. 'Unbounded' signals a modeling omission — usually a forgotten capacity or budget constraint — not a solver error. (Contrast with 'infeasible', which means the constraints contradict each other.)",
+  "professor": {
+    "originalLabReference": "Lab 3, Example 1 - Cloud Server Allocation (the notebook stresses that without constraints the solver would increase x_A, x_B infinitely)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

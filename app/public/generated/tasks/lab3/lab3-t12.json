@@ -1,0 +1,66 @@
+{
+  "id": "lab3-t12",
+  "title": "Identifying Binding Constraints",
+  "lab": "lab3",
+  "labTitle": "Modeling and Solving Problems With Pyomo",
+  "topic": "linear-optimization",
+  "type": "theory-quiz",
+  "difficulty": "medium",
+  "concepts": [
+    "linear-constraint",
+    "linear-program",
+    "objective-function"
+  ],
+  "estimatedMinutes": 7,
+  "problem": "An LP with two variables $(x, y)$ is solved. At the optimum: $x^* = 10, y^* = 20$. The model has three constraints:\n\n- **C1:** $x + y \\le 30$ → evaluated LHS = 30\n- **C2:** $2x + y \\le 50$ → evaluated LHS = 40\n- **C3:** $x \\le 15$ → evaluated LHS = 10\n\nWhich constraints are **binding** (active) at the optimum?",
+  "formulation": {
+    "variables": "$x, y \\ge 0$.",
+    "objective": "(any maximization)",
+    "constraints": "C1: $x + y \\le 30$; C2: $2x + y \\le 50$; C3: $x \\le 15$.",
+    "sense": "maximize"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "C1 only — it is the only constraint where LHS equals RHS at the optimum.",
+      "C1 and C2 — both use resources, so both must be binding.",
+      "C2 and C3 — they have the largest and smallest LHS values.",
+      "All three constraints are always binding at any LP optimum."
+    ],
+    "answer": 0,
+    "rationale": "A constraint is binding if its LHS equals its RHS at the optimal solution. C1: 10 + 20 = 30 = 30 (binding). C2: 2*10 + 20 = 40 < 50 (slack = 10). C3: 10 < 15 (slack = 5). Only C1 is tight."
+  },
+  "tips": [
+    "Substitute the optimal values into each constraint's left-hand side.",
+    "Binding means LHS equals RHS exactly; slack means LHS < RHS."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Plug x*=10 and y*=20 into each constraint's left-hand side. Which ones exactly hit the right-hand side limit?"
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "C1: 10+20=30=30 (binding); C2: 20+20=40 < 50 (slack); C3: 10 < 15 (slack)."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "In Pyomo, zero slack at a constraint means it is binding. Check with pyo.value(model.c.body) compared to the RHS."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "The answer is option 1: only C1 is binding (LHS = RHS = 30)."
+    }
+  ],
+  "solution": "Correct answer: option 1. Only C1 is binding. C2 has 10 units of slack (40 < 50), and C3 has 5 units of slack (10 < 15).",
+  "explanation": "A binding (or active) constraint is one where the optimal solution lies exactly on the constraint boundary — there is no remaining slack. For a maximization problem, the optimum typically lies at the intersection of binding constraints (a vertex of the feasible polytope). Non-binding constraints have positive slack: the resource is not fully used. Knowing which constraints are binding reveals the bottlenecks of the model and guides sensitivity analysis — only binding constraints have non-zero shadow prices.",
+  "professor": {
+    "originalLabReference": "Lab 3, Example 1 - Cloud Server Allocation (the lab discusses which resource constraint is binding at the optimum)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

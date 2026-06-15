@@ -1,0 +1,87 @@
+{
+  "id": "lab4-t10",
+  "title": "Linearizing an Absolute Value Objective",
+  "lab": "lab4",
+  "labTitle": "Linear Optimization Formulation, Modeling Techniques",
+  "topic": "linear-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "hard",
+  "concepts": [
+    "absolute-value-linearization",
+    "modeling-techniques",
+    "linear-program",
+    "auxiliary-variable"
+  ],
+  "estimatedMinutes": 25,
+  "problem": "A logistics planner wants a hub location $h \\in [0, 100]$ that **minimizes total deviation** from three depots at positions 20, 50, and 80 km: $\\min |h - 20| + |h - 50| + |h - 80|$. Since $|\\cdot|$ is not linear, introduce auxiliary variables $d_1, d_2, d_3 \\ge 0$ for each absolute difference and linearize using: $d_i \\ge h - p_i$ and $d_i \\ge p_i - h$. The objective then becomes $\\min\\; d_1 + d_2 + d_3$.",
+  "formulation": {
+    "variables": "$h \\in [0, 100]$; $d_1, d_2, d_3 \\ge 0$.",
+    "objective": "$\\min\\; d_1 + d_2 + d_3$",
+    "constraints": "$d_i \\ge h - p_i$ and $d_i \\ge p_i - h$ for each $p_i \\in \\{20, 50, 80\\}$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Hub Location\")\n\nm.h  = pyo.Var(bounds=(0, 100))\nm.d1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.d2 = pyo.Var(domain=pyo.NonNegativeReals)\nm.d3 = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef total_dev(mm):\n    return ___                        # BLANK_1: sum of all d variables\n\n# Linearization for depot 1 (position 20)\n@m.Constraint()\ndef d1_pos(mm):\n    return mm.d1 >= mm.h - 20\n\n@m.Constraint()\ndef d1_neg(mm):\n    return mm.d1 >= ___ - mm.h       # BLANK_2: depot 1 position\n\n# Linearization for depot 2 (position 50)\n@m.Constraint()\ndef d2_pos(mm):\n    return mm.d2 >= mm.h - ___       # BLANK_3: depot 2 position\n\n@m.Constraint()\ndef d2_neg(mm):\n    return mm.d2 >= 50 - mm.h\n\n# Linearization for depot 3 (position 80)\n@m.Constraint()\ndef d3_pos(mm):\n    return mm.d3 >= mm.h - 80\n\n@m.Constraint()\ndef d3_neg(mm):\n    return mm.d3 >= 80 - mm.h\n\nSOLVER.solve(m)\nprint(\"Hub at:\", m.h(), \"Total deviation:\", pyo.value(m.total_dev))",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Objective: sum of all deviation auxiliaries",
+      "answer": "mm.d1 + mm.d2 + mm.d3",
+      "acceptable": [
+        "mm.d1 + mm.d2 + mm.d3",
+        "m.d1 + m.d2 + m.d3"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Depot 1 position in the negative-direction constraint",
+      "answer": "20",
+      "acceptable": [
+        "20",
+        "20.0"
+      ]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "Depot 2 position in the positive-direction constraint",
+      "answer": "50",
+      "acceptable": [
+        "50",
+        "50.0"
+      ]
+    }
+  ],
+  "tips": [
+    "|h - p| is modeled as: minimize d subject to d >= h - p AND d >= p - h.",
+    "The objective minimizes the sum of auxiliaries — not the original |·| expressions directly.",
+    "The minimizer pushes each d as low as possible, which forces d = |h - p| at optimum."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Each |h - p| becomes one auxiliary d with two constraints: d >= h - p (hub is right of depot) and d >= p - h (hub is left of depot). Minimizing d forces it to equal the absolute value."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Objective: min d1 + d2 + d3. For depot 1: d1 >= h - 20 and d1 >= 20 - h. Same pattern for depots 2 and 3."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "total_dev returns mm.d1 + mm.d2 + mm.d3; d1_neg returns mm.d1 >= 20 - mm.h; d2_pos returns mm.d2 >= mm.h - 50."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "BLANK_1 = mm.d1 + mm.d2 + mm.d3, BLANK_2 = 20, BLANK_3 = 50."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Hub Location\")\n\nm.h  = pyo.Var(bounds=(0, 100))\nm.d1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.d2 = pyo.Var(domain=pyo.NonNegativeReals)\nm.d3 = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef total_dev(mm):\n    return mm.d1 + mm.d2 + mm.d3\n\n@m.Constraint()\ndef d1_pos(mm):\n    return mm.d1 >= mm.h - 20\n\n@m.Constraint()\ndef d1_neg(mm):\n    return mm.d1 >= 20 - mm.h\n\n@m.Constraint()\ndef d2_pos(mm):\n    return mm.d2 >= mm.h - 50\n\n@m.Constraint()\ndef d2_neg(mm):\n    return mm.d2 >= 50 - mm.h\n\n@m.Constraint()\ndef d3_pos(mm):\n    return mm.d3 >= mm.h - 80\n\n@m.Constraint()\ndef d3_neg(mm):\n    return mm.d3 >= 80 - mm.h\n\nSOLVER.solve(m)\nprint(\"Hub at:\", m.h(), \"Total deviation:\", pyo.value(m.total_dev))",
+  "explanation": "Absolute values make an objective non-linear, but the standard linearization trick replaces each |h - p| with an auxiliary variable d forced by two linear constraints to equal the absolute value. Because minimization pushes d as low as possible, and d must be >= h-p and >= p-h, at optimum d = max(h-p, p-h) = |h-p|. This is a key technique in LP modeling: piecewise-linear and absolute-value objectives can always be linearized with auxiliary variables and additional constraints, keeping the model solvable with standard LP solvers like HiGHS.",
+  "professor": {
+    "originalLabReference": "Lab 4, Task 4 - Linearization Techniques (absolute value and piecewise linear objectives, hub-location example)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

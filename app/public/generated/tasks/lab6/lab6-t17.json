@@ -1,0 +1,37 @@
+{
+  "id": "lab6-t17",
+  "title": "Debug: DataFrame Index Not Set Before Building Model",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "debugging",
+  "difficulty": "medium",
+  "concepts": ["DataFrame", "set_index", "pyo.Set", "debugging"],
+  "estimatedMinutes": 15,
+  "problem": "The model below raises a KeyError when solving because the DataFrame index was not set properly before building the Pyomo components. The code has **two bugs**: (1) `set_index` was called but the result not stored (it doesn't modify in-place by default), (2) the Var domain uses `pyo.Reals` instead of `pyo.NonNegativeReals` — allowing negative hours. Fix both.",
+  "formulation": {
+    "variables": "$x_i \\ge 0$: hours per course.",
+    "objective": "$\\max \\sum_i revenue_i \\cdot x_i$",
+    "constraints": "$\\sum_i cost_i \\cdot x_i \\le 50000$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndf = pd.DataFrame({\n    \"course\":  [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\": [300, 500, 250, 800],\n    \"cost\":    [120, 200, 100, 350]\n})\n\n# BUG 1: set_index() returns a new DataFrame; must assign it\ndf.set_index(\"course\")  # missing: df = df.set_index(...)\n\nm = pyo.ConcreteModel()\nm.C = pyo.Set(initialize=df.index.tolist())\nm.revenue = pyo.Param(m.C, initialize=df[\"revenue\"].to_dict())\nm.cost    = pyo.Param(m.C, initialize=df[\"cost\"].to_dict())\n\n# BUG 2: pyo.Reals allows negative values; should be NonNegativeReals\nm.x = pyo.Var(m.C, domain=pyo.Reals)\n\n@m.Objective(sense=pyo.maximize)\ndef obj(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.C)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.C) <= 50000\n\nSOLVER.solve(m)\nfor c in m.C:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+  "tips": [
+    "pandas set_index() is NOT in-place — it returns a new DataFrame.",
+    "pyo.Reals allows any real number including negatives; use pyo.NonNegativeReals for hours/quantities.",
+    "After bug 1: df = df.set_index('course') gives the correct index."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Bug 1: df.set_index() doesn't modify df — assign the result. Bug 2: hours cannot be negative; use pyo.NonNegativeReals."},
+    {"level": 2, "type": "mathematical", "text": "Fix 1: df = df.set_index('course'). Fix 2: domain=pyo.NonNegativeReals."},
+    {"level": 3, "type": "pyomo", "text": "Line 14: df = df.set_index('course'). Line 21: domain=pyo.NonNegativeReals."},
+    {"level": 4, "type": "almost-complete", "text": "Two lines to change: store the set_index result, and change pyo.Reals to pyo.NonNegativeReals."}
+  ],
+  "solution": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndf = pd.DataFrame({\n    \"course\":  [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\": [300, 500, 250, 800],\n    \"cost\":    [120, 200, 100, 350]\n})\n\ndf = df.set_index(\"course\")\n\nm = pyo.ConcreteModel()\nm.C = pyo.Set(initialize=df.index.tolist())\nm.revenue = pyo.Param(m.C, initialize=df[\"revenue\"].to_dict())\nm.cost    = pyo.Param(m.C, initialize=df[\"cost\"].to_dict())\n\nm.x = pyo.Var(m.C, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef obj(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.C)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.C) <= 50000\n\nSOLVER.solve(m)\nfor c in m.C:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+  "explanation": "Bug 1: In pandas, most DataFrame operations (including set_index, rename, drop) return a new DataFrame rather than modifying in-place. Calling df.set_index('course') without capturing the result leaves df with its original RangeIndex (0,1,2,3). When .to_dict() is called later, the dict has integer keys that don't match the string course names in pyo.Set, causing a KeyError. Fix: df = df.set_index('course'). Bug 2: pyo.Reals is the unbounded real domain (-∞, +∞). For instructor hours, negative values are meaningless and allow the solver to exploit the model incorrectly by finding arbitrarily large 'negative' allocations. pyo.NonNegativeReals enforces x >= 0.",
+  "professor": {
+    "originalLabReference": "Lab 6, Task 1 - E-Learning (debugging: set_index not captured + wrong domain)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

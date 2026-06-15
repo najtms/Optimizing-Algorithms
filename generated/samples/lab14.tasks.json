@@ -1,0 +1,1068 @@
+﻿{
+    "lab":  "lab14",
+    "labTitle":  "Conic Optimization",
+    "schema":  "../schemas/task.schema.json",
+    "note":  "Phase 2 generated tasks.",
+    "tasks":  [
+                  {
+                      "id":  "lab14-t01",
+                      "title":  "USB Inventory: EOQ with Rotated Cone",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "cvxpy",
+                                       "quad_over_lin",
+                                       "EOQ",
+                                       "rotated-cone"
+                                   ],
+                      "estimatedMinutes":  15,
+                      "problem":  "An IT department orders USB drives (h=0.75, c=500, d=10000). The EOQ problem: min hx/2 + cdy subject to xyâ‰¥1, x,yâ‰¥0. Fill in the cone constraint expression and the solver call.",
+                      "formulation":  {
+                                          "variables":  "$x \\ge 0$: order quantity; $y \\ge 0$: auxiliary ($y = 1/x$ at optimum).",
+                                          "objective":  "$\\min\\; \\frac{hx}{2} + cdy$",
+                                          "constraints":  "$xy \\ge 1$ (rotated quadratic cone).",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import cvxpy as cp\nimport numpy as np\n\nh = 0.75\nc = 500.0\nd = 10000.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\n# Rotated cone: xy \u003e= 1  \u003c=\u003e  1/x \u003c= y  \u003c=\u003e  quad_over_lin(1, x) \u003c= y\nconstraints = [___ \u003c= y]  # BLANK_1: cone constraint expression\n\nobjective = cp.Minimize(h * x / 2 + c * d * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=___)    # BLANK_2: CLARABEL solver\n\nprint(f\"x* = {x.value:.2f} USB drives\")\nprint(f\"Min cost = {prob.value:.2f}\")\nprint(f\"Analytical check: {np.sqrt(2*c*d/h):.2f}\")",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Cone constraint: 1/x represented via quad_over_lin",
+                                         "answer":  "cp.quad_over_lin(1.0, x)",
+                                         "acceptable":  [
+                                                            "cp.quad_over_lin(1.0, x)",
+                                                            "cp.quad_over_lin(1, x)"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "CLARABEL solver constant",
+                                         "answer":  "cp.CLARABEL",
+                                         "acceptable":  [
+                                                            "cp.CLARABEL"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "cp.quad_over_lin(a, b) computes aÂ²/b. Use a=1 to get 1Â²/x = 1/x.",
+                                   "The cone constraint 1/x \u003c= y is equivalent to xy \u003e= 1.",
+                                   "Always pass solver=cp.CLARABEL to prob.solve() in this lab."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "We need 1/x \u003c= y. The function quad_over_lin(1, x) = 1Â²/x = 1/x. So the constraint is cp.quad_over_lin(1.0, x) \u003c= y."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "quad_over_lin(a,b) = aÂ²/b. With a=1,b=x: 1/x. Constraint: cp.quad_over_lin(1.0,x) \u003c= y."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "BLANK_1 = cp.quad_over_lin(1.0, x). BLANK_2 = cp.CLARABEL."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1=cp.quad_over_lin(1.0, x); BLANK_2=cp.CLARABEL."
+                                    }
+                                ],
+                      "solution":  "import cvxpy as cp\nimport numpy as np\n\nh = 0.75\nc = 500.0\nd = 10000.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\nconstraints = [cp.quad_over_lin(1.0, x) \u003c= y]\n\nobjective = cp.Minimize(h * x / 2 + c * d * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x* = {x.value:.2f} USB drives\")\nprint(f\"Min cost = {prob.value:.2f}\")\nprint(f\"Analytical check: {np.sqrt(2*c*d/h):.2f}\")",
+                      "explanation":  "The EOQ objective min hx/2 + cd/x is nonlinear due to 1/x. To make it conic-compatible, introduce y=1/x as an auxiliary variable so the objective becomes linear: hx/2 + cdy. The constraint xy\u003e=1 (equivalently 1/x\u003c=y) is expressed as cp.quad_over_lin(1.0, x) \u003c= y, because quad_over_lin(1,x)=1/x. At the optimum, y=1/x* is tight. The analytical EOQ formula gives x*=sqrt(2cd/h)â‰ˆ3651 units.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14, Task 1 - USB Drive Inventory Optimization (FOCUS)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab14-t02",
+                      "title":  "Printer Cartridge Inventory: Complete CVXPY Model",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "cvxpy",
+                                       "quad_over_lin",
+                                       "EOQ",
+                                       "CLARABEL"
+                                   ],
+                      "estimatedMinutes":  18,
+                      "problem":  "The same IT department orders printer cartridges (h=2.0, c=150, d=4500). The higher holding cost means smaller optimal batch sizes. Complete the CVXPY model using the same EOQ pattern as Task 1. Expected result: x*â‰ˆ821 cartridges.",
+                      "formulation":  {
+                                          "variables":  "$x \\ge 0$: order quantity; $y \\ge 0$: auxiliary.",
+                                          "objective":  "$\\min\\; \\frac{hx}{2} + cdy$",
+                                          "constraints":  "$xy \\ge 1$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import cvxpy as cp\nimport numpy as np\n\nh = 2.0\nc = 150.0\nd = 4500.0\n\n# COMPLETE THIS MODEL\n# Variables: x (order qty), y (auxiliary)\n# Cone constraint: xy \u003e= 1\n# Objective: minimize h*x/2 + c*d*y\n# Solver: CLARABEL\n\nprint(f\"x* = {x.value:.2f} cartridges\")\nprint(f\"Min annual cost = {prob.value:.2f}\")\nprint(f\"Analytical: {np.sqrt(2*c*d/h):.2f}\")",
+                      "tips":  [
+                                   "Follow the exact same pattern as Task 1 â€” only h, c, d differ.",
+                                   "cp.Variable(nonneg=True) for both x and y.",
+                                   "prob.solve(solver=cp.CLARABEL)."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Identical structure to Task 1. Variables, cone constraint, objective, and solver are the same â€” just substitute h=2.0, c=150, d=4500."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "x = cp.Variable(nonneg=True); y = cp.Variable(nonneg=True); constraints = [cp.quad_over_lin(1.0,x)\u003c=y]; objective = cp.Minimize(h*x/2+c*d*y)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "prob = cp.Problem(objective, constraints); prob.solve(solver=cp.CLARABEL)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Copy Task 1 solution exactly; change h=2.0, c=150.0, d=4500.0."
+                                    }
+                                ],
+                      "solution":  "import cvxpy as cp\nimport numpy as np\n\nh = 2.0\nc = 150.0\nd = 4500.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\nconstraints = [cp.quad_over_lin(1.0, x) \u003c= y]\nobjective = cp.Minimize(h * x / 2 + c * d * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x* = {x.value:.2f} cartridges\")\nprint(f\"Min annual cost = {prob.value:.2f}\")\nprint(f\"Analytical: {np.sqrt(2*c*d/h):.2f}\")",
+                      "explanation":  "Identical model structure to Task 1 with different parameters. The higher holding cost (h=2.0 vs 0.75) increases the cost of storing items, so the optimal order quantity is smaller (x*â‰ˆ821 vs 3651). Larger batches would pile up inventory, costing more in holding than they save in ordering. The EOQ formula x*=sqrt(2cd/h) confirms this: as h increases, x* decreases by 1/sqrt(h).",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14, Task 2 - Printer Cartridge Inventory Optimization",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab14-t03",
+                      "title":  "Two-Product Inventory with Storage Constraint",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "cvxpy",
+                                       "quad_over_lin",
+                                       "multi-product",
+                                       "storage-constraint"
+                                   ],
+                      "estimatedMinutes":  20,
+                      "problem":  "Two products (USB drives and keyboards) share a storage room (max 4000 units). Fill in the three blanks: (1) cone constraint for USB drives, (2) cone constraint for keyboards, (3) the linear storage constraint.",
+                      "formulation":  {
+                                          "variables":  "$x_1, y_1$: USB drives; $x_2, y_2$: keyboards.",
+                                          "objective":  "$\\min\\; \\frac{h_1 x_1}{2} + c_1 d_1 y_1 + \\frac{h_2 x_2}{2} + c_2 d_2 y_2$",
+                                          "constraints":  "$x_1 y_1 \\ge 1$; $x_2 y_2 \\ge 1$; $x_1 + x_2 \\le 4000$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import cvxpy as cp\nimport numpy as np\n\nh1, c1, d1 = 0.75, 500.0, 10000.0\nh2, c2, d2 = 1.0,  200.0,  6000.0\nS = 4000.0\n\nx1 = cp.Variable(nonneg=True)\ny1 = cp.Variable(nonneg=True)\nx2 = cp.Variable(nonneg=True)\ny2 = cp.Variable(nonneg=True)\n\nconstraints = [\n    ___,            # BLANK_1: cone for USB drives (x1*y1 \u003e= 1)\n    ___,            # BLANK_2: cone for keyboards  (x2*y2 \u003e= 1)\n    ___             # BLANK_3: storage limit x1+x2 \u003c= S\n]\n\nobjective = cp.Minimize(\n    h1*x1/2 + c1*d1*y1 +\n    h2*x2/2 + c2*d2*y2\n)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x1* = {x1.value:.2f} (USB),  x2* = {x2.value:.2f} (KB)\")\nprint(f\"Storage used: {x1.value + x2.value:.2f} / {S}\")\nprint(f\"Total cost: {prob.value:.2f}\")",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Cone constraint for product 1 (USB drives)",
+                                         "answer":  "cp.quad_over_lin(1.0, x1) \u003c= y1",
+                                         "acceptable":  [
+                                                            "cp.quad_over_lin(1.0, x1) \u003c= y1",
+                                                            "cp.quad_over_lin(1, x1) \u003c= y1"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Cone constraint for product 2 (keyboards)",
+                                         "answer":  "cp.quad_over_lin(1.0, x2) \u003c= y2",
+                                         "acceptable":  [
+                                                            "cp.quad_over_lin(1.0, x2) \u003c= y2",
+                                                            "cp.quad_over_lin(1, x2) \u003c= y2"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "Linear storage capacity constraint",
+                                         "answer":  "x1 + x2 \u003c= S",
+                                         "acceptable":  [
+                                                            "x1 + x2 \u003c= S",
+                                                            "x1 + x2 \u003c= 4000",
+                                                            "x1 + x2 \u003c= 4000.0"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "Each product gets its own independent cone constraint with its own variables.",
+                                   "The storage constraint is a plain linear inequality â€” no cone needed.",
+                                   "The unconstrained optima (x1*â‰ˆ3651, x2*â‰ˆ1549) sum to ~5200 \u003e 4000, so the constraint will bind."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "BLANK_1 and BLANK_2 follow the same pattern as Task 1 but for x1,y1 and x2,y2 respectively. BLANK_3 is a simple linear constraint."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "BLANK_1: cp.quad_over_lin(1.0,x1)\u003c=y1. BLANK_2: cp.quad_over_lin(1.0,x2)\u003c=y2. BLANK_3: x1+x2\u003c=S."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "All three go inside the constraints list. CLARABEL handles mixed linear+conic constraints."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "cp.quad_over_lin(1.0,x1)\u003c=y1; cp.quad_over_lin(1.0,x2)\u003c=y2; x1+x2\u003c=S."
+                                    }
+                                ],
+                      "solution":  "import cvxpy as cp\nimport numpy as np\n\nh1, c1, d1 = 0.75, 500.0, 10000.0\nh2, c2, d2 = 1.0,  200.0,  6000.0\nS = 4000.0\n\nx1 = cp.Variable(nonneg=True)\ny1 = cp.Variable(nonneg=True)\nx2 = cp.Variable(nonneg=True)\ny2 = cp.Variable(nonneg=True)\n\nconstraints = [\n    cp.quad_over_lin(1.0, x1) \u003c= y1,\n    cp.quad_over_lin(1.0, x2) \u003c= y2,\n    x1 + x2 \u003c= S\n]\n\nobjective = cp.Minimize(\n    h1*x1/2 + c1*d1*y1 +\n    h2*x2/2 + c2*d2*y2\n)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x1* = {x1.value:.2f} (USB),  x2* = {x2.value:.2f} (KB)\")\nprint(f\"Storage used: {x1.value + x2.value:.2f} / {S}\")\nprint(f\"Total cost: {prob.value:.2f}\")",
+                      "explanation":  "Two independent cone constraints handle each product\u0027s EOQ relationship. The storage constraint links the two products â€” it is the only coupling between them. Since the unconstrained optima sum to ~5200 \u003e 4000, the solver must compress both order quantities. It allocates storage to minimize the total cost increase, which favors reducing the product whose marginal cost of reducing x is lower.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14, Task 3 - Two-Product Inventory with Storage Constraint",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab14-t04",
+                      "title":  "Server Resource Allocation: xyâ‰¥K Cone",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "cvxpy",
+                                       "quad_over_lin",
+                                       "product-constraint",
+                                       "CLARABEL"
+                                   ],
+                      "estimatedMinutes":  20,
+                      "problem":  "A data center allocates CPU units (x, cost 4/unit) and RAM units (y, cost 9/unit). The job requires joint performance xyâ‰¥36. Minimize 4x+9y. The cone constraint is cp.quad_over_lin(sqrt(36), x) \u003c= y. Expected: x*=9, y*=4, cost=72.",
+                      "formulation":  {
+                                          "variables":  "$x \\ge 0$: CPU units; $y \\ge 0$: RAM units.",
+                                          "objective":  "$\\min\\; 4x + 9y$",
+                                          "constraints":  "$xy \\ge 36$ (rotated quadratic cone).",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import cvxpy as cp\nimport numpy as np\n\na = 4.0   # cost per CPU\nb = 9.0   # cost per RAM\nK = 36.0  # performance requirement\n\n# COMPLETE THIS MODEL\n# Variables: x (CPU), y (RAM), both nonneg\n# Cone constraint: xy \u003e= K  i.e. quad_over_lin(sqrt(K), x) \u003c= y\n# Objective: minimize a*x + b*y\n# Solve with CLARABEL\n\nprint(f\"CPU (x*) = {x.value:.4f}\")\nprint(f\"RAM (y*) = {y.value:.4f}\")\nprint(f\"x*y* = {x.value * y.value:.4f} (need \u003e= {K})\")\nprint(f\"Min cost = {prob.value:.4f}\")",
+                      "tips":  [
+                                   "For xy\u003e=K: use cp.quad_over_lin(np.sqrt(K), x) \u003c= y. This gives K/x \u003c= y, i.e. xy\u003e=K.",
+                                   "quad_over_lin(a,b) = aÂ²/b. So quad_over_lin(sqrt(K),x) = K/x.",
+                                   "Analytical result: x* = sqrt(b*K/a), y* = sqrt(a*K/b)."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The constraint xy\u003e=36 means K/x\u003c=y. Use cp.quad_over_lin(np.sqrt(K), x)\u003c=y to express this."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "x=cp.Variable(nonneg=True); y=cp.Variable(nonneg=True); constraints=[cp.quad_over_lin(np.sqrt(K),x)\u003c=y]; objective=cp.Minimize(a*x+b*y)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "prob=cp.Problem(objective,constraints); prob.solve(solver=cp.CLARABEL)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "cp.quad_over_lin(np.sqrt(36.0), x) \u003c= y as the constraint. objective = cp.Minimize(4*x + 9*y)."
+                                    }
+                                ],
+                      "solution":  "import cvxpy as cp\nimport numpy as np\n\na = 4.0\nb = 9.0\nK = 36.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\nconstraints = [cp.quad_over_lin(np.sqrt(K), x) \u003c= y]\nobjective = cp.Minimize(a * x + b * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"CPU (x*) = {x.value:.4f}\")\nprint(f\"RAM (y*) = {y.value:.4f}\")\nprint(f\"x*y* = {x.value * y.value:.4f} (need \u003e= {K})\")\nprint(f\"Min cost = {prob.value:.4f}\")",
+                      "explanation":  "The constraint xy\u003e=36 is rewritten as K/x\u003c=y (dividing by x), then expressed as cp.quad_over_lin(sqrt(K), x)\u003c=y because quad_over_lin(a,b)=aÂ²/b, so quad_over_lin(sqrt(36),x)=36/x. The analytical optimum: minimizing ax+by s.t. xy\u003e=K gives x*=sqrt(bK/a)=sqrt(9*36/4)=9 and y*=sqrt(aK/b)=sqrt(4*36/9)=4, cost=4*9+9*4=72. RAM is more expensive (b=9\u003ea=4), so the solver uses more CPU and less RAM.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14, Task 4 - Server Resource Allocation (FOCUS)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab14-t05",
+                      "title":  "Network Bandwidth: Cone + Capacity Bounds",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "cvxpy",
+                                       "quad_over_lin",
+                                       "capacity-constraint",
+                                       "CLARABEL"
+                                   ],
+                      "estimatedMinutes":  18,
+                      "problem":  "Two network links (x, y Mbps) with costs 1 and 4 per Mbps. Require xyâ‰¥16. Both links capped at 10 Mbps. Minimize x+4y. Fill in the three blanks: (1) cone constraint, (2) x capacity, (3) y capacity.",
+                      "formulation":  {
+                                          "variables":  "$x, y \\ge 0$: bandwidth (Mbps).",
+                                          "objective":  "$\\min\\; x + 4y$",
+                                          "constraints":  "$xy \\ge 16$; $x \\le 10$; $y \\le 10$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import cvxpy as cp\nimport numpy as np\n\na, b = 1.0, 4.0\nK, xmax, ymax = 16.0, 10.0, 10.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\nconstraints = [\n    ___,          # BLANK_1: xy \u003e= 16 via quad_over_lin\n    ___,          # BLANK_2: x capacity limit\n    ___           # BLANK_3: y capacity limit\n]\n\nobjective = cp.Minimize(a * x + b * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"Link 1 (x*) = {x.value:.4f} Mbps\")\nprint(f\"Link 2 (y*) = {y.value:.4f} Mbps\")\nprint(f\"x*y* = {x.value*y.value:.4f}  (need \u003e= {K})\")\nprint(f\"Min cost = {prob.value:.4f}\")",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Rotated cone constraint for xy \u003e= 16",
+                                         "answer":  "cp.quad_over_lin(np.sqrt(K), x) \u003c= y",
+                                         "acceptable":  [
+                                                            "cp.quad_over_lin(np.sqrt(K), x) \u003c= y",
+                                                            "cp.quad_over_lin(np.sqrt(16.0), x) \u003c= y",
+                                                            "cp.quad_over_lin(4.0, x) \u003c= y"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "x upper bound (capacity)",
+                                         "answer":  "x \u003c= xmax",
+                                         "acceptable":  [
+                                                            "x \u003c= xmax",
+                                                            "x \u003c= 10",
+                                                            "x \u003c= 10.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "y upper bound (capacity)",
+                                         "answer":  "y \u003c= ymax",
+                                         "acceptable":  [
+                                                            "y \u003c= ymax",
+                                                            "y \u003c= 10",
+                                                            "y \u003c= 10.0"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "For xy\u003e=K: cp.quad_over_lin(np.sqrt(K), x) \u003c= y. sqrt(16)=4.",
+                                   "Capacity constraints are plain linear inequalities: x\u003c=xmax, y\u003c=ymax.",
+                                   "Unconstrained optimum is x*=8, y*=2 â€” both under 10, so capacity does NOT bind here."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "BLANK_1 is the same pattern as Task 4 but with K=16. BLANK_2 and BLANK_3 are simple linear bounds."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "BLANK_1: cp.quad_over_lin(np.sqrt(16),x)\u003c=y. BLANK_2: x\u003c=xmax. BLANK_3: y\u003c=ymax."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "np.sqrt(16)=4.0. So cp.quad_over_lin(4.0,x)\u003c=y."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "cp.quad_over_lin(np.sqrt(K),x)\u003c=y; x\u003c=xmax; y\u003c=ymax."
+                                    }
+                                ],
+                      "solution":  "import cvxpy as cp\nimport numpy as np\n\na, b = 1.0, 4.0\nK, xmax, ymax = 16.0, 10.0, 10.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\nconstraints = [\n    cp.quad_over_lin(np.sqrt(K), x) \u003c= y,\n    x \u003c= xmax,\n    y \u003c= ymax\n]\n\nobjective = cp.Minimize(a * x + b * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"Link 1 (x*) = {x.value:.4f} Mbps\")\nprint(f\"Link 2 (y*) = {y.value:.4f} Mbps\")\nprint(f\"x*y* = {x.value*y.value:.4f}  (need \u003e= {K})\")\nprint(f\"Min cost = {prob.value:.4f}\")",
+                      "explanation":  "The three constraint types here demonstrate that CVXPY handles linear and conic constraints in the same problem. The cone constraint (BLANK_1) encodes the throughput requirement. The capacity constraints (BLANK_2, BLANK_3) are plain linear bounds. The unconstrained optimum is x*=sqrt(b*K/a)=sqrt(4*16/1)=8 and y*=16/8=2 â€” both under 10, so the capacity constraints are not active in this case. Increasing K to 100 would make x*=20\u003e10 binding.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14, Task 5 - Network Bandwidth Allocation (Optional)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab14-t06",
+                      "title":  "What Does quad_over_lin Compute?",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "cvxpy",
+                                       "quad_over_lin",
+                                       "rotated-cone",
+                                       "auxiliary-variable"
+                                   ],
+                      "estimatedMinutes":  8,
+                      "problem":  "CVXPY\u0027s cp.quad_over_lin(a, b) computes a specific mathematical expression. Given a=np.sqrt(6) and b=x (a scalar variable), what does cp.quad_over_lin(np.sqrt(6), x) evaluate to?",
+                      "formulation":  {
+                                          "variables":  "a = np.sqrt(6), b = x (CVXPY variable)",
+                                          "objective":  "Identify the closed-form expression for cp.quad_over_lin(a, b)",
+                                          "constraints":  "N/A",
+                                          "sense":  "N/A"
+                                      },
+                      "starterCode":  "# No code to write â€” select the correct answer below.\n# Reference:\nimport cvxpy as cp\nimport numpy as np\n\n# cp.quad_over_lin(a, b) computes ??? given a=np.sqrt(6), b=x\n# Options:\n# (A) sqrt(6) * x\n# (B) 6 / x\n# (C) 6 * x\n# (D) sqrt(6 * x)",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "sqrt(6) * x",
+                                                   "6 / x",
+                                                   "6 * x",
+                                                   "sqrt(6 * x)"
+                                               ],
+                                   "answer":  "6 / x",
+                                   "rationale":  "cp.quad_over_lin(a, b) = aÂ²/b. With a=sqrt(6) and b=x: (sqrt(6))Â²/x = 6/x. This means the constraint cp.quad_over_lin(sqrt(6), x) \u003c= y is equivalent to 6/x \u003c= y, i.e. xy \u003e= 6."
+                               },
+                      "tips":  [
+                                   "quad_over_lin is named for its formula: a QUAD-ratic term over a LINear term.",
+                                   "The formula is always aÂ²/b, regardless of what a and b are.",
+                                   "When a = sqrt(K), the result is K/x â€” useful for encoding 1/x terms."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The function name is a clue: \u0027quad\u0027 = quadratic (aÂ²), \u0027over_lin\u0027 = divided by (b). So it computes aÂ²/b."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "a = sqrt(6), so aÂ² = 6. b = x. Therefore aÂ²/b = 6/x."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Answer is B: 6/x."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "cp.quad_over_lin(sqrt(6), x) = (sqrt(6))Â²/x = 6/x. Answer: B."
+                                    }
+                                ],
+                      "solution":  "# Answer: B â€” 6 / x\n# cp.quad_over_lin(a, b) = aÂ²/b\n# With a = np.sqrt(6): aÂ² = 6\n# Result = 6 / x\n\n# Practical use: cp.quad_over_lin(np.sqrt(K), x) \u003c= y\n# encodes xy \u003e= K because 6/x \u003c= y â†” xy \u003e= 6",
+                      "explanation":  "cp.quad_over_lin(a, b) always computes aÂ²/b. With a=sqrt(6) this gives 6/x. The constraint 6/x \u003c= y is algebraically equivalent to xy \u003e= 6 (multiply both sides by x, which is positive). This trick lets CVXPY express the nonlinear constraint xy\u003e=K as a convex conic constraint.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14 â€” conceptual quiz on quad_over_lin",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab14-t07",
+                      "title":  "Why an Auxiliary Variable? Convexification of 1/x",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "cvxpy",
+                                       "auxiliary-variable",
+                                       "convexification",
+                                       "EOQ"
+                                   ],
+                      "estimatedMinutes":  8,
+                      "problem":  "In Lab 14 EOQ models, we introduce an auxiliary variable y alongside the order quantity x, and then write the cone constraint cp.quad_over_lin(1.0, x) \u003c= y. What is the primary reason for introducing y?",
+                      "formulation":  {
+                                          "variables":  "x = order quantity, y = auxiliary",
+                                          "objective":  "Understand the role of y in making the EOQ model solvable by CVXPY",
+                                          "constraints":  "N/A",
+                                          "sense":  "N/A"
+                                      },
+                      "starterCode":  "# No code to write â€” select the correct answer below.\n# Options:\n# (A) y stores the solution cost for printing\n# (B) y replaces 1/x so the objective stays linear and CVXPY can handle it\n# (C) y is a slack variable for the demand constraint\n# (D) y is required because CVXPY does not support nonneg=True alone",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "y stores the solution cost for printing",
+                                                   "y replaces 1/x so the objective stays linear and CVXPY can handle it",
+                                                   "y is a slack variable for the demand constraint",
+                                                   "y is required because CVXPY does not support nonneg=True alone"
+                                               ],
+                                   "answer":  "y replaces 1/x so the objective stays linear and CVXPY can handle it",
+                                   "rationale":  "The EOQ objective min hx/2 + cd/x is not convex-linear â€” it contains the nonlinear term cd/x. CVXPY requires DCP-compliant (disciplined convex programming) expressions. By introducing y\u003e=1/x (enforced via the cone constraint), the objective becomes hx/2 + cdy, which is linear in (x,y). CVXPY can then solve this as a conic program."
+                               },
+                      "tips":  [
+                                   "CVXPY needs DCP-compliant expressions â€” pure 1/x is not directly accepted as a convex term.",
+                                   "The cone constraint xy\u003e=1 forces y=1/x at the optimum (it\u0027s tight).",
+                                   "Linearizing the objective via auxiliary variables is a standard conic reformulation trick."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The objective min hx/2 + cd/x has 1/x which is nonlinear. CVXPY cannot handle this directly."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Introducing y with xy\u003e=1 means y\u003e=1/x. The objective becomes hx/2 + cdy â€” now linear."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Answer: B. y replaces 1/x so the objective stays linear."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Answer is B: y replaces 1/x so the objective stays linear and CVXPY can handle it."
+                                    }
+                                ],
+                      "solution":  "# Answer: B â€” y replaces 1/x so the objective stays linear and CVXPY can handle it\n#\n# The original EOQ objective is: min h*x/2 + c*d/x\n# The term c*d/x is nonlinear. CVXPY requires DCP-compliant expressions.\n#\n# Fix: introduce y \u003e= 1/x (via cone constraint quad_over_lin(1,x)\u003c=y)\n# Objective becomes: min h*x/2 + c*d*y  (linear!)\n# At the optimum, y = 1/x (cone is tight), so the models are equivalent.",
+                      "explanation":  "CVXPY enforces Disciplined Convex Programming (DCP) rules: every expression must be classifiable as convex or concave. The term cd/x (convex in x\u003e0) is not representable directly in CVXPY\u0027s atom library. The standard conic reformulation introduces y as an upper bound on 1/x â€” the cone constraint cp.quad_over_lin(1,x)\u003c=y enforces this. The objective then becomes linear in (x,y), which CVXPY handles natively. At the optimum, the cone constraint is tight (y* = 1/x*), so the solutions are identical.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14 â€” conceptual quiz on auxiliary variable",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab14-t08",
+                      "title":  "EOQ Analytical Formula Quiz",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "EOQ",
+                                       "analytical-solution",
+                                       "quad_over_lin"
+                                   ],
+                      "estimatedMinutes":  10,
+                      "problem":  "For the EOQ problem min ax + by subject to xy \u003e= K (a,b,K\u003e0), what is the analytical formula for the optimal x*?",
+                      "formulation":  {
+                                          "variables":  "$x, y \\ge 0$",
+                                          "objective":  "$\\min\\; ax + by$",
+                                          "constraints":  "$xy \\ge K$",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "# No code to write â€” select the correct formula for x*.\n# Options:\n# (A) x* = sqrt(a*K/b)\n# (B) x* = sqrt(b*K/a)\n# (C) x* = K/b\n# (D) x* = sqrt(2*a*b*K)",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "x* = sqrt(a*K/b)",
+                                                   "x* = sqrt(b*K/a)",
+                                                   "x* = K/b",
+                                                   "x* = sqrt(2*a*b*K)"
+                                               ],
+                                   "answer":  "x* = sqrt(b*K/a)",
+                                   "rationale":  "At the optimum xy=K is tight, so y=K/x. Substituting: minimize ax + bK/x. Take derivative: a - bK/xÂ² = 0 â†’ xÂ² = bK/a â†’ x* = sqrt(bK/a). Similarly y* = sqrt(aK/b). Sanity check: when b\u003ea (y is more expensive), x* is larger (use more of the cheaper resource). For Lab 14 Task 4: a=4, b=9, K=36 â†’ x*=sqrt(9*36/4)=sqrt(81)=9. âœ“"
+                               },
+                      "tips":  [
+                                   "Set the derivative of ax + bK/x to zero: a = bK/xÂ² â†’ x* = sqrt(bK/a).",
+                                   "Notice the symmetry: x* grows when b increases (y is expensive, so use more x).",
+                                   "For the basic EOQ (min hx/2 + cd/x): a=h/2, b=cd, K=1 â†’ x*=sqrt(2cd/h). âœ“"
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "At optimum, xy=K is tight. Substitute y=K/x, then minimize a single-variable function."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "f(x) = ax + bK/x. f\u0027(x)=a-bK/xÂ²=0 â†’ xÂ²=bK/a â†’ x*=sqrt(bK/a)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Answer: B. x* = sqrt(b*K/a)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Answer is B: x* = sqrt(bK/a). Verify with Task 4: sqrt(9*36/4)=9. âœ“"
+                                    }
+                                ],
+                      "solution":  "# Answer: B â€” x* = sqrt(b*K/a)\n#\n# Derivation:\n# At optimum, xy = K (tight), so y = K/x.\n# Substitute: f(x) = a*x + b*K/x\n# df/dx = a - b*K/x^2 = 0\n# x^2 = b*K/a\n# x* = sqrt(b*K/a)\n# y* = K/x* = sqrt(a*K/b)\n#\n# Check Task 4: a=4, b=9, K=36 â†’ x* = sqrt(9*36/4) = sqrt(81) = 9 âœ“\n# Check Task 1: a=h/2=0.375, b=c*d=5e6, K=1 â†’ x*=sqrt(5e6/0.375)â‰ˆ3651 âœ“",
+                      "explanation":  "The EOQ-type problem min ax+by s.t. xy\u003e=K is solved by substituting y=K/x (the constraint is always tight at optimum since reducing y while keeping xy\u003e=K is only beneficial if y appears positively in the objective â€” which it does). The resulting single-variable problem has the closed-form optimum x*=sqrt(bK/a). This formula appears throughout Lab 14: the standard EOQ (Task 1-2) and the server/network allocation problems (Tasks 4-5).",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14 â€” analytical formula quiz",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab14-t09",
+                      "title":  "Debug: Wrong Cone Argument Order",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "debugging",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "cvxpy",
+                                       "quad_over_lin",
+                                       "debugging",
+                                       "argument-order"
+                                   ],
+                      "estimatedMinutes":  15,
+                      "problem":  "A student models the USB inventory EOQ problem but gets a CVXPY DCP error. Find and fix the two bugs in the code below.\n\nBug hints:\n1. The arguments to quad_over_lin are in the wrong order.\n2. The objective minimizes the wrong expression (y/2 instead of x/2).",
+                      "formulation":  {
+                                          "variables":  "$x, y \\ge 0$",
+                                          "objective":  "$\\min\\; hx/2 + cdy$",
+                                          "constraints":  "$xy \\ge 1$",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import cvxpy as cp\nimport numpy as np\n\nh = 0.75\nc = 500.0\nd = 10000.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\n# BUG: arguments are swapped in quad_over_lin\nconstraints = [cp.quad_over_lin(x, 1.0) \u003c= y]\n\n# BUG: should be h*x/2 not h*y/2\nobjective = cp.Minimize(h * y / 2 + c * d * y)\n\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\nprint(f\"x* = {x.value:.2f}\")",
+                      "tips":  [
+                                   "quad_over_lin(a, b) = aÂ²/b. To get 1/x you need a=1 and b=x.",
+                                   "If you write quad_over_lin(x, 1.0), you get xÂ²/1 = xÂ² â€” not 1/x.",
+                                   "Double-check the objective: holding cost is h*x/2, not h*y/2."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Bug 1: quad_over_lin(x, 1.0) = xÂ²/1 = xÂ², not 1/x. The arguments must be (1.0, x). Bug 2: the holding cost is based on x (order quantity), not y."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Fix 1: cp.quad_over_lin(1.0, x) \u003c= y. Fix 2: h*x/2 (not h*y/2)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Line 12: cp.quad_over_lin(1.0, x) \u003c= y. Line 15: cp.Minimize(h*x/2 + c*d*y)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "constraints=[cp.quad_over_lin(1.0, x)\u003c=y]; objective=cp.Minimize(h*x/2+c*d*y)."
+                                    }
+                                ],
+                      "solution":  "import cvxpy as cp\nimport numpy as np\n\nh = 0.75\nc = 500.0\nd = 10000.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\n# FIX 1: arguments corrected â€” (1.0, x) gives 1Â²/x = 1/x\nconstraints = [cp.quad_over_lin(1.0, x) \u003c= y]\n\n# FIX 2: holding cost is h*x/2 not h*y/2\nobjective = cp.Minimize(h * x / 2 + c * d * y)\n\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\nprint(f\"x* = {x.value:.2f}\")",
+                      "explanation":  "Bug 1: quad_over_lin(x, 1.0) = xÂ²/1 = xÂ², which is not the 1/x term needed. The correct call is quad_over_lin(1.0, x) = 1Â²/x = 1/x. This is a common confusion since the function signature is quad_over_lin(NUMERATOR, DENOMINATOR) â€” the scalar goes first. Bug 2: the EOQ holding cost is h*x/2 (proportional to order quantity x, not to the auxiliary y). Writing h*y/2 mixes up the physical meaning â€” y is an internal reformulation variable, not the order quantity.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14 â€” debugging quad_over_lin argument order",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab14-t10",
+                      "title":  "Office Paper EOQ: From Parameters to Cone",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "cvxpy",
+                                       "quad_over_lin",
+                                       "EOQ",
+                                       "parameter-substitution"
+                                   ],
+                      "estimatedMinutes":  12,
+                      "problem":  "An office orders paper reams (h=1.5, c=8, d=2000). Fill in the three blanks: (1) the nonneg auxiliary variable declaration, (2) the cone constraint, (3) the objective function.",
+                      "formulation":  {
+                                          "variables":  "$x, y \\ge 0$: order quantity and auxiliary.",
+                                          "objective":  "$\\min\\; hx/2 + cdy$",
+                                          "constraints":  "$xy \\ge 1$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import cvxpy as cp\nimport numpy as np\n\nh = 1.5\nc = 8.0\nd = 2000.0\n\nx = cp.Variable(nonneg=True)\ny = ___              # BLANK_1: declare auxiliary variable\n\nconstraints = [___]  # BLANK_2: cone constraint xy \u003e= 1\n\nobjective = cp.Minimize(___)  # BLANK_3: EOQ objective\n\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x* = {x.value:.2f} reams\")\nprint(f\"Analytical: {np.sqrt(2*c*d/h):.2f}\")",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Auxiliary variable declaration",
+                                         "answer":  "cp.Variable(nonneg=True)",
+                                         "acceptable":  [
+                                                            "cp.Variable(nonneg=True)"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Cone constraint for xy \u003e= 1",
+                                         "answer":  "cp.quad_over_lin(1.0, x) \u003c= y",
+                                         "acceptable":  [
+                                                            "cp.quad_over_lin(1.0, x) \u003c= y",
+                                                            "cp.quad_over_lin(1, x) \u003c= y"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "EOQ objective: holding + ordering cost",
+                                         "answer":  "h * x / 2 + c * d * y",
+                                         "acceptable":  [
+                                                            "h * x / 2 + c * d * y",
+                                                            "h*x/2 + c*d*y",
+                                                            "1.5*x/2 + 8.0*2000.0*y",
+                                                            "1.5 * x / 2 + 8.0 * 2000.0 * y"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "Both x and y must be declared with nonneg=True.",
+                                   "The cone constraint is always cp.quad_over_lin(1.0, x) \u003c= y for the basic EOQ.",
+                                   "Objective: h*x/2 is holding cost; c*d*y is ordering cost (y plays the role of 1/x)."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Same template as Task 1 and Task 2. Only h, c, d values change."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "BLANK_1=cp.Variable(nonneg=True). BLANK_2=cp.quad_over_lin(1.0,x)\u003c=y. BLANK_3=h*x/2+c*d*y."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Expected x*=sqrt(2*8*2000/1.5)=sqrt(21333)â‰ˆ146 reams."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "cp.Variable(nonneg=True); cp.quad_over_lin(1.0,x)\u003c=y; h*x/2+c*d*y."
+                                    }
+                                ],
+                      "solution":  "import cvxpy as cp\nimport numpy as np\n\nh = 1.5\nc = 8.0\nd = 2000.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\nconstraints = [cp.quad_over_lin(1.0, x) \u003c= y]\n\nobjective = cp.Minimize(h * x / 2 + c * d * y)\n\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x* = {x.value:.2f} reams\")\nprint(f\"Analytical: {np.sqrt(2*c*d/h):.2f}\")",
+                      "explanation":  "This task reinforces the standard EOQ CVXPY template with different parameter values. The pattern is always: (1) declare x,y as nonneg=True variables, (2) add the cone constraint quad_over_lin(1,x)\u003c=y to encode y\u003e=1/x, (3) set the objective to h*x/2+c*d*y where c*d*y = (ordering cost per order)*(annual demand)*(1/order qty) = annual ordering cost. The analytical formula sqrt(2cd/h) â‰ˆ 146 reams matches the solver output.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14 â€” parameter substitution practice",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab14-t11",
+                      "title":  "Debug: Auxiliary Variable Missing nonneg",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "debugging",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "cvxpy",
+                                       "quad_over_lin",
+                                       "nonneg",
+                                       "debugging"
+                                   ],
+                      "estimatedMinutes":  10,
+                      "problem":  "A student runs the cartridge inventory model but CLARABEL returns an infeasible status. Find and fix the two bugs: one variable declaration bug and one solver-call bug.",
+                      "formulation":  {
+                                          "variables":  "$x, y \\ge 0$",
+                                          "objective":  "$\\min\\; hx/2 + cdy$",
+                                          "constraints":  "$xy \\ge 1$",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import cvxpy as cp\nimport numpy as np\n\nh = 2.0\nc = 150.0\nd = 4500.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable()           # BUG 1: missing nonneg=True\n\nconstraints = [cp.quad_over_lin(1.0, x) \u003c= y]\nobjective = cp.Minimize(h * x / 2 + c * d * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.SCS)  # BUG 2: wrong solver â€” should be CLARABEL\n\nprint(f\"x* = {x.value:.2f}\")",
+                      "tips":  [
+                                   "The auxiliary variable y must be nonneg=True so CVXPY knows it is non-negative.",
+                                   "This lab always uses cp.CLARABEL â€” never cp.SCS or cp.ECOS.",
+                                   "Without nonneg on y, the feasible region changes and CLARABEL may report infeasible."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Bug 1: cp.Variable() can go negative, breaking the cone constraint. Bug 2: cp.SCS is a different solver; this lab requires cp.CLARABEL."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Fix 1: y = cp.Variable(nonneg=True). Fix 2: prob.solve(solver=cp.CLARABEL)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Line 9: y=cp.Variable(nonneg=True). Line 13: prob.solve(solver=cp.CLARABEL)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "y=cp.Variable(nonneg=True); prob.solve(solver=cp.CLARABEL)."
+                                    }
+                                ],
+                      "solution":  "import cvxpy as cp\nimport numpy as np\n\nh = 2.0\nc = 150.0\nd = 4500.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)  # FIX 1: add nonneg=True\n\nconstraints = [cp.quad_over_lin(1.0, x) \u003c= y]\nobjective = cp.Minimize(h * x / 2 + c * d * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)  # FIX 2: use CLARABEL\n\nprint(f\"x* = {x.value:.2f}\")",
+                      "explanation":  "Bug 1: cp.Variable() creates an unrestricted (free) variable. Without nonneg=True, y can go to -âˆž, making the cone constraint trivially satisfiable but breaking the EOQ interpretation. CVXPY\u0027s DCP checker may also reject the cone constraint if y is not declared non-negative. Fix: y=cp.Variable(nonneg=True). Bug 2: Lab 14 specifically uses the CLARABEL solver for conic programs. cp.SCS is a different first-order solver that may give less accurate results or fail on these problems. Always use cp.CLARABEL in this lab.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14 â€” debugging nonneg and solver",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab14-t12",
+                      "title":  "Effect of Holding Cost on Order Quantity",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "EOQ",
+                                       "holding-cost",
+                                       "sensitivity",
+                                       "analytical-formula"
+                                   ],
+                      "estimatedMinutes":  10,
+                      "problem":  "Using the EOQ formula x* = sqrt(2cd/h), if the holding cost h doubles from 0.75 to 1.50 (all else equal: c=500, d=10000), by what factor does the optimal order quantity x* change?",
+                      "formulation":  {
+                                          "variables":  "hâ‚=0.75 â†’ hâ‚‚=1.50; c=500, d=10000",
+                                          "objective":  "Compute xâ‚‚*/xâ‚*",
+                                          "constraints":  "N/A",
+                                          "sense":  "N/A"
+                                      },
+                      "starterCode":  "# No code to write â€” select the correct answer.\n# x* = sqrt(2*c*d / h)\n# x1* = sqrt(2*500*10000 / 0.75) â‰ˆ 3651\n# x2* = sqrt(2*500*10000 / 1.50) â‰ˆ ???\n#\n# Options:\n# (A) x2* = x1* * 2     (doubles)\n# (B) x2* = x1* / 2     (halves)\n# (C) x2* = x1* / sqrt(2)  (â‰ˆ 0.707x)\n# (D) x2* = x1* * sqrt(2)  (â‰ˆ 1.414x)",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "x2* = x1* * 2  (doubles)",
+                                                   "x2* = x1* / 2  (halves)",
+                                                   "x2* = x1* / sqrt(2)  (â‰ˆ 0.707x)",
+                                                   "x2* = x1* * sqrt(2)  (â‰ˆ 1.414x)"
+                                               ],
+                                   "answer":  "x2* = x1* / sqrt(2)  (â‰ˆ 0.707x)",
+                                   "rationale":  "x* = sqrt(2cd/h). When h doubles, x* = sqrt(2cd/(2h)) = sqrt(2cd/h) / sqrt(2) = x1*/sqrt(2). So x* decreases by a factor of sqrt(2) â‰ˆ 0.707. Numerically: x1*=sqrt(10000000/0.75)â‰ˆ3651, x2*=sqrt(10000000/1.50)â‰ˆ2582â‰ˆ3651/1.414. The square root means doubling h does NOT halve x* â€” it only reduces it by about 29%."
+                               },
+                      "tips":  [
+                                   "x* âˆ 1/sqrt(h). Doubling h multiplies x* by 1/sqrt(2).",
+                                   "The relationship is sub-linear: you need to quadruple h to halve x*.",
+                                   "This is why EOQ is \u0027robust\u0027: large cost changes â†’ smaller quantity changes."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "x* = sqrt(2cd/h). If h â†’ 2h, the new x* = sqrt(2cd/2h) = x*/sqrt(2)."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Ratio: x2*/x1* = sqrt(h1/h2) = sqrt(0.75/1.50) = sqrt(0.5) = 1/sqrt(2) â‰ˆ 0.707."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Answer: C. x2* = x1*/sqrt(2)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Answer is C: x2* = x1* / sqrt(2). Ratio â‰ˆ 0.707."
+                                    }
+                                ],
+                      "solution":  "# Answer: C â€” x2* = x1* / sqrt(2)\n#\nimport numpy as np\nc, d = 500.0, 10000.0\nh1, h2 = 0.75, 1.50\n\nx1 = np.sqrt(2*c*d/h1)\nx2 = np.sqrt(2*c*d/h2)\nprint(f\"x1* = {x1:.2f}\")\nprint(f\"x2* = {x2:.2f}\")\nprint(f\"Ratio x2*/x1* = {x2/x1:.4f} (= 1/sqrt(2) = {1/np.sqrt(2):.4f})\")",
+                      "explanation":  "Since x* = sqrt(2cd/h), we have x* âˆ h^(-1/2). Doubling h (h â†’ 2h) gives x_new = x_old * (h/(2h))^(1/2) = x_old / sqrt(2). This is the key insight: because of the square root, parameter changes have a dampened effect on x*. To halve x*, you must quadruple h (since sqrt(1/4) = 1/2). This robustness property of EOQ is why it remains practical even when cost estimates are imprecise.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14 â€” sensitivity analysis quiz",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab14-t13",
+                      "title":  "General xyâ‰¥K: Parameterize the Cone",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "cvxpy",
+                                       "quad_over_lin",
+                                       "general-K",
+                                       "parameterization"
+                                   ],
+                      "estimatedMinutes":  15,
+                      "problem":  "Write a reusable CVXPY function solve_product_min(a, b, K) that minimizes ax+by subject to xy\u003e=K. Fill in the three blanks: (1) the cone constraint using K, (2) the objective, (3) return statement.",
+                      "formulation":  {
+                                          "variables":  "$x, y \\ge 0$",
+                                          "objective":  "$\\min\\; ax + by$",
+                                          "constraints":  "$xy \\ge K$",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import cvxpy as cp\nimport numpy as np\n\ndef solve_product_min(a, b, K):\n    x = cp.Variable(nonneg=True)\n    y = cp.Variable(nonneg=True)\n\n    constraints = [___]   # BLANK_1: xy \u003e= K using quad_over_lin\n    objective   = cp.Minimize(___)  # BLANK_2: a*x + b*y\n\n    prob = cp.Problem(objective, constraints)\n    prob.solve(solver=cp.CLARABEL)\n\n    return ___  # BLANK_3: return (x.value, y.value, prob.value)\n\n# Test: min 4x+9y s.t. xy\u003e=36 â†’ x*=9, y*=4, cost=72\nx_opt, y_opt, cost = solve_product_min(4, 9, 36)\nprint(f\"x*={x_opt:.2f}, y*={y_opt:.2f}, cost={cost:.2f}\")\n\n# Test: min x+4y s.t. xy\u003e=16 â†’ x*=8, y*=2, cost=16\nx_opt, y_opt, cost = solve_product_min(1, 4, 16)\nprint(f\"x*={x_opt:.2f}, y*={y_opt:.2f}, cost={cost:.2f}\")",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Cone constraint for xy \u003e= K",
+                                         "answer":  "cp.quad_over_lin(np.sqrt(K), x) \u003c= y",
+                                         "acceptable":  [
+                                                            "cp.quad_over_lin(np.sqrt(K), x) \u003c= y",
+                                                            "cp.quad_over_lin(K**0.5, x) \u003c= y"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Linear objective a*x + b*y",
+                                         "answer":  "a * x + b * y",
+                                         "acceptable":  [
+                                                            "a * x + b * y",
+                                                            "a*x + b*y"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "Return tuple of optimal values",
+                                         "answer":  "x.value, y.value, prob.value",
+                                         "acceptable":  [
+                                                            "x.value, y.value, prob.value",
+                                                            "(x.value, y.value, prob.value)"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "For xy\u003e=K: cp.quad_over_lin(np.sqrt(K), x) \u003c= y. This gives K/x \u003c= y.",
+                                   "The objective is just a linear combination: a*x + b*y.",
+                                   "Return all three: x.value, y.value, prob.value."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "BLANK_1 uses the general K formula: cp.quad_over_lin(np.sqrt(K), x)\u003c=y. BLANK_2 is the linear objective. BLANK_3 returns the three values."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "BLANK_1: cp.quad_over_lin(np.sqrt(K),x)\u003c=y. BLANK_2: a*x+b*y. BLANK_3: x.value,y.value,prob.value."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Verify: solve_product_min(4,9,36) should give x*=9, y*=4, cost=72."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "cp.quad_over_lin(np.sqrt(K),x)\u003c=y; a*x+b*y; x.value,y.value,prob.value."
+                                    }
+                                ],
+                      "solution":  "import cvxpy as cp\nimport numpy as np\n\ndef solve_product_min(a, b, K):\n    x = cp.Variable(nonneg=True)\n    y = cp.Variable(nonneg=True)\n\n    constraints = [cp.quad_over_lin(np.sqrt(K), x) \u003c= y]\n    objective   = cp.Minimize(a * x + b * y)\n\n    prob = cp.Problem(objective, constraints)\n    prob.solve(solver=cp.CLARABEL)\n\n    return x.value, y.value, prob.value\n\nx_opt, y_opt, cost = solve_product_min(4, 9, 36)\nprint(f\"x*={x_opt:.2f}, y*={y_opt:.2f}, cost={cost:.2f}\")\n\nx_opt, y_opt, cost = solve_product_min(1, 4, 16)\nprint(f\"x*={x_opt:.2f}, y*={y_opt:.2f}, cost={cost:.2f}\")",
+                      "explanation":  "To encode xy\u003e=K as a CVXPY constraint: divide both sides by x (positive) to get K/x\u003c=y, then express K/x as cp.quad_over_lin(sqrt(K), x) since quad_over_lin(a,b)=aÂ²/b â†’ (sqrt(K))Â²/x=K/x. The objective a*x+b*y is linear and accepted by CVXPY directly. The reusable function pattern encapsulates the boilerplate so different (a,b,K) configurations can be tested without repetition.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14 â€” generalization exercise",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab14-t14",
+                      "title":  "Debug: Two-Product Shared Auxiliary Variable",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "debugging",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "cvxpy",
+                                       "quad_over_lin",
+                                       "multi-product",
+                                       "debugging"
+                                   ],
+                      "estimatedMinutes":  20,
+                      "problem":  "A student tries to model the two-product inventory but makes two bugs: (1) both products share the same auxiliary variable y, and (2) the storage constraint uses 2*S instead of S. Find and fix both bugs.",
+                      "formulation":  {
+                                          "variables":  "$x_1, y_1, x_2, y_2 \\ge 0$",
+                                          "objective":  "$\\min\\; h_1x_1/2 + c_1d_1y_1 + h_2x_2/2 + c_2d_2y_2$",
+                                          "constraints":  "$x_1y_1 \\ge 1$; $x_2y_2 \\ge 1$; $x_1+x_2 \\le S$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import cvxpy as cp\nimport numpy as np\n\nh1, c1, d1 = 0.75, 500.0, 10000.0\nh2, c2, d2 = 1.0,  200.0,  6000.0\nS = 4000.0\n\nx1 = cp.Variable(nonneg=True)\nx2 = cp.Variable(nonneg=True)\ny  = cp.Variable(nonneg=True)   # BUG 1: one y for both products\n\nconstraints = [\n    cp.quad_over_lin(1.0, x1) \u003c= y,   # should use y1\n    cp.quad_over_lin(1.0, x2) \u003c= y,   # should use y2\n    x1 + x2 \u003c= 2 * S                  # BUG 2: capacity is S not 2*S\n]\n\nobjective = cp.Minimize(\n    h1*x1/2 + c1*d1*y +   # BUG 1 propagated: y should be y1\n    h2*x2/2 + c2*d2*y     # BUG 1 propagated: y should be y2\n)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x1*={x1.value:.2f}, x2*={x2.value:.2f}\")\nprint(f\"Storage: {x1.value+x2.value:.2f}/{S}\")",
+                      "tips":  [
+                                   "Each product needs its own auxiliary variable (y1 for x1, y2 for x2).",
+                                   "Sharing y between two different products conflates two separate cone constraints.",
+                                   "The storage capacity is S=4000, not 2*S=8000."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Bug 1: one y forces y \u003e= max(1/x1, 1/x2), which is wrong â€” each product needs its own auxiliary. Bug 2: x1+x2\u003c=2*S allows 8000 units, but the room holds only 4000."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Fix 1: declare y1=cp.Variable(nonneg=True) and y2=cp.Variable(nonneg=True) separately. Fix 2: change 2*S to S."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Constraints: quad_over_lin(1.0,x1)\u003c=y1; quad_over_lin(1.0,x2)\u003c=y2; x1+x2\u003c=S. Objective: h1*x1/2+c1*d1*y1 + h2*x2/2+c2*d2*y2."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "y1=cp.Variable(nonneg=True); y2=cp.Variable(nonneg=True). Cone constraints use y1 and y2 respectively. Storage: x1+x2\u003c=S."
+                                    }
+                                ],
+                      "solution":  "import cvxpy as cp\nimport numpy as np\n\nh1, c1, d1 = 0.75, 500.0, 10000.0\nh2, c2, d2 = 1.0,  200.0,  6000.0\nS = 4000.0\n\nx1 = cp.Variable(nonneg=True)\ny1 = cp.Variable(nonneg=True)  # FIX 1a: separate aux for product 1\nx2 = cp.Variable(nonneg=True)\ny2 = cp.Variable(nonneg=True)  # FIX 1b: separate aux for product 2\n\nconstraints = [\n    cp.quad_over_lin(1.0, x1) \u003c= y1,\n    cp.quad_over_lin(1.0, x2) \u003c= y2,\n    x1 + x2 \u003c= S               # FIX 2: correct storage limit\n]\n\nobjective = cp.Minimize(\n    h1*x1/2 + c1*d1*y1 +\n    h2*x2/2 + c2*d2*y2\n)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x1*={x1.value:.2f}, x2*={x2.value:.2f}\")\nprint(f\"Storage: {x1.value+x2.value:.2f}/{S}\")",
+                      "explanation":  "Bug 1: sharing a single y for both products forces y \u003e= 1/x1 AND y \u003e= 1/x2, so y \u003e= max(1/x1, 1/x2). But the objective uses y in both terms, effectively tying the ordering costs together in the wrong way â€” they become coupled when they should be independent. Each product must have its own auxiliary variable that tracks its own 1/x ratio. Bug 2: writing 2*S doubles the available storage to 8000, so the constraint becomes non-binding (the unconstrained optima sum to ~5200 \u003c 8000). The model gives wrong (unconstrained) optima instead of the correct constrained values.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14 â€” multi-product debugging",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab14-t15",
+                      "title":  "Conic vs LP: Which Problems Need a Cone?",
+                      "lab":  "lab14",
+                      "labTitle":  "Conic Optimization",
+                      "topic":  "conic-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "cvxpy",
+                                       "conic-optimization",
+                                       "LP",
+                                       "quad_over_lin",
+                                       "problem-classification"
+                                   ],
+                      "estimatedMinutes":  12,
+                      "problem":  "Four optimization problems are listed below. Which ONE requires a rotated quadratic cone (i.e., uses cp.quad_over_lin) and CANNOT be solved as a plain LP with CVXPY?",
+                      "formulation":  {
+                                          "variables":  "Various",
+                                          "objective":  "Classify each problem",
+                                          "constraints":  "N/A",
+                                          "sense":  "N/A"
+                                      },
+                      "starterCode":  "# No code to write â€” select the correct answer.\n#\n# (A) min 3x + 5y  s.t. 2x + y \u003e= 10, x \u003e= 0, y \u003e= 0\n#     â†’ standard LP, no conic term\n#\n# (B) min hx/2 + cd/x  s.t. x \u003e 0\n#     â†’ EOQ-style: 1/x in objective, needs cone reformulation\n#\n# (C) min 4x + 6y  s.t. x + y \u003c= 20, x \u003e= 0, y \u003e= 0\n#     â†’ standard LP\n#\n# (D) min x + y  s.t. x \u003e= 5, y \u003e= 3\n#     â†’ trivial LP, no conic needed",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "min 3x+5y s.t. 2x+y\u003e=10 (LP)",
+                                                   "min hx/2 + cd/x s.t. x\u003e0 (EOQ â€” needs cone)",
+                                                   "min 4x+6y s.t. x+y\u003c=20 (LP)",
+                                                   "min x+y s.t. x\u003e=5, y\u003e=3 (trivial LP)"
+                                               ],
+                                   "answer":  "min hx/2 + cd/x s.t. x\u003e0 (EOQ â€” needs cone)",
+                                   "rationale":  "The term cd/x is nonlinear and convex in x. It cannot be expressed as a linear program. To handle it with CVXPY/CLARABEL, we introduce y=1/x as an auxiliary and encode the constraint via cp.quad_over_lin(1.0, x)\u003c=y. The other three problems are all LPs: their objectives and constraints are linear, so they can be solved directly without any conic reformulation."
+                               },
+                      "tips":  [
+                                   "A problem needs a cone when an objective or constraint contains a nonlinear term like 1/x, xÂ², or xy.",
+                                   "Linear programs only have linear objectives and constraints â€” no cones needed.",
+                                   "The EOQ objective hx/2 + cd/x mixes a linear term (hx/2) and a convex nonlinear term (cd/x)."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Look for 1/x, xy, or xÂ² terms. The only option with such a term is the EOQ-style objective."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "cd/x is nonlinear. All other options (A, C, D) have purely linear objectives and constraints."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Answer: B â€” the EOQ problem."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Answer is B: min hx/2 + cd/x needs cp.quad_over_lin because of the 1/x term."
+                                    }
+                                ],
+                      "solution":  "# Answer: B â€” min hx/2 + cd/x s.t. x \u003e 0\n#\n# This requires a cone because cd/x is nonlinear.\n# CVXPY reformulation:\n#   Introduce y = 1/x (auxiliary)\n#   Cone constraint: cp.quad_over_lin(1.0, x) \u003c= y  (enforces xy \u003e= 1)\n#   Objective becomes linear: h*x/2 + c*d*y\n#\n# (A), (C), (D) are all LPs â€” CVXPY can solve them with any LP solver.\n# (B) requires CLARABEL (conic solver).",
+                      "explanation":  "Conic reformulation is needed whenever a problem contains a term that is nonlinear but convex, such as 1/x, sqrt(x), or xy. The EOQ objective has cd/x â€” a convex nonlinear term â€” that requires the auxiliary variable trick and a quadratic cone constraint. Plain LPs have only linear objectives and linear constraints, and no auxiliary variables or cones are needed. The distinction matters practically: CVXPY will raise a DCP error if you try to pass a non-DCP expression directly without proper reformulation.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 14 â€” problem classification quiz",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  }
+              ]
+}

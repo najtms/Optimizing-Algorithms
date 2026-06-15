@@ -1,0 +1,53 @@
+{
+  "id": "lab5-t09",
+  "title": "Two-Month Material Inventory Planning",
+  "lab": "lab5",
+  "labTitle": "Linear Duality, Linear Optimization Solution Methods",
+  "topic": "multi-period-LP",
+  "type": "complete-formulation",
+  "difficulty": "hard",
+  "concepts": ["multi-period", "inventory", "balance-constraint", "linear-program"],
+  "estimatedMinutes": 28,
+  "problem": "An electronics company must supply **chips** over two months. Monthly demand: Jan=80, Feb=120. Max purchase per month: 150. Purchase price: Jan=€10, Feb=€14. Holding cost: €1/unit/month. Initial stock: 0. Minimum final stock: 20. **Minimize total cost.** Variables: $x_J, x_F$ (purchased each month), $s_J$ (Jan ending stock). Write the full Pyomo model.",
+  "formulation": {
+    "variables": "$x_J, x_F \\in [0, 150]$; $s_J \\ge 0$.",
+    "objective": "$\\min\\; 10x_J + 14x_F + 1 \\cdot s_J$",
+    "constraints": "$x_J = 80 + s_J$ (Jan balance: purchase = demand + stock); $\\; x_F + s_J \\ge 120 + 20$ (Feb balance: purchase + carryover >= demand + min final stock); $x_J, x_F \\le 150$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Chip Inventory\")\n\nm.xJ = pyo.Var(bounds=(0, 150))   # chips purchased in January\nm.xF = pyo.Var(bounds=(0, 150))   # chips purchased in February\nm.sJ = pyo.Var(domain=pyo.NonNegativeReals)  # stock at end of January\n\n@m.Objective(sense=pyo.minimize)\ndef cost(mm):\n    return ___   # COMPLETE: purchase cost + holding cost\n\n@m.Constraint()\ndef jan_balance(mm):\n    # Jan: bought xJ, consumed 80, leftover = sJ\n    return ___   # COMPLETE: xJ == 80 + sJ\n\n@m.Constraint()\ndef feb_balance(mm):\n    # Feb: sJ carried over + xF >= 120 demand + 20 min final stock\n    return ___   # COMPLETE\n\nSOLVER.solve(m)\nprint(\"xJ=\", m.xJ(), \"xF=\", m.xF(), \"sJ=\", m.sJ())\nprint(\"Total cost:\", pyo.value(m.cost))",
+  "tips": [
+    "Jan balance: what you buy = what you use + what you store (equality).",
+    "Feb balance: what you carry over + what you buy >= what you use + minimum required stock (inequality).",
+    "Holding cost only applies to end-of-month stock, not purchases."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "The January balance links purchase, demand, and carryover stock. February uses the carryover stock plus new purchases to meet demand and the final stock requirement."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "cost = 10*xJ + 14*xF + 1*sJ. Jan: xJ == 80 + sJ. Feb: xF + sJ >= 120 + 20 = 140."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "cost: 10*mm.xJ + 14*mm.xF + mm.sJ; jan_balance: mm.xJ == 80 + mm.sJ; feb_balance: mm.xF + mm.sJ >= 140."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "cost: return 10*mm.xJ + 14*mm.xF + mm.sJ; jan: return mm.xJ == 80 + mm.sJ; feb: return mm.xF + mm.sJ >= 140."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Chip Inventory\")\n\nm.xJ = pyo.Var(bounds=(0, 150))\nm.xF = pyo.Var(bounds=(0, 150))\nm.sJ = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef cost(mm):\n    return 10*mm.xJ + 14*mm.xF + mm.sJ\n\n@m.Constraint()\ndef jan_balance(mm):\n    return mm.xJ == 80 + mm.sJ\n\n@m.Constraint()\ndef feb_balance(mm):\n    return mm.xF + mm.sJ >= 140\n\nSOLVER.solve(m)\nprint(\"xJ=\", m.xJ(), \"xF=\", m.xF(), \"sJ=\", m.sJ())\nprint(\"Total cost:\", pyo.value(m.cost))",
+  "explanation": "This is a simplified version of the BIM acquisition and inventory model. The January balance is an equality: every chip purchased is either consumed (demand=80) or stored. February's inequality allows carryover stock plus new purchases to satisfy demand and the minimum ending stock of 20. The optimizer will buy more in January (cheaper at €10) to avoid costly February purchases (€14), limited by storage cost (€1/unit/month). The optimal strategy depends on whether the holding cost makes early buying worthwhile.",
+  "professor": {
+    "originalLabReference": "Lab 5, Example 2 - BIM Product Acquisition and Inventory (simplified two-month, two-variable version)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

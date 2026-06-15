@@ -1,0 +1,66 @@
+{
+  "id": "lab3-t09",
+  "title": "Reading the Solver Status: Infeasible",
+  "lab": "lab3",
+  "labTitle": "Modeling and Solving Problems With Pyomo",
+  "topic": "modeling-basics",
+  "type": "theory-quiz",
+  "difficulty": "easy",
+  "concepts": [
+    "solver-interface",
+    "concrete-model",
+    "linear-constraint"
+  ],
+  "estimatedMinutes": 5,
+  "problem": "A student adds two constraints to their Pyomo model:\n\n```python\n@model.Constraint()\ndef c1(m): return m.x >= 10\n\n@model.Constraint()\ndef c2(m): return m.x <= 5\n```\n\nWhen solved, HiGHS reports the problem is **infeasible**. Which explanation is correct?",
+  "formulation": {
+    "variables": "$x$.",
+    "objective": "(any objective)",
+    "constraints": "$x \\ge 10$ and $x \\le 5$ simultaneously.",
+    "sense": "minimize"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "The two constraints require x >= 10 and x <= 5 at the same time, which no value of x can satisfy.",
+      "Infeasible means the objective has no finite minimum — the solver can improve it indefinitely.",
+      "The solver ran out of memory and could not find a solution.",
+      "The problem is infeasible because no objective function was defined."
+    ],
+    "answer": 0,
+    "rationale": "The constraints x >= 10 and x <= 5 create an empty feasible region — there is no value of x that satisfies both simultaneously. This is the definition of an infeasible LP."
+  },
+  "tips": [
+    "'Infeasible' means the constraint set has no solution — the feasible region is empty.",
+    "'Unbounded' means the objective can improve without limit — a completely different issue."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "What range of values can x take while satisfying both constraints at the same time?"
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "x >= 10 AND x <= 5 is empty: no number is simultaneously >= 10 and <= 5."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "The solver returns 'infeasible' when the feasible region is empty — the constraints contradict each other."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "The answer is option 1: contradictory constraints produce an empty feasible region."
+    }
+  ],
+  "solution": "Correct answer: option 1. The constraints x >= 10 and x <= 5 cannot hold simultaneously, so the feasible region is empty and the solver correctly reports infeasibility.",
+  "explanation": "An infeasible model has constraints that cannot all be satisfied at once. Here, x must be both >= 10 and <= 5, which is impossible. Common causes include contradictory resource floors/ceilings, typos in coefficients, or conflicting requirements. Infeasibility is distinct from unboundedness (no finite optimum) — both are modeling errors, but they arise differently and require different fixes.",
+  "professor": {
+    "originalLabReference": "Lab 3, Example 1 - Cloud Server Allocation (the lab discusses infeasible vs unbounded solver statuses)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

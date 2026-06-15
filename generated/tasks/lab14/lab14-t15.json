@@ -1,0 +1,47 @@
+{
+  "id": "lab14-t15",
+  "title": "Conic vs LP: Which Problems Need a Cone?",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "theory-quiz",
+  "difficulty": "hard",
+  "concepts": ["cvxpy", "conic-optimization", "LP", "quad_over_lin", "problem-classification"],
+  "estimatedMinutes": 12,
+  "problem": "Four optimization problems are listed below. Which ONE requires a rotated quadratic cone (i.e., uses cp.quad_over_lin) and CANNOT be solved as a plain LP with CVXPY?",
+  "formulation": {
+    "variables": "Various",
+    "objective": "Classify each problem",
+    "constraints": "N/A",
+    "sense": "N/A"
+  },
+  "starterCode": "# No code to write — select the correct answer.\n#\n# (A) min 3x + 5y  s.t. 2x + y >= 10, x >= 0, y >= 0\n#     → standard LP, no conic term\n#\n# (B) min hx/2 + cd/x  s.t. x > 0\n#     → EOQ-style: 1/x in objective, needs cone reformulation\n#\n# (C) min 4x + 6y  s.t. x + y <= 20, x >= 0, y >= 0\n#     → standard LP\n#\n# (D) min x + y  s.t. x >= 5, y >= 3\n#     → trivial LP, no conic needed",
+  "quiz": {
+    "choices": [
+      "min 3x+5y s.t. 2x+y>=10 (LP)",
+      "min hx/2 + cd/x s.t. x>0 (EOQ — needs cone)",
+      "min 4x+6y s.t. x+y<=20 (LP)",
+      "min x+y s.t. x>=5, y>=3 (trivial LP)"
+    ],
+    "answer": "min hx/2 + cd/x s.t. x>0 (EOQ — needs cone)",
+    "rationale": "The term cd/x is nonlinear and convex in x. It cannot be expressed as a linear program. To handle it with CVXPY/CLARABEL, we introduce y=1/x as an auxiliary and encode the constraint via cp.quad_over_lin(1.0, x)<=y. The other three problems are all LPs: their objectives and constraints are linear, so they can be solved directly without any conic reformulation."
+  },
+  "tips": [
+    "A problem needs a cone when an objective or constraint contains a nonlinear term like 1/x, x², or xy.",
+    "Linear programs only have linear objectives and constraints — no cones needed.",
+    "The EOQ objective hx/2 + cd/x mixes a linear term (hx/2) and a convex nonlinear term (cd/x)."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Look for 1/x, xy, or x² terms. The only option with such a term is the EOQ-style objective."},
+    {"level": 2, "type": "mathematical", "text": "cd/x is nonlinear. All other options (A, C, D) have purely linear objectives and constraints."},
+    {"level": 3, "type": "pyomo", "text": "Answer: B — the EOQ problem."},
+    {"level": 4, "type": "almost-complete", "text": "Answer is B: min hx/2 + cd/x needs cp.quad_over_lin because of the 1/x term."}
+  ],
+  "solution": "# Answer: B — min hx/2 + cd/x s.t. x > 0\n#\n# This requires a cone because cd/x is nonlinear.\n# CVXPY reformulation:\n#   Introduce y = 1/x (auxiliary)\n#   Cone constraint: cp.quad_over_lin(1.0, x) <= y  (enforces xy >= 1)\n#   Objective becomes linear: h*x/2 + c*d*y\n#\n# (A), (C), (D) are all LPs — CVXPY can solve them with any LP solver.\n# (B) requires CLARABEL (conic solver).",
+  "explanation": "Conic reformulation is needed whenever a problem contains a term that is nonlinear but convex, such as 1/x, sqrt(x), or xy. The EOQ objective has cd/x — a convex nonlinear term — that requires the auxiliary variable trick and a quadratic cone constraint. Plain LPs have only linear objectives and linear constraints, and no auxiliary variables or cones are needed. The distinction matters practically: CVXPY will raise a DCP error if you try to pass a non-DCP expression directly without proper reformulation.",
+  "professor": {
+    "originalLabReference": "Lab 14 — problem classification quiz",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

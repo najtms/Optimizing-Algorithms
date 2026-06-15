@@ -1,0 +1,37 @@
+{
+  "id": "lab6-t11",
+  "title": "Debug: IT Training Model with Three Bugs",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "debugging",
+  "difficulty": "hard",
+  "concepts": ["pyo.Set", "pyo.Param", "debugging", "indexed-constraints"],
+  "estimatedMinutes": 25,
+  "problem": "The IT Training model below has **three bugs**: (1) the indexed constraint decorator passes a string instead of the Pyomo set, (2) the trainer budget constraint uses the wrong param name (`room_cost` instead of `trainer_cost`), (3) the objective maximizes cost instead of hours. Fix all three.",
+  "formulation": {
+    "variables": "$x_i \\ge 0$: training hours for course $i$.",
+    "objective": "$\\max \\sum_i x_i$ (maximize total hours)",
+    "constraints": "$\\sum_i trainer\\_cost_i \\cdot x_i \\le 60000$; $\\sum_i room\\_cost_i \\cdot x_i \\le 20000$; $x_i \\le max\\_hrs_i$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":       [\"Security\", \"Cloud\",  \"DevOps\", \"DataEng\", \"MLOps\"],\n    \"trainer_cost\": [150,         120,      110,      130,       160],\n    \"room_cost\":    [40,           35,       30,       38,        45],\n    \"max_hrs\":      [100,          150,      120,      90,        80]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ITTraining\")\nm.C            = pyo.Set(initialize=data.index.tolist())\nm.trainer_cost = pyo.Param(m.C, initialize=data[\"trainer_cost\"].to_dict())\nm.room_cost    = pyo.Param(m.C, initialize=data[\"room_cost\"].to_dict())\nm.max_hrs      = pyo.Param(m.C, initialize=data[\"max_hrs\"].to_dict())\nm.x = pyo.Var(m.C, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_hours(mm):\n    # BUG 3: should maximize total hours (sum x), not total cost\n    return sum(mm.trainer_cost[i] * mm.x[i] for i in mm.C)\n\n@m.Constraint()\ndef trainer_budget(mm):\n    # BUG 2: uses room_cost instead of trainer_cost\n    return sum(mm.room_cost[i] * mm.x[i] for i in mm.C) <= 60000\n\n@m.Constraint()\ndef room_budget(mm):\n    return sum(mm.room_cost[i] * mm.x[i] for i in mm.C) <= 20000\n\n# BUG 1: decorator passes string \"m.C\" instead of the Pyomo Set object m.C\n@m.Constraint(\"m.C\")\ndef cap(mm, i):\n    return mm.x[i] <= mm.max_hrs[i]\n\nSOLVER.solve(m)\nfor c in m.C:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+  "tips": [
+    "The @m.Constraint decorator needs the actual set object, not its name as a string.",
+    "Trainer budget constraint should multiply by trainer_cost, not room_cost.",
+    "The objective should be sum(x[i]) for total hours, not sum(cost*x)."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Bug 1: @m.Constraint('m.C') passes a string literal, not the set. Bug 2: trainer_budget uses room_cost param. Bug 3: objective sums trainer_cost*x instead of just x."},
+    {"level": 2, "type": "mathematical", "text": "Fix 1: @m.Constraint(m.C). Fix 2: mm.trainer_cost[i]. Fix 3: return sum(mm.x[i] for i in mm.C)."},
+    {"level": 3, "type": "pyomo", "text": "Decorator: @m.Constraint(m.C). trainer_budget body: sum(mm.trainer_cost[i]*mm.x[i]...). objective body: sum(mm.x[i] for i in mm.C)."},
+    {"level": 4, "type": "almost-complete", "text": "Three changes: remove quotes from @m.Constraint decorator; change room_cost→trainer_cost in trainer_budget; change objective to sum(mm.x[i]...)."}
+  ],
+  "solution": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":       [\"Security\", \"Cloud\",  \"DevOps\", \"DataEng\", \"MLOps\"],\n    \"trainer_cost\": [150,         120,      110,      130,       160],\n    \"room_cost\":    [40,           35,       30,       38,        45],\n    \"max_hrs\":      [100,          150,      120,      90,        80]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ITTraining\")\nm.C            = pyo.Set(initialize=data.index.tolist())\nm.trainer_cost = pyo.Param(m.C, initialize=data[\"trainer_cost\"].to_dict())\nm.room_cost    = pyo.Param(m.C, initialize=data[\"room_cost\"].to_dict())\nm.max_hrs      = pyo.Param(m.C, initialize=data[\"max_hrs\"].to_dict())\nm.x = pyo.Var(m.C, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_hours(mm):\n    return sum(mm.x[i] for i in mm.C)\n\n@m.Constraint()\ndef trainer_budget(mm):\n    return sum(mm.trainer_cost[i] * mm.x[i] for i in mm.C) <= 60000\n\n@m.Constraint()\ndef room_budget(mm):\n    return sum(mm.room_cost[i] * mm.x[i] for i in mm.C) <= 20000\n\n@m.Constraint(m.C)\ndef cap(mm, i):\n    return mm.x[i] <= mm.max_hrs[i]\n\nSOLVER.solve(m)\nfor c in m.C:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+  "explanation": "Bug 1: @m.Constraint() decorators accept Pyomo Set objects or tuples of sets — passing a string 'm.C' makes Pyomo iterate over characters of the string, not course names, causing an error. Bug 2: The trainer budget constraint must multiply by trainer_cost; using room_cost creates an incorrect cost check against the trainer budget threshold. Bug 3: The objective is to maximize total training hours (sum of x[i]), not the weighted cost; maximizing weighted cost would push the solver to schedule expensive courses regardless of hours delivered.",
+  "professor": {
+    "originalLabReference": "Lab 6, Task 4 - IT Training (debugging variant: wrong decorator arg, wrong param, wrong objective)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

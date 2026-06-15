@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://optimization-learning-platform/schemas/hint.schema.json",
+  "title": "Progressive Hint",
+  "description": "Standalone hint object. Hints are normally embedded inside a task (task.schema.json -> hints[]); this schema documents that shape for any separate hint bank. Hints must escalate: conceptual -> mathematical -> pyomo -> almost-complete.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["level", "type", "text"],
+  "properties": {
+    "level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4,
+      "description": "1 = first reveal (most conceptual), 4 = almost-complete solution."
+    },
+    "type": {
+      "type": "string",
+      "enum": ["conceptual", "mathematical", "pyomo", "almost-complete"],
+      "description": "Level 1->conceptual (what are we optimizing?), 2->mathematical (the relationship/equation), 3->pyomo (which API/construct), 4->almost-complete (near-final code snippet)."
+    },
+    "text": { "type": "string", "minLength": 3 }
+  }
+}

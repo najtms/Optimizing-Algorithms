@@ -1,0 +1,57 @@
+{
+  "id": "lab3-t03",
+  "title": "Coffee Roastery Production Planning",
+  "lab": "lab3",
+  "labTitle": "Modeling and Solving Problems With Pyomo",
+  "topic": "linear-optimization",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": [
+    "linear-program",
+    "objective-function",
+    "linear-constraint",
+    "modeling-techniques"
+  ],
+  "estimatedMinutes": 18,
+  "problem": "A coffee roastery sells two blends, **House** and **Reserve**. Each kg of House sells for €18 and each kg of Reserve for €30. Roasting one kg of House needs 0.5 roaster-hours; Reserve needs 1 roaster-hour. The roaster runs at most **80 hours/week**. Both blends draw on the same green-bean stock: House uses 1.2 kg green beans per kg roasted, Reserve uses 1.0 kg; **600 kg** of green beans are available weekly. Market demand for Reserve is at most **120 kg/week**. **Maximize weekly revenue.** Write the objective and the three constraints.",
+  "formulation": {
+    "variables": "$h \\ge 0$: kg of House roasted; $r \\ge 0$: kg of Reserve roasted.",
+    "objective": "Complete this: $\\max\\; \\_\\_\\_$",
+    "constraints": "Roaster: $\\_\\_\\_ \\le 80$; Green beans: $\\_\\_\\_ \\le 600$; Demand: $r \\le \\_\\_\\_$; $h, r \\ge 0$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Coffee Roastery\")\n\nmodel.h = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.r = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.maximize)\ndef revenue(m):\n    return ___                      # complete the objective\n\n@model.Constraint()\ndef roaster_hours(m):\n    return ___                      # roaster time <= 80\n\n@model.Constraint()\ndef green_beans(m):\n    return ___                      # green beans <= 600\n\n@model.Constraint()\ndef reserve_demand(m):\n    return ___                      # reserve demand cap\n\nSOLVER.solve(model)",
+  "tips": [
+    "Revenue per kg differs from resource use per kg — keep the coefficients straight.",
+    "Only Reserve has a demand cap; House is uncapped by demand."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Identify what each kg of each blend earns and what each kg consumes of the two shared resources."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Revenue = 18h + 30r. Roaster: 0.5h + 1r <= 80. Beans: 1.2h + 1.0r <= 600. Demand: r <= 120."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Return 18*m.h + 30*m.r for the objective; each constraint returns the linear expression with its <= bound."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "revenue: return 18*m.h + 30*m.r; roaster: return 0.5*m.h + 1*m.r <= 80; beans: return 1.2*m.h + 1.0*m.r <= 600; demand: return m.r <= 120."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Coffee Roastery\")\n\nmodel.h = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.r = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.maximize)\ndef revenue(m):\n    return 18 * m.h + 30 * m.r\n\n@model.Constraint()\ndef roaster_hours(m):\n    return 0.5 * m.h + 1.0 * m.r <= 80\n\n@model.Constraint()\ndef green_beans(m):\n    return 1.2 * m.h + 1.0 * m.r <= 600\n\n@model.Constraint()\ndef reserve_demand(m):\n    return m.r <= 120\n\nSOLVER.solve(model)",
+  "explanation": "This is a classic two-product LP. The objective values each blend by its selling price. The roaster-hours and green-bean constraints couple the two products through shared resources, while the demand constraint caps Reserve alone. Because the variables are continuous (kg can be fractional), this is a pure LP; the optimum lies at a vertex where two constraints are tight.",
+  "professor": {
+    "originalLabReference": "Lab 3, Task 2 - Production Planning with Resource Constraints (Products U & V, labor A/B, raw material)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

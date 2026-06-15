@@ -1,0 +1,47 @@
+{
+  "id": "lab7-t16",
+  "title": "Integer vs Continuous: Why Rounding Fails",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "theory-quiz",
+  "difficulty": "easy",
+  "concepts": ["integer-LP", "LP-relaxation", "rounding", "branch-and-bound"],
+  "estimatedMinutes": 6,
+  "problem": "You solve the LP relaxation of an integer program and get x1=2.7, x2=1.3. You round to x1=3, x2=1. Why might this rounded solution be wrong?",
+  "formulation": {
+    "variables": "$x_1, x_2 \\in \\mathbb{Z}_{\\ge 0}$.",
+    "objective": "max ...",
+    "constraints": "resource constraints",
+    "sense": "maximize"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "Rounding x1 up to 3 may violate a constraint (e.g., if x1 + x2 <= 4, then 3+1=4 is OK, but 3+2=5 would not be). The rounded solution may be infeasible or suboptimal — the true integer optimum may require a completely different allocation.",
+      "Rounding always gives the correct integer optimum; it's just a faster shortcut than branch-and-bound.",
+      "Rounding always makes the solution infeasible because integer values are never inside the feasible LP region.",
+      "The LP relaxation and integer program always have the same optimal solution, so rounding is unnecessary."
+    ],
+    "answer": 0,
+    "rationale": "Rounding can violate constraints (if the rounded value exceeds the feasible region) or miss the true integer optimum (the best integer solution may be at a different vertex than the LP optimal). Branch-and-bound is used precisely because rounding is unreliable."
+  },
+  "tips": [
+    "Rounding UP a variable that's already near its constraint bound can make the solution infeasible.",
+    "Rounding DOWN may give a feasible but suboptimal solution.",
+    "The true integer optimum may be far from the LP relaxation optimum."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Think about what happens when you round up: does the constraint still hold? And is there a better integer solution the LP didn't point you toward?"},
+    {"level": 2, "type": "mathematical", "text": "LP optimum is at a vertex of the continuous feasible region. The integer optimum may be at a completely different point."},
+    {"level": 3, "type": "pyomo", "text": "HiGHS uses branch-and-bound internally for integer programs — it doesn't just round the LP solution."},
+    {"level": 4, "type": "almost-complete", "text": "Option 1 is correct."}
+  ],
+  "solution": "Correct answer: option 1. Rounding can produce infeasible or suboptimal integer solutions. The true integer optimum requires proper enumeration (branch-and-bound).",
+  "explanation": "The LP relaxation is solved by treating all integer variables as continuous. Its optimum is at a vertex of the LP feasible polytope. Rounding to the nearest integer may: (1) violate a constraint (infeasible), (2) give a feasible but suboptimal integer solution, or (3) miss the actual optimum entirely. For example, if two constraints are near-binding at the LP optimum, rounding up either variable can violate one. Branch-and-bound avoids this by systematically branching on fractional variables and bounding the search space.",
+  "professor": {
+    "originalLabReference": "Lab 7, Example 1 - Microchip Production (pyo.NonNegativeIntegers vs pyo.NonNegativeReals, why integer matters)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://optimization-learning-platform/schemas/concept.schema.json",
+  "title": "Optimization Concept",
+  "description": "A single learnable optimization concept extracted from the labs, with prerequisite links used to build the curriculum dependency graph and to drive 'Recommended Review' in quiz results.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "concept", "description", "difficulty", "prerequisites", "relatedLabs"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "kebab-case stable id, e.g. 'strong-duality'."
+    },
+    "concept": { "type": "string", "minLength": 2 },
+    "description": { "type": "string", "minLength": 10 },
+    "difficulty": {
+      "type": "string",
+      "enum": ["Beginner", "Intermediate", "Advanced"]
+    },
+    "prerequisites": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Concept ids that should be learned first."
+    },
+    "relatedLabs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^lab(3|4|5|6|7|8|9|10|11|12|13|14)$"
+      }
+    },
+    "topic": {
+      "type": "string",
+      "enum": [
+        "modeling-basics",
+        "linear-optimization",
+        "linear-duality",
+        "mixed-integer-optimization",
+        "network-optimization",
+        "convex-optimization",
+        "convex-duality",
+        "conic-optimization"
+      ]
+    }
+  }
+}

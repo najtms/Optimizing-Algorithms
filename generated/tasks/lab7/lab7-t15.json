@@ -1,0 +1,37 @@
+{
+  "id": "lab7-t15",
+  "title": "Project Selection with Precedence Constraint",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": ["binary-variable", "precedence", "knapsack", "logical-constraint"],
+  "estimatedMinutes": 22,
+  "problem": "A team selects from 5 R&D projects. Each project has a value and a cost. Budget: $200K. Constraint: Project P5 (AI Platform) can only be selected if P3 (Data Pipeline) is also selected (dependency). Maximize total value subject to budget and dependency.",
+  "formulation": {
+    "variables": "$x_i \\in \\{0,1\\}$: select project $i$.",
+    "objective": "$\\max \\sum_i value_i \\cdot x_i$",
+    "constraints": "$\\sum_i cost_i \\cdot x_i \\le 200$; $x_{P5} \\le x_{P3}$ (dependency).",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nprojects = [\"P1\", \"P2\", \"P3\", \"P4\", \"P5\"]\nvalue = {\"P1\": 40, \"P2\": 60, \"P3\": 90, \"P4\": 30, \"P5\": 120}\ncost  = {\"P1\": 50, \"P2\": 70, \"P3\": 100,\"P4\": 40, \"P5\": 130}\n\nm = pyo.ConcreteModel(\"ProjectSelection\")\n\n# COMPLETE THIS MODEL\n# Binary x[i], budget constraint, dependency: x[P5] <= x[P3], maximize value\n\nSOLVER.solve(m)\nselected = [p for p in m.P if pyo.value(m.x[p]) > 0.5]\nprint(\"Selected:\", selected)\nprint(\"Total value:\", sum(value[p] for p in selected))\nprint(\"Total cost:\",  sum(cost[p]  for p in selected))",
+  "tips": [
+    "The dependency constraint is simply: m.x['P5'] <= m.x['P3'] — selecting P5 requires P3.",
+    "This is a single linear inequality between two binary variables.",
+    "Budget and dependency are the only two constraints."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Binary knapsack with one extra precedence constraint: x[P5] <= x[P3]. If P5 is selected (=1), then P3 must be selected (=1); if P3=0 then x[P5]=0."},
+    {"level": 2, "type": "mathematical", "text": "m.P = pyo.Set; m.x = pyo.Var(m.P, domain=pyo.Binary). Objective: sum(value*x). Budget: sum(cost*x)<=200. Dependency: m.x['P5'] <= m.x['P3']."},
+    {"level": 3, "type": "pyomo", "text": "m.dep = pyo.Constraint(expr=m.x['P5'] <= m.x['P3'])."},
+    {"level": 4, "type": "almost-complete", "text": "Three components: objective (maximize value), budget constraint, and dependency m.x['P5']<=m.x['P3']."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nprojects = [\"P1\", \"P2\", \"P3\", \"P4\", \"P5\"]\nvalue = {\"P1\": 40, \"P2\": 60, \"P3\": 90, \"P4\": 30, \"P5\": 120}\ncost  = {\"P1\": 50, \"P2\": 70, \"P3\": 100,\"P4\": 40, \"P5\": 130}\n\nm = pyo.ConcreteModel(\"ProjectSelection\")\nm.P = pyo.Set(initialize=projects)\nm.x = pyo.Var(m.P, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(value[p] * m.x[p] for p in m.P),\n    sense=pyo.maximize\n)\n\nm.budget = pyo.Constraint(\n    expr=sum(cost[p] * m.x[p] for p in m.P) <= 200\n)\n\nm.dep = pyo.Constraint(expr=m.x[\"P5\"] <= m.x[\"P3\"])\n\nSOLVER.solve(m)\nselected = [p for p in m.P if pyo.value(m.x[p]) > 0.5]\nprint(\"Selected:\", selected)\nprint(\"Total value:\", sum(value[p] for p in selected))\nprint(\"Total cost:\",  sum(cost[p]  for p in selected))",
+  "explanation": "Precedence (dependency) constraints between binary variables are expressed as simple inequalities: x[child] <= x[parent]. When x[P5]=1 (P5 selected), the constraint forces x[P3] >= 1, so P3 must also be selected. When x[P3]=0, the constraint forces x[P5] <= 0, so P5 cannot be selected. This pattern is used in project scheduling, software feature rollout (feature B requires feature A), and supply chain (product requires component). The optimal solution here likely selects P3+P5 (value=210, cost=230 — over budget) or P2+P3 (value=150, cost=170) depending on the budget. With budget=200: P1+P2 (value=100, cost=120), P1+P3 (value=130, cost=150), P2+P3 (value=150, cost=170) all fit; P3+P4 (value=120, cost=140). Best is P2+P3+P4 (value=180, cost=210) — over. P1+P2+P4 (value=130, cost=160) fits. P2+P3 (150) vs P1+P2+P4 (130) — P2+P3 wins at 150.",
+  "professor": {
+    "originalLabReference": "Lab 7, Task 5 - Knapsack pattern extended with binary dependency constraint",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

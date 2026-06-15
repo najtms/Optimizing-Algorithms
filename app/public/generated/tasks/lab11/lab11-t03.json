@@ -1,0 +1,58 @@
+{
+  "id": "lab11-t03",
+  "title": "GPU Render Time Allocation",
+  "lab": "lab11",
+  "labTitle": "Convex Optimization Introduction, Modeling and Verification",
+  "topic": "convex-optimization",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": [
+    "quadratic-objective",
+    "convex-function",
+    "nonlinear-objective",
+    "ipopt-solver"
+  ],
+  "estimatedMinutes": 18,
+  "problem": "A studio splits a rendering job across **three GPUs**. GPU $i$ rendering $x_i$ frames incurs energy cost $c_i x_i^2$ with $c = (0.02, 0.03, 0.05)$ (newer GPUs are cheaper per frame). Together they must render **exactly 600 frames**, and each GPU can render at most **300 frames**. **Minimize total energy cost.** Write the objective and constraints, then solve with `ipopt`.",
+  "formulation": {
+    "variables": "$x_1, x_2, x_3 \\in [0, 300]$: frames per GPU.",
+    "objective": "$\\min\\; 0.02x_1^2 + 0.03x_2^2 + 0.05x_3^2$",
+    "constraints": "$x_1 + x_2 + x_3 = 600$; $0 \\le x_i \\le 300$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"ipopt\")\nm = pyo.ConcreteModel(\"GPU Render Allocation\")\n\nm.x1 = pyo.Var(bounds=(0, 300))\nm.x2 = pyo.Var(bounds=(0, 300))\nm.x3 = pyo.Var(bounds=(0, 300))\n\n@m.Objective(sense=pyo.minimize)\ndef energy(mm):\n    return ___                       # weighted sum of squares\n\n@m.Constraint()\ndef render_all(mm):\n    return ___                       # total frames = 600\n\nSOLVER.solve(m)\nprint(m.x1(), m.x2(), m.x3())",
+  "tips": [
+    "Each GPU's cost is its coefficient times its frames squared.",
+    "The total-frames requirement is an equality, not an inequality.",
+    "Cheaper GPUs should take more work — but quadratic cost still spreads the load."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Total cost is the sum of each GPU's quadratic energy; the only coupling is that all 600 frames must be rendered."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Minimize 0.02 x1^2 + 0.03 x2^2 + 0.05 x3^2 subject to x1 + x2 + x3 = 600, 0 <= x_i <= 300."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "energy returns 0.02*mm.x1**2 + 0.03*mm.x2**2 + 0.05*mm.x3**2; render_all returns mm.x1 + mm.x2 + mm.x3 == 600."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "energy: return 0.02*mm.x1**2 + 0.03*mm.x2**2 + 0.05*mm.x3**2; render_all: return mm.x1 + mm.x2 + mm.x3 == 600."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"ipopt\")\nm = pyo.ConcreteModel(\"GPU Render Allocation\")\n\nm.x1 = pyo.Var(bounds=(0, 300))\nm.x2 = pyo.Var(bounds=(0, 300))\nm.x3 = pyo.Var(bounds=(0, 300))\n\n@m.Objective(sense=pyo.minimize)\ndef energy(mm):\n    return 0.02 * mm.x1**2 + 0.03 * mm.x2**2 + 0.05 * mm.x3**2\n\n@m.Constraint()\ndef render_all(mm):\n    return mm.x1 + mm.x2 + mm.x3 == 600\n\nSOLVER.solve(m)\nprint(m.x1(), m.x2(), m.x3())",
+  "explanation": "Each term c_i x_i^2 is convex (positive coefficient times a square), so their sum is convex; the linear equality and box bounds keep the feasible set convex, making this a convex program with a unique global optimum. The KKT conditions balance the marginal costs 2c_i x_i across active GPUs, so cheaper GPUs (smaller c_i) take proportionally more frames, while the quadratic penalty still prevents dumping everything on the cheapest one. ipopt finds this interior optimum; HiGHS could not because the objective is nonlinear.",
+  "professor": {
+    "originalLabReference": "Lab 11, Task 4 - GPU Workload Allocation for Video Rendering",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "lab14-t11",
+  "title": "Debug: Auxiliary Variable Missing nonneg",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "debugging",
+  "difficulty": "easy",
+  "concepts": ["cvxpy", "quad_over_lin", "nonneg", "debugging"],
+  "estimatedMinutes": 10,
+  "problem": "A student runs the cartridge inventory model but CLARABEL returns an infeasible status. Find and fix the two bugs: one variable declaration bug and one solver-call bug.",
+  "formulation": {
+    "variables": "$x, y \\ge 0$",
+    "objective": "$\\min\\; hx/2 + cdy$",
+    "constraints": "$xy \\ge 1$",
+    "sense": "minimize"
+  },
+  "starterCode": "import cvxpy as cp\nimport numpy as np\n\nh = 2.0\nc = 150.0\nd = 4500.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable()           # BUG 1: missing nonneg=True\n\nconstraints = [cp.quad_over_lin(1.0, x) <= y]\nobjective = cp.Minimize(h * x / 2 + c * d * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.SCS)  # BUG 2: wrong solver — should be CLARABEL\n\nprint(f\"x* = {x.value:.2f}\")",
+  "tips": [
+    "The auxiliary variable y must be nonneg=True so CVXPY knows it is non-negative.",
+    "This lab always uses cp.CLARABEL — never cp.SCS or cp.ECOS.",
+    "Without nonneg on y, the feasible region changes and CLARABEL may report infeasible."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Bug 1: cp.Variable() can go negative, breaking the cone constraint. Bug 2: cp.SCS is a different solver; this lab requires cp.CLARABEL."},
+    {"level": 2, "type": "mathematical", "text": "Fix 1: y = cp.Variable(nonneg=True). Fix 2: prob.solve(solver=cp.CLARABEL)."},
+    {"level": 3, "type": "pyomo", "text": "Line 9: y=cp.Variable(nonneg=True). Line 13: prob.solve(solver=cp.CLARABEL)."},
+    {"level": 4, "type": "almost-complete", "text": "y=cp.Variable(nonneg=True); prob.solve(solver=cp.CLARABEL)."}
+  ],
+  "solution": "import cvxpy as cp\nimport numpy as np\n\nh = 2.0\nc = 150.0\nd = 4500.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)  # FIX 1: add nonneg=True\n\nconstraints = [cp.quad_over_lin(1.0, x) <= y]\nobjective = cp.Minimize(h * x / 2 + c * d * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)  # FIX 2: use CLARABEL\n\nprint(f\"x* = {x.value:.2f}\")",
+  "explanation": "Bug 1: cp.Variable() creates an unrestricted (free) variable. Without nonneg=True, y can go to -∞, making the cone constraint trivially satisfiable but breaking the EOQ interpretation. CVXPY's DCP checker may also reject the cone constraint if y is not declared non-negative. Fix: y=cp.Variable(nonneg=True). Bug 2: Lab 14 specifically uses the CLARABEL solver for conic programs. cp.SCS is a different first-order solver that may give less accurate results or fail on these problems. Always use cp.CLARABEL in this lab.",
+  "professor": {
+    "originalLabReference": "Lab 14 — debugging nonneg and solver",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

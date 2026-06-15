@@ -1,0 +1,47 @@
+{
+  "id": "lab14-t06",
+  "title": "What Does quad_over_lin Compute?",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "theory-quiz",
+  "difficulty": "easy",
+  "concepts": ["cvxpy", "quad_over_lin", "rotated-cone", "auxiliary-variable"],
+  "estimatedMinutes": 8,
+  "problem": "CVXPY's cp.quad_over_lin(a, b) computes a specific mathematical expression. Given a=np.sqrt(6) and b=x (a scalar variable), what does cp.quad_over_lin(np.sqrt(6), x) evaluate to?",
+  "formulation": {
+    "variables": "a = np.sqrt(6), b = x (CVXPY variable)",
+    "objective": "Identify the closed-form expression for cp.quad_over_lin(a, b)",
+    "constraints": "N/A",
+    "sense": "N/A"
+  },
+  "starterCode": "# No code to write — select the correct answer below.\n# Reference:\nimport cvxpy as cp\nimport numpy as np\n\n# cp.quad_over_lin(a, b) computes ??? given a=np.sqrt(6), b=x\n# Options:\n# (A) sqrt(6) * x\n# (B) 6 / x\n# (C) 6 * x\n# (D) sqrt(6 * x)",
+  "quiz": {
+    "choices": [
+      "sqrt(6) * x",
+      "6 / x",
+      "6 * x",
+      "sqrt(6 * x)"
+    ],
+    "answer": "6 / x",
+    "rationale": "cp.quad_over_lin(a, b) = a²/b. With a=sqrt(6) and b=x: (sqrt(6))²/x = 6/x. This means the constraint cp.quad_over_lin(sqrt(6), x) <= y is equivalent to 6/x <= y, i.e. xy >= 6."
+  },
+  "tips": [
+    "quad_over_lin is named for its formula: a QUAD-ratic term over a LINear term.",
+    "The formula is always a²/b, regardless of what a and b are.",
+    "When a = sqrt(K), the result is K/x — useful for encoding 1/x terms."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "The function name is a clue: 'quad' = quadratic (a²), 'over_lin' = divided by (b). So it computes a²/b."},
+    {"level": 2, "type": "mathematical", "text": "a = sqrt(6), so a² = 6. b = x. Therefore a²/b = 6/x."},
+    {"level": 3, "type": "pyomo", "text": "Answer is B: 6/x."},
+    {"level": 4, "type": "almost-complete", "text": "cp.quad_over_lin(sqrt(6), x) = (sqrt(6))²/x = 6/x. Answer: B."}
+  ],
+  "solution": "# Answer: B — 6 / x\n# cp.quad_over_lin(a, b) = a²/b\n# With a = np.sqrt(6): a² = 6\n# Result = 6 / x\n\n# Practical use: cp.quad_over_lin(np.sqrt(K), x) <= y\n# encodes xy >= K because 6/x <= y ↔ xy >= 6",
+  "explanation": "cp.quad_over_lin(a, b) always computes a²/b. With a=sqrt(6) this gives 6/x. The constraint 6/x <= y is algebraically equivalent to xy >= 6 (multiply both sides by x, which is positive). This trick lets CVXPY express the nonlinear constraint xy>=K as a convex conic constraint.",
+  "professor": {
+    "originalLabReference": "Lab 14 — conceptual quiz on quad_over_lin",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

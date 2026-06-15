@@ -1,0 +1,46 @@
+{
+  "id": "lab7-t06",
+  "title": "What Does pyo.Binary Mean?",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "theory-quiz",
+  "difficulty": "easy",
+  "concepts": ["binary-variable", "pyo.Binary", "domain", "MILP"],
+  "estimatedMinutes": 5,
+  "problem": "You declare `m.y = pyo.Var(domain=pyo.Binary)`. Which statement correctly describes this variable?",
+  "formulation": {
+    "variables": "$y \\in \\{0, 1\\}$.",
+    "objective": "N/A",
+    "constraints": "N/A",
+    "sense": "N/A"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "y can only take values 0 or 1 — it is an integer variable restricted to {0, 1}.",
+      "y is a continuous variable between 0 and 1 (the unit interval).",
+      "y can take any non-negative integer value (0, 1, 2, 3, ...).",
+      "y is a boolean flag that controls Python program flow, not the optimizer."
+    ],
+    "answer": 0,
+    "rationale": "pyo.Binary is equivalent to domain=pyo.NonNegativeIntegers with bounds (0, 1). It restricts the variable to exactly two possible values: 0 or 1. This represents a yes/no decision in the optimization model."
+  },
+  "tips": [
+    "pyo.Binary is equivalent to integers in {0, 1}, not a continuous [0,1] interval.",
+    "Binary variables model yes/no, open/closed, selected/not-selected decisions."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Binary does not mean 'between 0 and 1'. It means exactly 0 or exactly 1."},
+    {"level": 2, "type": "mathematical", "text": "y ∈ {0, 1} — only two possible values, both integers."},
+    {"level": 3, "type": "pyomo", "text": "pyo.Binary is shorthand for domain=pyo.NonNegativeIntegers with bounds=(0,1)."},
+    {"level": 4, "type": "almost-complete", "text": "Option 1 is correct."}
+  ],
+  "solution": "Correct answer: option 1. pyo.Binary restricts y to {0, 1} — an integer variable with exactly two possible values.",
+  "explanation": "pyo.Binary is one of Pyomo's built-in domain constants. It is equivalent to declaring a NonNegativeIntegers variable with explicit bounds (0, 1). This means the solver is not allowed to assign y = 0.5 or y = 2 — only 0 or 1. This makes the problem a Mixed-Integer Linear Program (MILP), which is generally harder to solve than a pure LP because the solver must explore a combinatorial space of binary assignments.",
+  "professor": {
+    "originalLabReference": "Lab 7, Task 1 - Server Activation (Discontinuous Variable) — pyo.Binary domain introduction",
+    "originalLabSolution": "m.y = pyo.Var(domain=pyo.Binary)",
+    "hasOriginalSolution": true
+  }
+}

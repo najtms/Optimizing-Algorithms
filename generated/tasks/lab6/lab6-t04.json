@@ -1,0 +1,37 @@
+{
+  "id": "lab6-t04",
+  "title": "IT Training Schedule: Complete Indexed Model",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "complete-formulation",
+  "difficulty": "hard",
+  "concepts": ["pyo.Set", "pyo.Param", "DataFrame", "multi-resource"],
+  "estimatedMinutes": 28,
+  "problem": "An IT department schedules training for 5 courses over a quarter. Each course has a trainer cost ($/hr), room cost ($/hr), max trainer hours available, and max room hours available. Maximize training hours delivered subject to both resource budgets (trainers: $60,000; rooms: $20,000) and individual caps. Data is in a DataFrame.",
+  "formulation": {
+    "variables": "$x_i \\ge 0$: training hours delivered for course $i$.",
+    "objective": "$\\max \\sum_i x_i$",
+    "constraints": "$\\sum_i trainer\\_cost_i \\cdot x_i \\le 60000$; $\\sum_i room\\_cost_i \\cdot x_i \\le 20000$; $x_i \\le max\\_hrs_i \\;\\forall i$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":       [\"Security\", \"Cloud\",  \"DevOps\", \"DataEng\", \"MLOps\"],\n    \"trainer_cost\": [150,         120,      110,      130,       160],\n    \"room_cost\":    [40,           35,       30,       38,        45],\n    \"max_hrs\":      [100,          150,      120,      90,        80]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ITTraining\")\n\n# COMPLETE THIS MODEL\n# Define sets, params, vars, objective, and all 3 constraint types\n\nSOLVER.solve(m)\nfor c in m.C:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")\nprint(\"Total hours:\", sum(pyo.value(m.x[c]) for c in m.C))",
+  "tips": [
+    "Two scalar budget constraints (one for trainers, one for rooms) and one indexed cap constraint.",
+    "The objective simply maximizes total hours sum(x[i]).",
+    "Both cost params are needed: trainer_cost and room_cost."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Three constraints: trainer budget sum(trainer_cost*x) <= 60000; room budget sum(room_cost*x) <= 20000; indexed cap x[i] <= max_hrs[i]."},
+    {"level": 2, "type": "mathematical", "text": "m.C = pyo.Set; m.trainer_cost, m.room_cost, m.max_hrs = pyo.Param; m.x = pyo.Var(m.C). Two @m.Constraint() + one @m.Constraint(m.C)."},
+    {"level": 3, "type": "pyomo", "text": "@m.Constraint() def trainer_budget(mm): return sum(mm.trainer_cost[i]*mm.x[i] for i in mm.C) <= 60000. Same pattern for room budget."},
+    {"level": 4, "type": "almost-complete", "text": "See the 3-constraint structure in the problem formulation. Follow E-Learning/Digital Marketing patterns exactly."}
+  ],
+  "solution": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":       [\"Security\", \"Cloud\",  \"DevOps\", \"DataEng\", \"MLOps\"],\n    \"trainer_cost\": [150,         120,      110,      130,       160],\n    \"room_cost\":    [40,           35,       30,       38,        45],\n    \"max_hrs\":      [100,          150,      120,      90,        80]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ITTraining\")\nm.C            = pyo.Set(initialize=data.index.tolist())\nm.trainer_cost = pyo.Param(m.C, initialize=data[\"trainer_cost\"].to_dict())\nm.room_cost    = pyo.Param(m.C, initialize=data[\"room_cost\"].to_dict())\nm.max_hrs      = pyo.Param(m.C, initialize=data[\"max_hrs\"].to_dict())\n\nm.x = pyo.Var(m.C, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_hours(mm):\n    return sum(mm.x[i] for i in mm.C)\n\n@m.Constraint()\ndef trainer_budget(mm):\n    return sum(mm.trainer_cost[i] * mm.x[i] for i in mm.C) <= 60000\n\n@m.Constraint()\ndef room_budget(mm):\n    return sum(mm.room_cost[i] * mm.x[i] for i in mm.C) <= 20000\n\n@m.Constraint(m.C)\ndef cap(mm, i):\n    return mm.x[i] <= mm.max_hrs[i]\n\nSOLVER.solve(m)\nfor c in m.C:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")\nprint(\"Total hours:\", sum(pyo.value(m.x[c]) for c in m.C))",
+  "explanation": "This model has two scalar resource budget constraints (trainer hours budget, room budget) and one set-indexed cap constraint. Having multiple resource constraints is a common pattern in operations research — the binding constraint determines which resource is truly limiting. The objective is simple (maximize total hours) because all hours have equal value; the costs differ only in how much budget they consume. Running this reveals which courses are limited by trainer cost vs room cost vs their individual cap.",
+  "professor": {
+    "originalLabReference": "Lab 6, Task 4 - IT Training Resource Allocation (two budget constraints + indexed cap)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

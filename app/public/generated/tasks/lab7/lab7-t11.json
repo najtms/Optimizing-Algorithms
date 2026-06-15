@@ -1,0 +1,37 @@
+{
+  "id": "lab7-t11",
+  "title": "Multi-Facility Fixed Cost: Three Warehouses",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "complete-formulation",
+  "difficulty": "hard",
+  "concepts": ["binary-variable", "fixed-cost", "big-m", "indexed-MILP"],
+  "estimatedMinutes": 28,
+  "problem": "A retailer can open up to 3 warehouses. Each warehouse has a fixed opening cost, a variable cost per unit stored, and a capacity limit. Opening a warehouse requires a binary decision. Total demand to fulfill: 800 units. Minimize total cost (fixed + variable).",
+  "formulation": {
+    "variables": "$y_w \\in \\{0,1\\}$: open warehouse $w$; $x_w \\ge 0$: units stored at $w$.",
+    "objective": "$\\min \\sum_w (fixed_w \\cdot y_w + var_w \\cdot x_w)$",
+    "constraints": "$\\sum_w x_w \\ge 800$; $x_w \\le cap_w \\cdot y_w \\;\\forall w$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nwarehouses = [\"WH_North\", \"WH_Central\", \"WH_South\"]\nfixed = {\"WH_North\": 5000, \"WH_Central\": 3500, \"WH_South\": 4200}\nvar   = {\"WH_North\": 8,    \"WH_Central\": 12,   \"WH_South\": 10}\ncap   = {\"WH_North\": 500,  \"WH_Central\": 600,  \"WH_South\": 450}\n\nm = pyo.ConcreteModel(\"Warehouses\")\n\n# COMPLETE THIS MODEL\n# y[w] binary (open/close), x[w] continuous (units)\n# Link: x[w] <= cap[w] * y[w]\n# Demand: sum(x) >= 800\n# Objective: minimize fixed*y + var*x\n\nSOLVER.solve(m)\nfor w in m.W:\n    print(f\"{w}: open={int(pyo.value(m.y[w]))}, units={pyo.value(m.x[w]):.0f}\")\nprint(\"Total cost:\", round(pyo.value(m.obj), 2))",
+  "tips": [
+    "Two variable types per warehouse: y[w] (binary) and x[w] (continuous).",
+    "Link constraint: x[w] <= cap[w]*y[w] forces x[w]=0 when warehouse is closed.",
+    "Demand constraint: sum(x[w]) >= 800."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Define m.W (Set), m.y (Binary Var on W), m.x (NonNegativeReals Var on W), three params (fixed, var, cap). Objective sums both cost types. Two constraints: link and demand."},
+    {"level": 2, "type": "mathematical", "text": "m.y = pyo.Var(m.W, domain=pyo.Binary). m.x = pyo.Var(m.W, domain=pyo.NonNegativeReals). Link: @m.Constraint(m.W) def link(mm,w): return mm.x[w] <= mm.cap[w]*mm.y[w]."},
+    {"level": 3, "type": "pyomo", "text": "Objective: sum(mm.fixed[w]*mm.y[w] + mm.var[w]*mm.x[w] for w in mm.W). Demand: sum(mm.x[w] for w in mm.W) >= 800."},
+    {"level": 4, "type": "almost-complete", "text": "Two Var components (y Binary, x NonNegativeReals), two constraint families (indexed link, scalar demand sum)."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nwarehouses = [\"WH_North\", \"WH_Central\", \"WH_South\"]\nfixed = {\"WH_North\": 5000, \"WH_Central\": 3500, \"WH_South\": 4200}\nvar   = {\"WH_North\": 8,    \"WH_Central\": 12,   \"WH_South\": 10}\ncap   = {\"WH_North\": 500,  \"WH_Central\": 600,  \"WH_South\": 450}\n\nm = pyo.ConcreteModel(\"Warehouses\")\nm.W     = pyo.Set(initialize=warehouses)\nm.fixed = pyo.Param(m.W, initialize=fixed)\nm.var   = pyo.Param(m.W, initialize=var)\nm.cap   = pyo.Param(m.W, initialize=cap)\n\nm.y = pyo.Var(m.W, domain=pyo.Binary)\nm.x = pyo.Var(m.W, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef obj(mm):\n    return sum(mm.fixed[w]*mm.y[w] + mm.var[w]*mm.x[w] for w in mm.W)\n\n@m.Constraint()\ndef demand(mm):\n    return sum(mm.x[w] for w in mm.W) >= 800\n\n@m.Constraint(m.W)\ndef link(mm, w):\n    return mm.x[w] <= mm.cap[w] * mm.y[w]\n\nSOLVER.solve(m)\nfor w in m.W:\n    print(f\"{w}: open={int(pyo.value(m.y[w]))}, units={pyo.value(m.x[w]):.0f}\")\nprint(\"Total cost:\", round(pyo.value(m.obj), 2))",
+  "explanation": "This is a classic facility location model. Two variable types per warehouse — binary y[w] for the open/close decision and continuous x[w] for the stored quantity — are linked by x[w] <= cap[w]*y[w]. When y[w]=0, the capacity link collapses to x[w] <= 0, forcing closure. The solver trades off the fixed opening cost against the variable cost per unit to find the cheapest combination that meets demand. In this instance, WH_Central and WH_South likely open because their combined capacity (600+450=1050) covers 800 units and their fixed+variable costs are lower.",
+  "professor": {
+    "originalLabReference": "Lab 7, Tasks 1-3 - fixed-cost activation pattern generalized to multi-facility (indexed binary + continuous)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

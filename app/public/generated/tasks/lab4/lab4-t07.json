@@ -1,0 +1,58 @@
+{
+  "id": "lab4-t07",
+  "title": "Two-Period Inventory Planning",
+  "lab": "lab4",
+  "labTitle": "Linear Optimization Formulation, Modeling Techniques",
+  "topic": "linear-optimization",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": [
+    "multi-period",
+    "inventory",
+    "modeling-techniques",
+    "linear-program"
+  ],
+  "estimatedMinutes": 20,
+  "problem": "A manufacturer plans production over **two periods**. Demand in period 1 is **40 units**; period 2 is **55 units**. Production capacity is **50 units/period**. Excess units produced in period 1 carry over to period 2 at a holding cost of **€2/unit**. Production cost is **€10/unit** in both periods. **Minimize total cost.** Define variables $p_1, p_2$ (production each period) and $I$ (inventory carried over), and write the full Pyomo model.",
+  "formulation": {
+    "variables": "$p_1 \\in [0, 50]$; $p_2 \\in [0, 50]$; $I \\ge 0$ (carryover inventory).",
+    "objective": "$\\min\\; 10p_1 + 10p_2 + 2I$",
+    "constraints": "$I = p_1 - 40$ (period 1 inventory balance); $\\; p_2 + I \\ge 55$ (period 2 demand); capacities enforced via bounds.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Inventory Planning\")\n\nmodel.p1 = pyo.Var(bounds=(0, 50))   # period 1 production\nmodel.p2 = pyo.Var(bounds=(0, 50))   # period 2 production\nmodel.I  = pyo.Var(domain=pyo.NonNegativeReals)   # carryover inventory\n\n@model.Objective(sense=pyo.minimize)\ndef total_cost(m):\n    return ___   # COMPLETE: production + holding cost\n\n@model.Constraint()\ndef inv_balance(m):\n    return ___   # COMPLETE: I == p1 - 40 (period 1 surplus)\n\n@model.Constraint()\ndef p2_demand(m):\n    return ___   # COMPLETE: p2 + I >= 55\n\nSOLVER.solve(model)\nprint(\"p1 =\", model.p1(), \"p2 =\", model.p2(), \"I =\", model.I())",
+  "tips": [
+    "The inventory balance is an equality: leftover = p1 minus period 1 demand.",
+    "Period 2 demand can be met from both period 2 production and carryover inventory.",
+    "Holding cost only applies to I, not to production quantities."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Inventory is what's left after meeting period 1 demand. Period 2 has two sources: its own production and the carryover stock."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Cost = 10p1 + 10p2 + 2I. Balance: I == p1 - 40. Demand 2: p2 + I >= 55."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "total_cost returns 10*m.p1 + 10*m.p2 + 2*m.I; inv_balance returns m.I == m.p1 - 40; p2_demand returns m.p2 + m.I >= 55."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "cost: 10*m.p1 + 10*m.p2 + 2*m.I; balance: m.I == m.p1 - 40; demand2: m.p2 + m.I >= 55."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Inventory Planning\")\n\nmodel.p1 = pyo.Var(bounds=(0, 50))\nmodel.p2 = pyo.Var(bounds=(0, 50))\nmodel.I  = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.minimize)\ndef total_cost(m):\n    return 10 * m.p1 + 10 * m.p2 + 2 * m.I\n\n@model.Constraint()\ndef inv_balance(m):\n    return m.I == m.p1 - 40\n\n@model.Constraint()\ndef p2_demand(m):\n    return m.p2 + m.I >= 55\n\nSOLVER.solve(model)\nprint(\"p1 =\", model.p1(), \"p2 =\", model.p2(), \"I =\", model.I())",
+  "explanation": "Multi-period models introduce inventory variables that link periods through a balance equation. The balance I = p1 - 40 expresses that inventory is what period 1 production exceeds period 1 demand. Period 2 can draw on both its own production and the carryover I. The holding cost makes it expensive to overproduce in period 1, so the optimizer balances the trade-off between building safety stock and leaving demand to period 2 production. The bounds (0, 50) on p1 and p2 enforce capacity without requiring separate constraints.",
+  "professor": {
+    "originalLabReference": "Lab 4, Task 3 - Production Planning Under Price Uncertainty (multi-period extension with inventory carryover balance equation)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

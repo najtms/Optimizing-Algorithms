@@ -1,0 +1,57 @@
+{
+  "id": "lab7-t02",
+  "title": "Optional Constraint via Big-M (Pop-up Event)",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": [
+    "big-m",
+    "binary-variable",
+    "indicator-constraint"
+  ],
+  "estimatedMinutes": 18,
+  "problem": "A company may run a **pop-up event**. If it runs the event ($y=1$), the event must host **at least 60 attendees**; if it does not ($y=0$), there is no minimum. At most **100** attendees fit. Each attendee brings €15 revenue; running the event costs a fixed **€500**. Decide whether to run the event and how many attendees $a$ to admit, to **maximize profit**. Use the **Big-M** technique to make the 'at least 60' constraint optional.",
+  "formulation": {
+    "variables": "$y \\in \\{0,1\\}$ (run event); $a \\ge 0$ attendees.",
+    "objective": "$\\max\\; 15a - 500y$",
+    "constraints": "Min only if running: $a \\ge 60 - M(1-y)$ with $M=60$; capacity tied to running: $a \\le 100y$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Pop-up Event (Big-M)\")\nM = 60\n\nm.a = pyo.Var(domain=pyo.NonNegativeReals)\nm.y = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    return ___                       # revenue minus fixed cost\n\n@m.Constraint()\ndef min_if_run(mm):\n    return ___                       # a >= 60 only when y = 1 (use M)\n\n@m.Constraint()\ndef capacity(mm):\n    return mm.a <= 100 * mm.y\n\nSOLVER.solve(m)",
+  "tips": [
+    "Profit = 15a - 500y (the fixed cost is only paid if y = 1).",
+    "Big-M relaxes a constraint when the binary is 0: a >= 60 - M(1 - y).",
+    "Tying capacity to y (a <= 100y) forces a = 0 when the event is not run."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "The minimum-attendance rule should apply only when the event runs. A Big-M term switches it off otherwise."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "a >= 60 - M(1 - y) with M = 60: at y=1 it is a >= 60; at y=0 it is a >= 0 (inactive). Capacity: a <= 100y."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "profit returns 15*mm.a - 500*mm.y; min_if_run returns mm.a >= 60 - M*(1 - mm.y)."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "profit: return 15*mm.a - 500*mm.y; min_if_run: return mm.a >= 60 - M*(1 - mm.y)."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Pop-up Event (Big-M)\")\nM = 60\n\nm.a = pyo.Var(domain=pyo.NonNegativeReals)\nm.y = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    return 15 * mm.a - 500 * mm.y\n\n@m.Constraint()\ndef min_if_run(mm):\n    return mm.a >= 60 - M * (1 - mm.y)\n\n@m.Constraint()\ndef capacity(mm):\n    return mm.a <= 100 * mm.y\n\nSOLVER.solve(m)",
+  "explanation": "Big-M turns a hard requirement into a conditional one. The term M(1 - y) vanishes when y = 1, leaving the real constraint a >= 60; when y = 0 it subtracts M, making the bound a >= 60 - 60 = 0, which is always satisfied and therefore inactive. Choosing M just large enough (here the attendance minimum, 60) keeps the formulation tight, which helps the branch-and-bound solver. The capacity link a <= 100y simultaneously forces a = 0 whenever the event is not run.",
+  "professor": {
+    "originalLabReference": "Lab 7, Task 2 - Optional Constraint (Big-M Method), min 50 / max 80 participants, fixed_cost 400",
+    "originalLabSolution": "def workshop_planning():\n    m = pyo.ConcreteModel(\"Optional Constraint (Big-M)\")\n    revenue = 20; fixed_cost = 400; min_p = 50; max_p = 80; M = min_p\n    m.a = pyo.Var(domain=pyo.NonNegativeReals)\n    m.y = pyo.Var(domain=pyo.Binary)\n    @m.Objective(sense=pyo.maximize)\n    def profit(mm): return revenue*mm.a - fixed_cost*mm.y\n    @m.Constraint()\n    def min_if_run(mm): return mm.a >= min_p - M*(1 - mm.y)\n    @m.Constraint()\n    def cap(mm): return mm.a <= max_p*mm.y\n    return m",
+    "hasOriginalSolution": true
+  }
+}

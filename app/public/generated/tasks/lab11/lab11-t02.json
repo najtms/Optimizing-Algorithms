@@ -1,0 +1,65 @@
+{
+  "id": "lab11-t02",
+  "title": "Is This Set Convex?",
+  "lab": "lab11",
+  "labTitle": "Convex Optimization Introduction, Modeling and Verification",
+  "topic": "convex-optimization",
+  "type": "theory-quiz",
+  "difficulty": "medium",
+  "concepts": [
+    "convex-set",
+    "convexity-verification"
+  ],
+  "estimatedMinutes": 6,
+  "problem": "Which of the following feasible regions in $\\mathbb{R}^2$ is **NOT** convex?",
+  "formulation": {
+    "variables": "$x \\in \\mathbb{R}^2$.",
+    "objective": "n/a (conceptual).",
+    "constraints": "See options.",
+    "sense": "minimize"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "{ x : x_1^2 + x_2^2 >= 4 } (the region OUTSIDE a circle)",
+      "{ x : x_1 + 2x_2 <= 6 } (a half-plane)",
+      "{ x : x_1^2 + x_2^2 <= 4 } (a disk)",
+      "{ x : 0 <= x_1 <= 3, 0 <= x_2 <= 5 } (a box)"
+    ],
+    "answer": 0,
+    "rationale": "The exterior of a circle is non-convex: a segment connecting two outside points can pass through the hole. Half-planes, disks (sublevel sets of a convex function), and boxes are all convex."
+  },
+  "tips": [
+    "A set is convex if the segment between any two of its points stays inside.",
+    "Sublevel sets {f <= c} of a convex f are convex; superlevel sets of a convex f usually are not."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Try to draw a straight line between two points of each region and see if it ever leaves the region."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "x_1^2 + x_2^2 <= 4 is a sublevel set of a convex function (convex); the reversed inequality >= 4 is its complement's closure and is non-convex."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Convex feasible sets come from <= of convex functions and >= of concave (or affine =) ones; a convex function with >= breaks convexity."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "The first option (outside a circle) is the non-convex set."
+    }
+  ],
+  "solution": "Correct answer: option 1 — the region outside a circle, { x : x_1^2 + x_2^2 >= 4 }, is non-convex. The half-plane, the disk, and the box are all convex.",
+  "explanation": "Convexity verification often reduces to recognizing standard shapes. Half-planes (affine inequalities), boxes (intersections of half-planes), and disks (sublevel sets {f <= c} of the convex function f = ||x||^2) are convex. Reversing the inequality on a convex function — requiring ||x||^2 >= 4 — keeps the points far from the origin and excludes the middle, so a chord between two far points can cut through the excluded hole, violating convexity. This is exactly the kind of check Lab 11 trains for verifying that a model is a genuine convex program.",
+  "professor": {
+    "originalLabReference": "Lab 11 - Convexity verification of sets and functions",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

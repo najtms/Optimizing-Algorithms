@@ -1,0 +1,52 @@
+{
+  "id": "lab5-t07",
+  "title": "Debug: Dual Implemented with Wrong Sense and Direction",
+  "lab": "lab5",
+  "labTitle": "Linear Duality, Linear Optimization Solution Methods",
+  "topic": "duality",
+  "type": "debugging",
+  "difficulty": "medium",
+  "concepts": ["dual-problem", "primal-dual", "linear-duality", "solver-interface"],
+  "estimatedMinutes": 15,
+  "problem": "A student implements the dual of a maximization LP (seats/staff festival problem) but makes **two bugs**: the dual sense is set to maximize instead of minimize, and one dual constraint uses >= where it should be <=. Fix both bugs.",
+  "formulation": {
+    "variables": "$\\lambda_1, \\lambda_2 \\ge 0$.",
+    "objective": "$\\min\\; 800\\lambda_1 + 1500\\lambda_2$",
+    "constraints": "$\\lambda_1 + \\lambda_2 \\ge 50$; $\\; \\lambda_1 + 3\\lambda_2 \\ge 120$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Festival Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)\n\n# BUG 1: dual of a max LP should MINIMIZE, not maximize\nm.obj = pyo.Objective(\n    expr=800*m.l1 + 1500*m.l2,\n    sense=pyo.maximize   # wrong!\n)\n\nm.c1 = pyo.Constraint(expr=m.l1 + m.l2 >= 50)\n# BUG 2: dual constraint should be >= (A^T lambda >= c), not <=\nm.c2 = pyo.Constraint(expr=m.l1 + 3*m.l2 <= 120)  # wrong direction!\n\nSOLVER.solve(m)\nprint(pyo.value(m.l1), pyo.value(m.l2), pyo.value(m.obj))",
+  "tips": [
+    "The dual of a maximization LP is a minimization LP.",
+    "Dual constraints for a max primal with <= constraints are >= (A^T lambda >= c)."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Two things are wrong: the optimization direction and one constraint direction."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Dual of max LP: minimize b^T*lambda; all dual constraints: A^T*lambda >= c."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Change sense=pyo.maximize to sense=pyo.minimize. Change <= 120 to >= 120 in c2."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "sense=pyo.minimize; m.c2 = pyo.Constraint(expr=m.l1 + 3*m.l2 >= 120)."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Festival Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)\n\nm.obj = pyo.Objective(\n    expr=800*m.l1 + 1500*m.l2,\n    sense=pyo.minimize\n)\n\nm.c1 = pyo.Constraint(expr=m.l1 + m.l2 >= 50)\nm.c2 = pyo.Constraint(expr=m.l1 + 3*m.l2 >= 120)\n\nSOLVER.solve(m)\nprint(pyo.value(m.l1), pyo.value(m.l2), pyo.value(m.obj))",
+  "explanation": "Bug 1: The dual of a maximization LP is always a minimization LP. Using sense=pyo.maximize completely inverts the dual, finding the least constrained solution rather than the most constrained one. Bug 2: For a max primal with <= constraints (Ax <= b), the dual constraints are >= (A^T lambda >= c). The direction reversal in c2 creates an incorrect feasible region. With both fixes, the dual minimizes the value of resources, and by strong duality its optimal equals the primal's maximum profit.",
+  "professor": {
+    "originalLabReference": "Lab 5, Task 2 - Concert Ticket Sales dual (common implementation mistakes)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

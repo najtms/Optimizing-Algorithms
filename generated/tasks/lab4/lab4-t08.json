@@ -1,0 +1,57 @@
+{
+  "id": "lab4-t08",
+  "title": "Debug: Portfolio Allocation Model",
+  "lab": "lab4",
+  "labTitle": "Linear Optimization Formulation, Modeling Techniques",
+  "topic": "linear-optimization",
+  "type": "debugging",
+  "difficulty": "medium",
+  "concepts": [
+    "linear-program",
+    "modeling-techniques",
+    "bounds",
+    "linear-constraint"
+  ],
+  "estimatedMinutes": 16,
+  "problem": "An investor allocates wealth between **Stocks** ($s$) and **Bonds** ($b$). Total wealth is **€100k** (must be fully invested). Stocks return 8 % and bonds 4 % annually. Stocks may be at most **70 %** of the portfolio. The model should **maximize expected return**. The code has **two bugs**: the stock cap uses the wrong bound direction, and the full-investment equality is written as an inequality. Fix them.",
+  "formulation": {
+    "variables": "$s \\in [0, 70]$ (€k in stocks); $b \\ge 0$ (€k in bonds).",
+    "objective": "$\\max\\; 0.08s + 0.04b$",
+    "constraints": "$s + b = 100$ (full investment); $\\; s \\le 70$ (stock cap).",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Portfolio\")\n\n# BUG 1: stock cap uses wrong bound direction (>= instead of <=)\nm.s = pyo.Var(bounds=(70, None))   # should be at most 70, not at least 70\nm.b = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef ret(mm):\n    return 0.08 * mm.s + 0.04 * mm.b\n\n# BUG 2: full-investment must be equality, not inequality\n@m.Constraint()\ndef invest(mm):\n    return mm.s + mm.b <= 100\n\nSOLVER.solve(m)\nprint(\"s =\", m.s(), \"b =\", m.b())",
+  "tips": [
+    "A portfolio cap is an upper bound: bounds=(0, 70).",
+    "Full investment means s + b must equal exactly 100, not at most 100."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Stocks have a maximum allocation (cap), not a minimum. And all wealth must be deployed — not just some of it."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "0 <= s <= 70; s + b = 100 (equality, not <=)."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Use bounds=(0, 70) to cap stocks. Change the invest constraint to return mm.s + mm.b == 100."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "m.s = pyo.Var(bounds=(0, 70)); invest: return mm.s + mm.b == 100."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Portfolio\")\n\nm.s = pyo.Var(bounds=(0, 70))\nm.b = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef ret(mm):\n    return 0.08 * mm.s + 0.04 * mm.b\n\n@m.Constraint()\ndef invest(mm):\n    return mm.s + mm.b == 100\n\nSOLVER.solve(m)\nprint(\"s =\", m.s(), \"b =\", m.b())",
+  "explanation": "Bug 1: bounds=(70, None) forces s >= 70, the opposite of the intended cap; correcting to bounds=(0, 70) properly limits stock allocation to at most 70 k. Bug 2: an inequality (<= 100) allows the optimizer to leave some wealth uninvested, which would trivially reduce the allocated base and distort the result; an equality (== 100) forces all wealth to be allocated. With both fixes, the model correctly maximizes return by allocating as much as possible to the higher-yielding stocks up to the 70 % cap, with the remainder in bonds.",
+  "professor": {
+    "originalLabReference": "Lab 4, Task 3 - Production Planning Under Price Uncertainty (bounds direction bug and equality vs inequality modeling technique)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

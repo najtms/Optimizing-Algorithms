@@ -1,0 +1,63 @@
+{
+  "id": "lab14-t13",
+  "title": "General xy≥K: Parameterize the Cone",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "medium",
+  "concepts": ["cvxpy", "quad_over_lin", "general-K", "parameterization"],
+  "estimatedMinutes": 15,
+  "problem": "Write a reusable CVXPY function solve_product_min(a, b, K) that minimizes ax+by subject to xy>=K. Fill in the three blanks: (1) the cone constraint using K, (2) the objective, (3) return statement.",
+  "formulation": {
+    "variables": "$x, y \\ge 0$",
+    "objective": "$\\min\\; ax + by$",
+    "constraints": "$xy \\ge K$",
+    "sense": "minimize"
+  },
+  "starterCode": "import cvxpy as cp\nimport numpy as np\n\ndef solve_product_min(a, b, K):\n    x = cp.Variable(nonneg=True)\n    y = cp.Variable(nonneg=True)\n\n    constraints = [___]   # BLANK_1: xy >= K using quad_over_lin\n    objective   = cp.Minimize(___)  # BLANK_2: a*x + b*y\n\n    prob = cp.Problem(objective, constraints)\n    prob.solve(solver=cp.CLARABEL)\n\n    return ___  # BLANK_3: return (x.value, y.value, prob.value)\n\n# Test: min 4x+9y s.t. xy>=36 → x*=9, y*=4, cost=72\nx_opt, y_opt, cost = solve_product_min(4, 9, 36)\nprint(f\"x*={x_opt:.2f}, y*={y_opt:.2f}, cost={cost:.2f}\")\n\n# Test: min x+4y s.t. xy>=16 → x*=8, y*=2, cost=16\nx_opt, y_opt, cost = solve_product_min(1, 4, 16)\nprint(f\"x*={x_opt:.2f}, y*={y_opt:.2f}, cost={cost:.2f}\")",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Cone constraint for xy >= K",
+      "answer": "cp.quad_over_lin(np.sqrt(K), x) <= y",
+      "acceptable": [
+        "cp.quad_over_lin(np.sqrt(K), x) <= y",
+        "cp.quad_over_lin(K**0.5, x) <= y"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Linear objective a*x + b*y",
+      "answer": "a * x + b * y",
+      "acceptable": ["a * x + b * y", "a*x + b*y"]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "Return tuple of optimal values",
+      "answer": "x.value, y.value, prob.value",
+      "acceptable": [
+        "x.value, y.value, prob.value",
+        "(x.value, y.value, prob.value)"
+      ]
+    }
+  ],
+  "tips": [
+    "For xy>=K: cp.quad_over_lin(np.sqrt(K), x) <= y. This gives K/x <= y.",
+    "The objective is just a linear combination: a*x + b*y.",
+    "Return all three: x.value, y.value, prob.value."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "BLANK_1 uses the general K formula: cp.quad_over_lin(np.sqrt(K), x)<=y. BLANK_2 is the linear objective. BLANK_3 returns the three values."},
+    {"level": 2, "type": "mathematical", "text": "BLANK_1: cp.quad_over_lin(np.sqrt(K),x)<=y. BLANK_2: a*x+b*y. BLANK_3: x.value,y.value,prob.value."},
+    {"level": 3, "type": "pyomo", "text": "Verify: solve_product_min(4,9,36) should give x*=9, y*=4, cost=72."},
+    {"level": 4, "type": "almost-complete", "text": "cp.quad_over_lin(np.sqrt(K),x)<=y; a*x+b*y; x.value,y.value,prob.value."}
+  ],
+  "solution": "import cvxpy as cp\nimport numpy as np\n\ndef solve_product_min(a, b, K):\n    x = cp.Variable(nonneg=True)\n    y = cp.Variable(nonneg=True)\n\n    constraints = [cp.quad_over_lin(np.sqrt(K), x) <= y]\n    objective   = cp.Minimize(a * x + b * y)\n\n    prob = cp.Problem(objective, constraints)\n    prob.solve(solver=cp.CLARABEL)\n\n    return x.value, y.value, prob.value\n\nx_opt, y_opt, cost = solve_product_min(4, 9, 36)\nprint(f\"x*={x_opt:.2f}, y*={y_opt:.2f}, cost={cost:.2f}\")\n\nx_opt, y_opt, cost = solve_product_min(1, 4, 16)\nprint(f\"x*={x_opt:.2f}, y*={y_opt:.2f}, cost={cost:.2f}\")",
+  "explanation": "To encode xy>=K as a CVXPY constraint: divide both sides by x (positive) to get K/x<=y, then express K/x as cp.quad_over_lin(sqrt(K), x) since quad_over_lin(a,b)=a²/b → (sqrt(K))²/x=K/x. The objective a*x+b*y is linear and accepted by CVXPY directly. The reusable function pattern encapsulates the boilerplate so different (a,b,K) configurations can be tested without repetition.",
+  "professor": {
+    "originalLabReference": "Lab 14 — generalization exercise",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

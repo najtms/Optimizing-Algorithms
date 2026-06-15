@@ -1,0 +1,37 @@
+{
+  "id": "lab14-t04",
+  "title": "Server Resource Allocation: xy≥K Cone",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": ["cvxpy", "quad_over_lin", "product-constraint", "CLARABEL"],
+  "estimatedMinutes": 20,
+  "problem": "A data center allocates CPU units (x, cost 4/unit) and RAM units (y, cost 9/unit). The job requires joint performance xy≥36. Minimize 4x+9y. The cone constraint is cp.quad_over_lin(sqrt(36), x) <= y. Expected: x*=9, y*=4, cost=72.",
+  "formulation": {
+    "variables": "$x \\ge 0$: CPU units; $y \\ge 0$: RAM units.",
+    "objective": "$\\min\\; 4x + 9y$",
+    "constraints": "$xy \\ge 36$ (rotated quadratic cone).",
+    "sense": "minimize"
+  },
+  "starterCode": "import cvxpy as cp\nimport numpy as np\n\na = 4.0   # cost per CPU\nb = 9.0   # cost per RAM\nK = 36.0  # performance requirement\n\n# COMPLETE THIS MODEL\n# Variables: x (CPU), y (RAM), both nonneg\n# Cone constraint: xy >= K  i.e. quad_over_lin(sqrt(K), x) <= y\n# Objective: minimize a*x + b*y\n# Solve with CLARABEL\n\nprint(f\"CPU (x*) = {x.value:.4f}\")\nprint(f\"RAM (y*) = {y.value:.4f}\")\nprint(f\"x*y* = {x.value * y.value:.4f} (need >= {K})\")\nprint(f\"Min cost = {prob.value:.4f}\")",
+  "tips": [
+    "For xy>=K: use cp.quad_over_lin(np.sqrt(K), x) <= y. This gives K/x <= y, i.e. xy>=K.",
+    "quad_over_lin(a,b) = a²/b. So quad_over_lin(sqrt(K),x) = K/x.",
+    "Analytical result: x* = sqrt(b*K/a), y* = sqrt(a*K/b)."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "The constraint xy>=36 means K/x<=y. Use cp.quad_over_lin(np.sqrt(K), x)<=y to express this."},
+    {"level": 2, "type": "mathematical", "text": "x=cp.Variable(nonneg=True); y=cp.Variable(nonneg=True); constraints=[cp.quad_over_lin(np.sqrt(K),x)<=y]; objective=cp.Minimize(a*x+b*y)."},
+    {"level": 3, "type": "pyomo", "text": "prob=cp.Problem(objective,constraints); prob.solve(solver=cp.CLARABEL)."},
+    {"level": 4, "type": "almost-complete", "text": "cp.quad_over_lin(np.sqrt(36.0), x) <= y as the constraint. objective = cp.Minimize(4*x + 9*y)."}
+  ],
+  "solution": "import cvxpy as cp\nimport numpy as np\n\na = 4.0\nb = 9.0\nK = 36.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\nconstraints = [cp.quad_over_lin(np.sqrt(K), x) <= y]\nobjective = cp.Minimize(a * x + b * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"CPU (x*) = {x.value:.4f}\")\nprint(f\"RAM (y*) = {y.value:.4f}\")\nprint(f\"x*y* = {x.value * y.value:.4f} (need >= {K})\")\nprint(f\"Min cost = {prob.value:.4f}\")",
+  "explanation": "The constraint xy>=36 is rewritten as K/x<=y (dividing by x), then expressed as cp.quad_over_lin(sqrt(K), x)<=y because quad_over_lin(a,b)=a²/b, so quad_over_lin(sqrt(36),x)=36/x. The analytical optimum: minimizing ax+by s.t. xy>=K gives x*=sqrt(bK/a)=sqrt(9*36/4)=9 and y*=sqrt(aK/b)=sqrt(4*36/9)=4, cost=4*9+9*4=72. RAM is more expensive (b=9>a=4), so the solver uses more CPU and less RAM.",
+  "professor": {
+    "originalLabReference": "Lab 14, Task 4 - Server Resource Allocation (FOCUS)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

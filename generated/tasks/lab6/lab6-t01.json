@@ -1,0 +1,58 @@
+{
+  "id": "lab6-t01",
+  "title": "E-Learning Platform: pyo.Set and pyo.Param from DataFrame",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "fill-in-blank",
+  "difficulty": "easy",
+  "concepts": ["pyo.Set", "pyo.Param", "DataFrame", "indexed-model"],
+  "estimatedMinutes": 15,
+  "problem": "An e-learning company offers four courses. A pandas DataFrame holds course data. Fill in the blanks to build an indexed Pyomo model that allocates instructor hours to maximize total revenue, subject to a total budget and per-course hour limits.",
+  "formulation": {
+    "variables": "$x_i \\ge 0$: instructor hours for course $i \\in \\{Python, DataSci, WebDev, AI\\}$.",
+    "objective": "$\\max \\sum_i revenue_i \\cdot x_i$",
+    "constraints": "$\\sum_i cost_i \\cdot x_i \\le 50000$; $\\; x_i \\le max\\_hours_i \\;\\forall i$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":    [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\":   [300,       500,       250,       800],\n    \"cost\":      [120,       200,       100,       350],\n    \"max_hours\": [200,       150,       300,       100]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ELearning\")\n\nm.COURSES = pyo.Set(initialize=___)   # BLANK_1: list of course names from index\n\nm.revenue   = pyo.Param(m.COURSES, initialize=___) # BLANK_2: dict from data[\"revenue\"]\nm.cost      = pyo.Param(m.COURSES, initialize=data[\"cost\"].to_dict())\nm.max_hours = pyo.Param(m.COURSES, initialize=data[\"max_hours\"].to_dict())\n\nm.x = pyo.Var(m.COURSES, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_revenue(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.COURSES)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.COURSES) <= 50000\n\n@m.Constraint(m.COURSES)\ndef hour_limit(mm, i):\n    return mm.x[i] <= mm.max_hours[i]\n\nSOLVER.solve(m)\nfor c in m.COURSES:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Initialize pyo.Set from DataFrame index",
+      "answer": "data.index.tolist()",
+      "acceptable": [
+        "data.index.tolist()",
+        "list(data.index)",
+        "data.index"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Initialize pyo.Param from DataFrame column as dict",
+      "answer": "data[\"revenue\"].to_dict()",
+      "acceptable": [
+        "data[\"revenue\"].to_dict()",
+        "data['revenue'].to_dict()"
+      ]
+    }
+  ],
+  "tips": [
+    "pyo.Set(initialize=) accepts a list or iterable.",
+    "pyo.Param(S, initialize=) accepts a dict mapping set elements to values.",
+    "DataFrame.to_dict() converts a Series to a Python dict."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "The DataFrame index contains the course names. pyo.Set needs a list; pyo.Param needs a dict mapping course → value."},
+    {"level": 2, "type": "mathematical", "text": "BLANK_1 converts the pandas Index to a Python list. BLANK_2 converts the revenue column to {course: revenue} dict."},
+    {"level": 3, "type": "pyomo", "text": "BLANK_1: data.index.tolist(). BLANK_2: data[\"revenue\"].to_dict()."},
+    {"level": 4, "type": "almost-complete", "text": "BLANK_1 = data.index.tolist(); BLANK_2 = data[\"revenue\"].to_dict()."}
+  ],
+  "solution": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":    [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\":   [300,       500,       250,       800],\n    \"cost\":      [120,       200,       100,       350],\n    \"max_hours\": [200,       150,       300,       100]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ELearning\")\nm.COURSES = pyo.Set(initialize=data.index.tolist())\nm.revenue   = pyo.Param(m.COURSES, initialize=data[\"revenue\"].to_dict())\nm.cost      = pyo.Param(m.COURSES, initialize=data[\"cost\"].to_dict())\nm.max_hours = pyo.Param(m.COURSES, initialize=data[\"max_hours\"].to_dict())\nm.x = pyo.Var(m.COURSES, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_revenue(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.COURSES)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.COURSES) <= 50000\n\n@m.Constraint(m.COURSES)\ndef hour_limit(mm, i):\n    return mm.x[i] <= mm.max_hours[i]\n\nSOLVER.solve(m)\nfor c in m.COURSES:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+  "explanation": "pyo.Set is initialized with a Python iterable — here the DataFrame index (course names). pyo.Param is initialized with a dict mapping set elements to numeric values; calling .to_dict() on a pandas Series produces exactly this format. Once COURSES, revenue, and other params are defined, all constraints and the objective can iterate over the set cleanly, making the model scale automatically if rows are added to the DataFrame.",
+  "professor": {
+    "originalLabReference": "Lab 6, Task 1 - E-Learning Platform Resource Allocation (exact pattern: set_index → Set/Param)",
+    "originalLabSolution": "m.COURSES = pyo.Set(initialize=data.index.tolist())\nm.revenue = pyo.Param(m.COURSES, initialize=data[\"revenue\"].to_dict())",
+    "hasOriginalSolution": true
+  }
+}

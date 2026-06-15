@@ -1,0 +1,58 @@
+{
+  "id": "lab4-t04",
+  "title": "Maximizing a Revenue-to-Cost Ratio",
+  "lab": "lab4",
+  "labTitle": "Linear Optimization Formulation, Modeling Techniques",
+  "topic": "linear-optimization",
+  "type": "complete-formulation",
+  "difficulty": "hard",
+  "concepts": [
+    "ratio-objective",
+    "canonical-form",
+    "linear-program",
+    "modeling-techniques"
+  ],
+  "estimatedMinutes": 25,
+  "problem": "A subscription-box company offers two bundles, **Lite** ($x_1$) and **Plus** ($x_2$). Bundle revenue is $6x_1 + 9x_2$ and bundle cost is $2x_1 + 3x_2 + 4$ (the +4 is a fixed weekly cost). Operations allow $x_1 + x_2 \\le 50$ and $x_1 \\le 30$. The company wants to **maximize the revenue-to-cost ratio** $\\frac{6x_1 + 9x_2}{2x_1 + 3x_2 + 4}$. This is a linear-fractional program. Apply the **Charnes-Cooper transformation** to turn it into an LP, and state the resulting linear model.",
+  "formulation": {
+    "variables": "Introduce $t > 0$ and $y_i = t\\,x_i \\ge 0$. Then $x_i = y_i / t$.",
+    "objective": "$\\max\\; 6y_1 + 9y_2$",
+    "constraints": "Normalize denominator: $2y_1 + 3y_2 + 4t = 1$; scale originals: $y_1 + y_2 \\le 50t$, $y_1 \\le 30t$; $t > 0$, $y_i \\ge 0$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Ratio via Charnes-Cooper\")\n\nm.y1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.y2 = pyo.Var(domain=pyo.NonNegativeReals)\nm.t  = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef ratio(mm):\n    return ___                       # numerator in y-space\n\n@m.Constraint()\ndef normalize(mm):\n    return ___                       # denominator scaled to 1\n\n@m.Constraint()\ndef ops(mm):\n    return mm.y1 + mm.y2 <= ___      # original capacity, scaled by t\n\n@m.Constraint()\ndef lite_cap(mm):\n    return mm.y1 <= 30 * mm.t\n\nSOLVER.solve(m)\n# Recover originals:  x1 = y1/t,  x2 = y2/t\nprint(m.y1()/m.t(), m.y2()/m.t())",
+  "tips": [
+    "Charnes-Cooper sets t = 1/denominator and y = t*x.",
+    "The denominator is forced to 1 by the normalize constraint, so the objective is just the (scaled) numerator.",
+    "Every original constraint b becomes <= b*t."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "A ratio objective is not linear. The trick rescales all variables by the reciprocal of the denominator so the denominator becomes a constant 1."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Let t = 1/(2x1+3x2+4) and y_i = t x_i. Maximize 6y1+9y2 subject to 2y1+3y2+4t = 1 and each original a x <= b becoming a y <= b t."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "objective returns 6*mm.y1 + 9*mm.y2; normalize returns 2*mm.y1 + 3*mm.y2 + 4*mm.t == 1; ops bound is 50*mm.t."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "ratio: return 6*mm.y1 + 9*mm.y2; normalize: return 2*mm.y1 + 3*mm.y2 + 4*mm.t == 1; ops: <= 50*mm.t."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Ratio via Charnes-Cooper\")\n\nm.y1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.y2 = pyo.Var(domain=pyo.NonNegativeReals)\nm.t  = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef ratio(mm):\n    return 6 * mm.y1 + 9 * mm.y2\n\n@m.Constraint()\ndef normalize(mm):\n    return 2 * mm.y1 + 3 * mm.y2 + 4 * mm.t == 1\n\n@m.Constraint()\ndef ops(mm):\n    return mm.y1 + mm.y2 <= 50 * mm.t\n\n@m.Constraint()\ndef lite_cap(mm):\n    return mm.y1 <= 30 * mm.t\n\nSOLVER.solve(m)\nprint(\"x1 =\", m.y1()/m.t(), \" x2 =\", m.y2()/m.t())",
+  "explanation": "A linear-fractional objective (a ratio of two linear functions) is not linear, but the Charnes-Cooper transformation makes it solvable as an LP. By defining t = 1/(denominator) and y_i = t*x_i, the denominator is pinned to 1 via the normalize equality, so maximizing the ratio reduces to maximizing the numerator 6y1 + 9y2. Each original constraint a·x <= b is homogenized to a·y <= b·t. After solving, recover the real decisions with x_i = y_i / t. This is the key advanced modeling technique introduced in Lab 4.",
+  "professor": {
+    "originalLabReference": "Lab 4, Task 4 - Maximizing Revenue-to-Cost Ratio (Cloud Service Packages)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

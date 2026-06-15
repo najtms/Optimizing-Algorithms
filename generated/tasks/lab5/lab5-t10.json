@@ -1,0 +1,73 @@
+{
+  "id": "lab5-t10",
+  "title": "Dual with Equality Constraint: Free Dual Variable",
+  "lab": "lab5",
+  "labTitle": "Linear Duality, Linear Optimization Solution Methods",
+  "topic": "duality",
+  "type": "fill-in-blank",
+  "difficulty": "hard",
+  "concepts": ["dual-problem", "equality-constraint", "free-variable", "linear-duality"],
+  "estimatedMinutes": 22,
+  "problem": "Primal: $\\max\\; 4x_1 + 6x_2$ subject to $x_1 + x_2 = 10$ (equality, fixed total) and $x_1 \\le 7$ ($x_1$ cap), $x_1, x_2 \\ge 0$.\n\nDuality rule: an **equality** primal constraint produces an **unrestricted** (free) dual variable — it can be positive, negative, or zero. A $\\le$ primal constraint produces a $\\ge 0$ dual variable. The dual is: $\\min\\; 10\\mu + 7\\lambda$ subject to $\\mu + \\lambda \\ge 4$ (for $x_1$) and $\\mu \\ge 6$ (for $x_2$), where $\\mu$ is free, $\\lambda \\ge 0$. Fill in the domain declarations.",
+  "formulation": {
+    "variables": "$\\mu$ free; $\\lambda \\ge 0$.",
+    "objective": "$\\min\\; 10\\mu + 7\\lambda$",
+    "constraints": "$\\mu + \\lambda \\ge 4$ (for $x_1$); $\\; \\mu \\ge 6$ (for $x_2$).",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Dual with Free Var\")\n\n# mu is dual variable for the EQUALITY constraint -> FREE (no sign restriction)\nm.mu  = pyo.Var(domain=___)   # BLANK_1: free variable domain\n# lambda is dual variable for the <= constraint -> must be >= 0\nm.lam = pyo.Var(domain=___)   # BLANK_2: non-negative domain\n\nm.obj = pyo.Objective(expr=10*m.mu + 7*m.lam, sense=pyo.minimize)\n\n# Dual constraint for x1: coeff in equality=1, coeff in cap=1; obj coeff=4\nm.c1 = pyo.Constraint(expr=m.mu + m.lam >= 4)\n# Dual constraint for x2: coeff in equality=1, not in cap; obj coeff=6\nm.c2 = pyo.Constraint(expr=___)   # BLANK_3\n\nSOLVER.solve(m)\nprint(\"mu =\", pyo.value(m.mu), \"lambda =\", pyo.value(m.lam))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Domain for a free (unrestricted) dual variable",
+      "answer": "pyo.Reals",
+      "acceptable": ["pyo.Reals", "Reals"]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Domain for a non-negative dual variable",
+      "answer": "pyo.NonNegativeReals",
+      "acceptable": ["pyo.NonNegativeReals", "NonNegativeReals"]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "Dual constraint for x2: mu >= 6",
+      "answer": "m.mu >= 6",
+      "acceptable": ["m.mu >= 6", "m.mu >= 6.0"]
+    }
+  ],
+  "tips": [
+    "Equality constraint in primal → free (unrestricted) dual variable, use domain=pyo.Reals.",
+    "<= constraint in primal → non-negative dual variable, use domain=pyo.NonNegativeReals.",
+    "x2 only appears in the equality constraint, so its dual constraint is just mu >= 6."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "The type of primal constraint determines the sign restriction on the dual variable. Equality → free; inequality (<= or >=) → sign restricted."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "mu is free (pyo.Reals). lam >= 0 (pyo.NonNegativeReals). x2 dual constraint: mu >= 6 (x2 only in equality, not in cap)."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "BLANK_1 = pyo.Reals; BLANK_2 = pyo.NonNegativeReals; BLANK_3: m.mu >= 6."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "BLANK_1 = pyo.Reals, BLANK_2 = pyo.NonNegativeReals, BLANK_3 = m.mu >= 6."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Dual with Free Var\")\n\nm.mu  = pyo.Var(domain=pyo.Reals)\nm.lam = pyo.Var(domain=pyo.NonNegativeReals)\n\nm.obj = pyo.Objective(expr=10*m.mu + 7*m.lam, sense=pyo.minimize)\n\nm.c1 = pyo.Constraint(expr=m.mu + m.lam >= 4)\nm.c2 = pyo.Constraint(expr=m.mu >= 6)\n\nSOLVER.solve(m)\nprint(\"mu =\", pyo.value(m.mu), \"lambda =\", pyo.value(m.lam))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+  "explanation": "The sign of a dual variable depends on the type of its corresponding primal constraint. An equality constraint imposes no direction restriction, so its dual variable is free (unrestricted in sign). A <= inequality in a maximization problem produces a non-negative dual. In Pyomo, pyo.Reals allows any real value (positive, negative, or zero), while pyo.NonNegativeReals enforces >= 0. x2 only appears in the equality constraint, so its dual constraint is simply mu >= 6 — no lambda term since x2 does not appear in the cap constraint.",
+  "professor": {
+    "originalLabReference": "Lab 5, Focus section - solve_dual_problem (extended to equality constraints and free dual variables)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

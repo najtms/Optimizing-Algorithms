@@ -1,0 +1,62 @@
+{
+  "id": "lab5-t05",
+  "title": "Strong Duality Theorem",
+  "lab": "lab5",
+  "labTitle": "Linear Duality, Linear Optimization Solution Methods",
+  "topic": "duality",
+  "type": "theory-quiz",
+  "difficulty": "easy",
+  "concepts": ["strong-duality", "primal-dual", "linear-duality", "optimal-value"],
+  "estimatedMinutes": 6,
+  "problem": "A primal LP is solved to optimality with objective value **Z* = 18500**. The corresponding dual problem is also feasible. According to the **Strong Duality Theorem**, what is the optimal value of the dual problem?",
+  "formulation": {
+    "variables": "primal variables $x \\ge 0$; dual variables $\\lambda \\ge 0$.",
+    "objective": "primal max Z* = 18500",
+    "constraints": "(standard LP pair)",
+    "sense": "maximize"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "18500 — the dual optimal equals the primal optimal by strong duality.",
+      "The dual value is always strictly less than the primal value.",
+      "The dual value cannot be determined without solving the dual separately.",
+      "The dual optimal is 0 when the primal is a maximization problem."
+    ],
+    "answer": 0,
+    "rationale": "The Strong Duality Theorem states that if both the primal and dual LPs are feasible, their optimal objective values are equal. So the dual optimal must also be 18500."
+  },
+  "tips": [
+    "Strong duality: primal optimal = dual optimal (when both are feasible and bounded).",
+    "Weak duality only guarantees: dual value provides a bound on the primal."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "What relationship does the Strong Duality Theorem establish between the primal and dual optimal values?"
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Strong duality: Z*_primal = Z*_dual when both problems are feasible."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "In practice: solve both in Pyomo and verify pyo.value(primal.obj) == pyo.value(dual.obj)."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "The answer is option 1: dual optimal = 18500."
+    }
+  ],
+  "solution": "Correct answer: option 1. By the Strong Duality Theorem, when both the primal and dual LPs are feasible, their optimal objective values are equal: Z*_primal = Z*_dual = 18500.",
+  "explanation": "The Strong Duality Theorem is one of the fundamental results in linear optimization. It states that for a primal-dual LP pair where both problems have feasible solutions, the optimal primal objective value exactly equals the optimal dual objective value. This is stronger than the Weak Duality Theorem (which only says the dual provides a bound). Strong duality is the mathematical basis for interpreting dual variables as shadow prices — the dual optimal value equals the total 'value' of the resources at the optimal solution.",
+  "professor": {
+    "originalLabReference": "Lab 5, Example 1 - BIM dual (the lab verifies strong duality: primal obj = dual upper bound = 17700)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

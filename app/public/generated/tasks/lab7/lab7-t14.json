@@ -1,0 +1,37 @@
+{
+  "id": "lab7-t14",
+  "title": "Debug: Knapsack with Three Bugs",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "debugging",
+  "difficulty": "hard",
+  "concepts": ["binary-variable", "knapsack", "debugging", "pyo.Binary"],
+  "estimatedMinutes": 22,
+  "problem": "The server upgrade knapsack model has **three bugs**: (1) domain is `pyo.NonNegativeReals` instead of `pyo.Binary`, (2) objective sense is `pyo.minimize` instead of `pyo.maximize`, (3) the budget constraint is missing the `hours` weighting (sums x directly instead of hours*x). Fix all three.",
+  "formulation": {
+    "variables": "$x_i \\in \\{0,1\\}$.",
+    "objective": "$\\max \\sum_i score_i \\cdot x_i$",
+    "constraints": "$\\sum_i hours_i \\cdot x_i \\le 20$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nupgrades = [\"U1\", \"U2\", \"U3\", \"U4\", \"U5\", \"U6\"]\nscore = {\"U1\": 8, \"U2\": 10, \"U3\": 15, \"U4\": 7, \"U5\": 12, \"U6\": 9}\nhours = {\"U1\": 5, \"U2\": 7,  \"U3\": 12, \"U4\": 4, \"U5\": 8,  \"U6\": 6}\nbudget = 20\n\nm = pyo.ConcreteModel(\"Knapsack\")\nm.I = pyo.Set(initialize=upgrades)\n\n# BUG 1: should be pyo.Binary, not pyo.NonNegativeReals\nm.x = pyo.Var(m.I, domain=pyo.NonNegativeReals)\n\n# BUG 2: should be maximize, not minimize\nm.obj = pyo.Objective(\n    expr=sum(score[i] * m.x[i] for i in m.I),\n    sense=pyo.minimize\n)\n\n# BUG 3: should sum hours[i]*x[i], not just x[i]\nm.budget_con = pyo.Constraint(\n    expr=sum(m.x[i] for i in m.I) <= budget\n)\n\nSOLVER.solve(m)\nselected = [i for i in m.I if pyo.value(m.x[i]) > 0.5]\nprint(\"Selected:\", selected)\nprint(\"Total score:\", sum(score[i] for i in selected))",
+  "tips": [
+    "Binary knapsack needs pyo.Binary domain — NonNegativeReals allows fractional selection.",
+    "We want to MAXIMIZE value in a knapsack problem.",
+    "Budget constraint must weight by hours[i]: sum(hours[i]*x[i]) <= budget."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Three bugs: wrong variable type (should be binary), wrong optimization direction (should maximize), wrong constraint (should weight by hours)."},
+    {"level": 2, "type": "mathematical", "text": "x in {0,1}. max sum(score*x). sum(hours*x) <= 20."},
+    {"level": 3, "type": "pyomo", "text": "domain=pyo.Binary; sense=pyo.maximize; sum(hours[i]*m.x[i] for i in m.I) <= budget."},
+    {"level": 4, "type": "almost-complete", "text": "Line 16: pyo.Binary. Line 20: pyo.maximize. Line 25: hours[i]*m.x[i]."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nupgrades = [\"U1\", \"U2\", \"U3\", \"U4\", \"U5\", \"U6\"]\nscore = {\"U1\": 8, \"U2\": 10, \"U3\": 15, \"U4\": 7, \"U5\": 12, \"U6\": 9}\nhours = {\"U1\": 5, \"U2\": 7,  \"U3\": 12, \"U4\": 4, \"U5\": 8,  \"U6\": 6}\nbudget = 20\n\nm = pyo.ConcreteModel(\"Knapsack\")\nm.I = pyo.Set(initialize=upgrades)\nm.x = pyo.Var(m.I, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(score[i] * m.x[i] for i in m.I),\n    sense=pyo.maximize\n)\n\nm.budget_con = pyo.Constraint(\n    expr=sum(hours[i] * m.x[i] for i in m.I) <= budget\n)\n\nSOLVER.solve(m)\nselected = [i for i in m.I if pyo.value(m.x[i]) > 0.5]\nprint(\"Selected:\", selected)\nprint(\"Total score:\", sum(score[i] for i in selected))",
+  "explanation": "Bug 1: NonNegativeReals allows the solver to set x[i]=0.6, selecting a fraction of an upgrade — meaningless for an implementation decision. pyo.Binary restricts to {0,1}. Bug 2: Minimizing a sum of non-negative values would drive all x[i] to 0 (don't select anything), giving score=0 — the opposite of what we want. Bug 3: Without the hours[i] weight, the budget constraint becomes 'select at most 20 upgrades', not 'use at most 20 implementation hours'. With weights, it correctly limits the total effort.",
+  "professor": {
+    "originalLabReference": "Lab 7, Task 5 + Example 3 - Knapsack Feature/Server Selection (debugging variant)",
+    "originalLabSolution": "m.x = pyo.Var(m.I, domain=pyo.Binary)\nm.obj = pyo.Objective(expr=sum(score[i]*m.x[i]...), sense=pyo.maximize)\nm.budget_con = pyo.Constraint(expr=sum(hours[i]*m.x[i]...) <= budget)",
+    "hasOriginalSolution": true
+  }
+}

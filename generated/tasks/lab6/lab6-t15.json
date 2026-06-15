@@ -1,0 +1,37 @@
+{
+  "id": "lab6-t15",
+  "title": "Supply Chain: Indexed Suppliers and Products",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": ["pyo.Set", "pyo.Param", "DataFrame", "supply-chain"],
+  "estimatedMinutes": 22,
+  "problem": "A retailer sources 4 products from 3 suppliers. Each (supplier, product) pair has a unit cost. Each supplier has a capacity limit and each product has a minimum order quantity. Minimize total procurement cost. Use a DataFrame for (supplier, product) costs and single-indexed DataFrames for capacity and minimum orders.",
+  "formulation": {
+    "variables": "$x_{s,p} \\ge 0$: units of product $p$ from supplier $s$.",
+    "objective": "$\\min \\sum_{s,p} cost_{s,p} \\cdot x_{s,p}$",
+    "constraints": "$\\sum_p x_{s,p} \\le cap_s \\;\\forall s$; $\\sum_s x_{s,p} \\ge min\\_order_p \\;\\forall p$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nsuppliers = [\"S1\", \"S2\", \"S3\"]\nproducts  = [\"P1\", \"P2\", \"P3\", \"P4\"]\n\ncost_data = {\n    (\"S1\",\"P1\"): 10, (\"S1\",\"P2\"): 12, (\"S1\",\"P3\"): 9,  (\"S1\",\"P4\"): 15,\n    (\"S2\",\"P1\"): 11, (\"S2\",\"P2\"): 8,  (\"S2\",\"P3\"): 14, (\"S2\",\"P4\"): 10,\n    (\"S3\",\"P1\"): 9,  (\"S3\",\"P2\"): 13, (\"S3\",\"P3\"): 11, (\"S3\",\"P4\"): 12,\n}\ncap_data       = {\"S1\": 500, \"S2\": 600, \"S3\": 450}\nmin_order_data = {\"P1\": 150, \"P2\": 200, \"P3\": 175, \"P4\": 120}\n\nm = pyo.ConcreteModel(\"SupplyChain\")\n\n# COMPLETE THIS MODEL\n# Define S, P, SP (cross-product), cost, cap, min_order params\n# Variable: x[s,p]\n# Objective: minimize total cost\n# Constraints: supplier capacity and product minimum orders\n\nSOLVER.solve(m)\nprint(\"Total cost: $\", round(pyo.value(m.obj), 2))",
+  "tips": [
+    "Follow the two-index pattern from lab6-t10: m.SP = pyo.Set(initialize=m.S * m.P).",
+    "Supplier capacity sums over products for fixed supplier.",
+    "Minimum order sums over suppliers for fixed product."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Cross-product set m.SP for the two-index variable. Two indexed constraints: capacity (fix s, sum p) and min_order (fix p, sum s)."},
+    {"level": 2, "type": "mathematical", "text": "m.S = pyo.Set(suppliers); m.P = pyo.Set(products); m.SP = pyo.Set(initialize=m.S*m.P); m.cost = pyo.Param(m.SP, initialize=cost_data)."},
+    {"level": 3, "type": "pyomo", "text": "@m.Constraint(m.S) def cap(mm,s): return sum(mm.x[s,p] for p in mm.P) <= mm.cap[s]. @m.Constraint(m.P) def min_ord(mm,p): return sum(mm.x[s,p] for s in mm.S) >= mm.min_order[p]."},
+    {"level": 4, "type": "almost-complete", "text": "Name objective m.obj. Two constraints @m.Constraint(m.S) and @m.Constraint(m.P) — sum over the other index."}
+  ],
+  "solution": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nsuppliers = [\"S1\", \"S2\", \"S3\"]\nproducts  = [\"P1\", \"P2\", \"P3\", \"P4\"]\n\ncost_data = {\n    (\"S1\",\"P1\"): 10, (\"S1\",\"P2\"): 12, (\"S1\",\"P3\"): 9,  (\"S1\",\"P4\"): 15,\n    (\"S2\",\"P1\"): 11, (\"S2\",\"P2\"): 8,  (\"S2\",\"P3\"): 14, (\"S2\",\"P4\"): 10,\n    (\"S3\",\"P1\"): 9,  (\"S3\",\"P2\"): 13, (\"S3\",\"P3\"): 11, (\"S3\",\"P4\"): 12,\n}\ncap_data       = {\"S1\": 500, \"S2\": 600, \"S3\": 450}\nmin_order_data = {\"P1\": 150, \"P2\": 200, \"P3\": 175, \"P4\": 120}\n\nm = pyo.ConcreteModel(\"SupplyChain\")\nm.S         = pyo.Set(initialize=suppliers)\nm.P         = pyo.Set(initialize=products)\nm.SP        = pyo.Set(initialize=m.S * m.P)\nm.cost      = pyo.Param(m.SP, initialize=cost_data)\nm.cap       = pyo.Param(m.S,  initialize=cap_data)\nm.min_order = pyo.Param(m.P,  initialize=min_order_data)\n\nm.x = pyo.Var(m.SP, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef obj(mm):\n    return sum(mm.cost[s,p] * mm.x[s,p] for s,p in mm.SP)\n\n@m.Constraint(m.S)\ndef cap_con(mm, s):\n    return sum(mm.x[s,p] for p in mm.P) <= mm.cap[s]\n\n@m.Constraint(m.P)\ndef min_ord(mm, p):\n    return sum(mm.x[s,p] for s in mm.S) >= mm.min_order[p]\n\nSOLVER.solve(m)\nprint(\"Total cost: $\", round(pyo.value(m.obj), 2))",
+  "explanation": "This model combines the cross-product set pattern (for two-index variables and params) with two separately indexed constraints — one indexed on suppliers, one on products. The capacity constraint fixes a supplier and sums over products; the minimum order constraint fixes a product and sums over suppliers. This is a classic procurement optimization that minimizes cost while guaranteeing supply. Notice how m.cap and m.min_order are single-indexed while m.cost and m.x are double-indexed.",
+  "professor": {
+    "originalLabReference": "Lab 6, advanced task - Supplier/product procurement with two cross-indexed constraint families",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

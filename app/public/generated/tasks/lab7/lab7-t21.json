@@ -1,0 +1,60 @@
+{
+  "id": "lab7-t21",
+  "title": "Fixed-Charge Transportation: Binary Route Activation",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "hard",
+  "concepts": ["binary-variable", "fixed-cost", "transportation", "two-index-MILP"],
+  "estimatedMinutes": 28,
+  "problem": "A fixed-charge transportation model ships from 2 warehouses to 3 customers. Each route (w,c) has a fixed activation cost (if any units are sent) and a variable cost per unit. Fill in the three blanks to declare the binary activation variable, the link constraint, and the objective.",
+  "formulation": {
+    "variables": "$y_{w,c} \\in \\{0,1\\}$: activate route; $x_{w,c} \\ge 0$: units shipped.",
+    "objective": "$\\min \\sum_{w,c} (fixed_{w,c} \\cdot y_{w,c} + var_{w,c} \\cdot x_{w,c})$",
+    "constraints": "$x_{w,c} \\le M \\cdot y_{w,c}$; $\\sum_w x_{w,c} \\ge demand_c$; $\\sum_c x_{w,c} \\le supply_w$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nwarehouses = [\"W1\", \"W2\"]\ncustomers  = [\"C1\", \"C2\", \"C3\"]\nsupply  = {\"W1\": 300, \"W2\": 400}\ndemand  = {\"C1\": 150, \"C2\": 200, \"C3\": 250}\nfixed   = {(\"W1\",\"C1\"): 200, (\"W1\",\"C2\"): 150, (\"W1\",\"C3\"): 180,\n           (\"W2\",\"C1\"): 160, (\"W2\",\"C2\"): 190, (\"W2\",\"C3\"): 140}\nvar     = {(\"W1\",\"C1\"): 4,   (\"W1\",\"C2\"): 6,   (\"W1\",\"C3\"): 5,\n           (\"W2\",\"C1\"): 5,   (\"W2\",\"C2\"): 3,   (\"W2\",\"C3\"): 4}\nM = 400  # Big-M: max units on any route\n\nm = pyo.ConcreteModel(\"FixedChargeTransport\")\nm.W  = pyo.Set(initialize=warehouses)\nm.C  = pyo.Set(initialize=customers)\nm.WC = pyo.Set(initialize=m.W * m.C)\n\nm.x = pyo.Var(m.WC, domain=pyo.NonNegativeReals)\nm.y = pyo.Var(___, domain=pyo.Binary)  # BLANK_1: index on same cross-product set\n\n@m.Objective(sense=pyo.minimize)\ndef obj(mm):\n    return ___  # BLANK_2: sum of fixed*y + var*x over all routes\n\n@m.Constraint(m.WC)\ndef link(mm, w, c):\n    return mm.x[w,c] <= M * ___  # BLANK_3: activate route (w,c)\n\n@m.Constraint(m.C)\ndef demand_con(mm, c):\n    return sum(mm.x[w,c] for w in mm.W) >= demand[c]\n\n@m.Constraint(m.W)\ndef supply_con(mm, w):\n    return sum(mm.x[w,c] for c in mm.C) <= supply[w]\n\nSOLVER.solve(m)\nprint(\"Total cost:\", round(pyo.value(m.obj), 2))\nfor w,c in m.WC:\n    if pyo.value(m.x[w,c]) > 0.01:\n        print(f\"  {w}->{c}: {pyo.value(m.x[w,c]):.0f} units\")",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Index set for binary route-activation variable y",
+      "answer": "m.WC",
+      "acceptable": ["m.WC", "m.W, m.C"]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Objective: sum of fixed activation + variable shipping costs",
+      "answer": "sum(fixed[w,c]*mm.y[w,c] + var[w,c]*mm.x[w,c] for w,c in mm.WC)",
+      "acceptable": [
+        "sum(fixed[w,c]*mm.y[w,c] + var[w,c]*mm.x[w,c] for w,c in mm.WC)",
+        "sum(fixed[w,c]*mm.y[w,c] + var[w,c]*mm.x[w,c] for (w,c) in mm.WC)"
+      ]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "Binary route activation variable in link constraint",
+      "answer": "mm.y[w,c]",
+      "acceptable": ["mm.y[w,c]", "mm.y[w, c]"]
+    }
+  ],
+  "tips": [
+    "y is indexed on the same cross-product set m.WC as x.",
+    "The link constraint x[w,c] <= M*y[w,c] forces x=0 when the route is not activated.",
+    "The objective adds fixed route cost (paid once if route is open) plus variable shipping cost."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "BLANK_1: y needs the same WC set as x. BLANK_2: two-part cost — fixed*y per route + var*x per unit. BLANK_3: the binary variable for that specific route."},
+    {"level": 2, "type": "mathematical", "text": "BLANK_1=m.WC. BLANK_2=sum(fixed[w,c]*mm.y[w,c]+var[w,c]*mm.x[w,c] for w,c in mm.WC). BLANK_3=mm.y[w,c]."},
+    {"level": 3, "type": "pyomo", "text": "m.y = pyo.Var(m.WC, domain=pyo.Binary). Link: mm.x[w,c] <= M*mm.y[w,c]."},
+    {"level": 4, "type": "almost-complete", "text": "BLANK_1=m.WC; BLANK_2=sum(fixed[w,c]*mm.y[w,c]+var[w,c]*mm.x[w,c] for w,c in mm.WC); BLANK_3=mm.y[w,c]."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nwarehouses = [\"W1\", \"W2\"]\ncustomers  = [\"C1\", \"C2\", \"C3\"]\nsupply  = {\"W1\": 300, \"W2\": 400}\ndemand  = {\"C1\": 150, \"C2\": 200, \"C3\": 250}\nfixed   = {(\"W1\",\"C1\"): 200, (\"W1\",\"C2\"): 150, (\"W1\",\"C3\"): 180,\n           (\"W2\",\"C1\"): 160, (\"W2\",\"C2\"): 190, (\"W2\",\"C3\"): 140}\nvar     = {(\"W1\",\"C1\"): 4,   (\"W1\",\"C2\"): 6,   (\"W1\",\"C3\"): 5,\n           (\"W2\",\"C1\"): 5,   (\"W2\",\"C2\"): 3,   (\"W2\",\"C3\"): 4}\nM = 400\n\nm = pyo.ConcreteModel(\"FixedChargeTransport\")\nm.W  = pyo.Set(initialize=warehouses)\nm.C  = pyo.Set(initialize=customers)\nm.WC = pyo.Set(initialize=m.W * m.C)\n\nm.x = pyo.Var(m.WC, domain=pyo.NonNegativeReals)\nm.y = pyo.Var(m.WC, domain=pyo.Binary)\n\n@m.Objective(sense=pyo.minimize)\ndef obj(mm):\n    return sum(fixed[w,c]*mm.y[w,c] + var[w,c]*mm.x[w,c] for w,c in mm.WC)\n\n@m.Constraint(m.WC)\ndef link(mm, w, c):\n    return mm.x[w,c] <= M * mm.y[w,c]\n\n@m.Constraint(m.C)\ndef demand_con(mm, c):\n    return sum(mm.x[w,c] for w in mm.W) >= demand[c]\n\n@m.Constraint(m.W)\ndef supply_con(mm, w):\n    return sum(mm.x[w,c] for c in mm.C) <= supply[w]\n\nSOLVER.solve(m)\nprint(\"Total cost:\", round(pyo.value(m.obj), 2))\nfor w,c in m.WC:\n    if pyo.value(m.x[w,c]) > 0.01:\n        print(f\"  {w}->{c}: {pyo.value(m.x[w,c]):.0f} units\")",
+  "explanation": "Fixed-charge transportation combines the two-index LP structure (Lab 6) with fixed-cost binary activation (Lab 7). Each route has a binary y[w,c] (pay fixed cost to open it) and continuous x[w,c] (ship units). The link x[w,c] <= M*y[w,c] closes the route when y=0. M should be at least the maximum possible flow on any route — here 400 (max supply). The solver decides which routes to open, trading off the fixed activation fee against the per-unit shipping savings.",
+  "professor": {
+    "originalLabReference": "Lab 7, fixed-cost activation pattern (Tasks 1-3) combined with Lab 6 transportation structure",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

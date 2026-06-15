@@ -1,0 +1,86 @@
+{
+  "id": "lab3-t01",
+  "title": "Bakery Daily Production",
+  "lab": "lab3",
+  "labTitle": "Modeling and Solving Problems With Pyomo",
+  "topic": "modeling-basics",
+  "type": "fill-in-blank",
+  "difficulty": "easy",
+  "concepts": [
+    "concrete-model",
+    "decision-variable",
+    "objective-function",
+    "linear-constraint"
+  ],
+  "estimatedMinutes": 10,
+  "problem": "A neighborhood bakery prepares **croissants** and **muffins** each morning. Every croissant earns €4 profit and every muffin earns €3 profit. A croissant costs €1.50 in ingredients and a muffin costs €1.00. The bakery has a daily ingredient budget of **€90** and the oven can bake at most **50 items per day**. How many croissants and muffins should it bake to **maximize daily profit**?",
+  "formulation": {
+    "variables": "$x_c \\ge 0$: number of croissants; $x_m \\ge 0$: number of muffins (whole units).",
+    "objective": "$\\max\\; 4x_c + 3x_m$",
+    "constraints": "$1.5x_c + 1.0x_m \\le 90$ (ingredient budget); $\\; x_c + x_m \\le 50$ (oven capacity); $\\; x_c, x_m \\ge 0$ integer.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Bakery Production\")\n\n# Decision variables: whole numbers of each item\nmodel.x_c = pyo.Var(domain=___)   # BLANK_1\nmodel.x_m = pyo.Var(domain=pyo.NonNegativeIntegers)\n\n@model.Objective(sense=___)        # BLANK_2\ndef profit(m):\n    return 4 * m.x_c + 3 * m.x_m\n\n@model.Constraint()\ndef budget(m):\n    return 1.5 * m.x_c + 1.0 * m.x_m <= ___   # BLANK_3\n\n@model.Constraint()\ndef oven(m):\n    return m.x_c + m.x_m <= 50\n\nSOLVER.solve(model)\nprint(model.x_c(), model.x_m(), pyo.value(model.profit))",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Domain for a whole-unit non-negative variable",
+      "answer": "pyo.NonNegativeIntegers",
+      "acceptable": [
+        "pyo.NonNegativeIntegers",
+        "NonNegativeIntegers"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Optimization sense",
+      "answer": "pyo.maximize",
+      "acceptable": [
+        "pyo.maximize",
+        "maximize"
+      ]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "Daily ingredient budget",
+      "answer": "90",
+      "acceptable": [
+        "90",
+        "90.0"
+      ]
+    }
+  ],
+  "tips": [
+    "Profit is earned, so we are maximizing.",
+    "Items cannot be fractional, so the domain is integer."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "We want as much profit as possible, and we cannot bake half a croissant. What does that say about the sense and the variable domain?"
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "The objective is 4x_c + 3x_m maximized; the budget constraint compares total ingredient cost to the €90 limit."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Use pyo.NonNegativeIntegers for whole units and sense=pyo.maximize on the Objective decorator."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "BLANK_1 = pyo.NonNegativeIntegers, BLANK_2 = pyo.maximize, BLANK_3 = 90."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Bakery Production\")\n\nmodel.x_c = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_m = pyo.Var(domain=pyo.NonNegativeIntegers)\n\n@model.Objective(sense=pyo.maximize)\ndef profit(m):\n    return 4 * m.x_c + 3 * m.x_m\n\n@model.Constraint()\ndef budget(m):\n    return 1.5 * m.x_c + 1.0 * m.x_m <= 90\n\n@model.Constraint()\ndef oven(m):\n    return m.x_c + m.x_m <= 50\n\nSOLVER.solve(model)\nprint(model.x_c(), model.x_m(), pyo.value(model.profit))",
+  "explanation": "The decision variables x_c and x_m are the quantities the bakery controls; they are non-negative integers because you cannot bake a negative or fractional item. The objective sums the per-item profit. The budget constraint caps ingredient spending at €90, and the oven constraint caps total items at 50. The solver searches all feasible (x_c, x_m) and returns the combination with the highest profit. Muffins use fewer ingredients per unit, so the binding resource determines the mix.",
+  "professor": {
+    "originalLabReference": "Lab 3, Task 1 - Cafeteria Meal Planning (sandwiches & salads, budget 60, capacity 20)",
+    "originalLabSolution": "model = pyo.ConcreteModel(\"Cafeteria Meal Planning\")\nmodel.x_S = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_L = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.total_profit = 5 * model.x_S + 7 * model.x_L\nmodel.total_cost = 2 * model.x_S + 3 * model.x_L\n@model.Objective(sense=pyo.maximize)\ndef maximize_profit(m):\n    return m.total_profit\n@model.Constraint()\ndef budget_constraint(m):\n    return m.total_cost <= 60\n@model.Constraint()\ndef capacity_constraint(m):\n    return m.x_S + m.x_L <= 20",
+    "hasOriginalSolution": true
+  }
+}

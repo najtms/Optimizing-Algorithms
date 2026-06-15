@@ -1,0 +1,37 @@
+{
+  "id": "lab6-t12",
+  "title": "Portfolio Allocation: Multi-Asset Class Indexed Model",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "complete-formulation",
+  "difficulty": "hard",
+  "concepts": ["pyo.Set", "pyo.Param", "DataFrame", "portfolio"],
+  "estimatedMinutes": 28,
+  "problem": "A fund manager allocates €1,000,000 across 6 asset classes. Each asset has an expected return (%), risk score, and allocation bounds (min %, max %). Maximize expected return subject to: total allocation = 100%, risk score average <= 4.0, and per-asset bounds. Data is in a DataFrame.",
+  "formulation": {
+    "variables": "$x_i$: fraction of portfolio in asset $i$ (%).",
+    "objective": "$\\max \\sum_i ret_i \\cdot x_i$",
+    "constraints": "$\\sum_i x_i = 100$; $\\frac{\\sum_i risk_i \\cdot x_i}{100} \\le 4.0$; $lb_i \\le x_i \\le ub_i \\;\\forall i$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"asset\":  [\"Equity\", \"Bonds\", \"RealEst\", \"Commodit\", \"Crypto\", \"Cash\"],\n    \"return\": [8.5,       3.2,     6.1,        4.8,         22.0,    1.5],\n    \"risk\":   [6,         2,       4,           5,           9,       1],\n    \"min_pct\":[10,        5,       5,           0,           0,       5],\n    \"max_pct\":[50,        40,      30,          20,          10,      20]\n}).set_index(\"asset\")\n\nm = pyo.ConcreteModel(\"Portfolio\")\n\n# COMPLETE THIS MODEL\n# Hint: bounds constraint is a 3-tuple: (lb, var, ub)\n\nSOLVER.solve(m)\nfor a in m.A:\n    print(f\"{a}: {m.x[a]():.1f}%  return={data.loc[a,'return']}%\")\nprint(\"Expected return:\", round(pyo.value(m.obj), 3), \"%\")",
+  "tips": [
+    "The bounds constraint can be written as: return (mm.min_pct[i], mm.x[i], mm.max_pct[i]) which is a Pyomo 3-tuple range constraint.",
+    "The risk average constraint: sum(risk[i]*x[i]) <= 4.0 * 100 (multiply both sides by 100 to avoid division).",
+    "total allocation uses == 100, not <= 100."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Five components: m.A (Set), m.ret/m.risk/m.min_pct/m.max_pct (Params), m.x (Var), objective (max return), 3 constraints (alloc=100, risk avg<=400, indexed bounds)."},
+    {"level": 2, "type": "mathematical", "text": "risk avg: sum(risk*x) <= 4.0*100. bounds: (min_pct[i], x[i], max_pct[i])."},
+    {"level": 3, "type": "pyomo", "text": "@m.Constraint(m.A) def bounds(mm,i): return (mm.min_pct[i], mm.x[i], mm.max_pct[i]). @m.Constraint() def risk_avg(mm): return sum(mm.risk[i]*mm.x[i] for i in mm.A) <= 400."},
+    {"level": 4, "type": "almost-complete", "text": "Four constraints total: alloc==100, risk<=400, indexed (lb, x, ub) — plus the objective maximize sum(ret*x)."}
+  ],
+  "solution": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"asset\":  [\"Equity\", \"Bonds\", \"RealEst\", \"Commodit\", \"Crypto\", \"Cash\"],\n    \"return\": [8.5,       3.2,     6.1,        4.8,         22.0,    1.5],\n    \"risk\":   [6,         2,       4,           5,           9,       1],\n    \"min_pct\":[10,        5,       5,           0,           0,       5],\n    \"max_pct\":[50,        40,      30,          20,          10,      20]\n}).set_index(\"asset\")\n\nm = pyo.ConcreteModel(\"Portfolio\")\nm.A       = pyo.Set(initialize=data.index.tolist())\nm.ret     = pyo.Param(m.A, initialize=data[\"return\"].to_dict())\nm.risk    = pyo.Param(m.A, initialize=data[\"risk\"].to_dict())\nm.min_pct = pyo.Param(m.A, initialize=data[\"min_pct\"].to_dict())\nm.max_pct = pyo.Param(m.A, initialize=data[\"max_pct\"].to_dict())\n\nm.x = pyo.Var(m.A, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef obj(mm):\n    return sum(mm.ret[i] * mm.x[i] for i in mm.A)\n\n@m.Constraint()\ndef alloc(mm):\n    return sum(mm.x[i] for i in mm.A) == 100\n\n@m.Constraint()\ndef risk_avg(mm):\n    return sum(mm.risk[i] * mm.x[i] for i in mm.A) <= 4.0 * 100\n\n@m.Constraint(m.A)\ndef bounds(mm, i):\n    return (mm.min_pct[i], mm.x[i], mm.max_pct[i])\n\nSOLVER.solve(m)\nfor a in m.A:\n    print(f\"{a}: {m.x[a]():.1f}%  return={data.loc[a,'return']}%\")\nprint(\"Expected return:\", round(pyo.value(m.obj), 3), \"%\")",
+  "explanation": "This model introduces two new patterns: (1) the equality constraint for total allocation (== 100); (2) Pyomo's 3-tuple range constraint (lb, var, ub) which neatly expresses lb <= x <= ub in a single return statement. The risk average is rewritten as sum(risk*x) <= 4.0*100 to avoid division in the constraint (Pyomo handles linear expressions only, not ratios). With Crypto having the highest return (22%) but risk 9 and max 10%, the solver will allocate the max there and then fill the rest based on risk budget.",
+  "professor": {
+    "originalLabReference": "Lab 6, advanced task - Portfolio allocation with range constraints and risk budget",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

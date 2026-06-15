@@ -1,0 +1,76 @@
+{
+  "id": "lab4-t01",
+  "title": "Cloud Storage Tier Allocation",
+  "lab": "lab4",
+  "labTitle": "Linear Optimization Formulation, Modeling Techniques",
+  "topic": "linear-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "easy",
+  "concepts": [
+    "linear-program",
+    "decision-variable",
+    "bounds",
+    "linear-constraint"
+  ],
+  "estimatedMinutes": 12,
+  "problem": "A storage provider sells space in two tiers: **Hot** (fast access) and **Cold** (archival). Each TB of Hot earns €9/month and uses 4 units of disk I/O budget; each TB of Cold earns €4/month and uses 1 unit of I/O budget. Total disk capacity is **500 TB** and the monthly **I/O budget is 1,200 units**. Contracts cap Hot storage at **200 TB**. **Maximize monthly revenue.**",
+  "formulation": {
+    "variables": "$x_h \\in [0, 200]$: TB of Hot; $x_c \\ge 0$: TB of Cold.",
+    "objective": "$\\max\\; 9x_h + 4x_c$",
+    "constraints": "$x_h + x_c \\le 500$ (capacity); $\\; 4x_h + x_c \\le 1200$ (I/O budget); $\\; 0 \\le x_h \\le 200$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Storage Tiers\")\n\n# Hot is capped at 200 TB via bounds; Cold is only non-negative\nmodel.x_h = pyo.Var(bounds=___)        # BLANK_1: (lower, upper)\nmodel.x_c = pyo.Var(bounds=(0, None))\n\n@model.Objective(sense=pyo.maximize)\ndef revenue(m):\n    return 9 * m.x_h + 4 * m.x_c\n\n@model.Constraint()\ndef capacity(m):\n    return m.x_h + m.x_c <= ___       # BLANK_2\n\n@model.Constraint()\ndef io_budget(m):\n    return 4 * m.x_h + m.x_c <= 1200\n\nSOLVER.solve(model)",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Bounds tuple for Hot storage",
+      "answer": "(0, 200)",
+      "acceptable": [
+        "(0, 200)",
+        "(0,200)"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Total disk capacity",
+      "answer": "500",
+      "acceptable": [
+        "500"
+      ]
+    }
+  ],
+  "tips": [
+    "An upper limit on a single variable is cleanest as a bound, not a separate constraint.",
+    "Capacity and I/O budget are two different shared limits."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Hot has its own ceiling (200 TB) plus the shared capacity and I/O limits. Which of these is naturally a variable bound?"
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "0 <= x_h <= 200, x_h + x_c <= 500, 4x_h + x_c <= 1200."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "bounds=(0, 200) encodes the Hot cap; the capacity constraint uses the 500 TB total."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "BLANK_1 = (0, 200), BLANK_2 = 500."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Storage Tiers\")\n\nmodel.x_h = pyo.Var(bounds=(0, 200))\nmodel.x_c = pyo.Var(bounds=(0, None))\n\n@model.Objective(sense=pyo.maximize)\ndef revenue(m):\n    return 9 * m.x_h + 4 * m.x_c\n\n@model.Constraint()\ndef capacity(m):\n    return m.x_h + m.x_c <= 500\n\n@model.Constraint()\ndef io_budget(m):\n    return 4 * m.x_h + m.x_c <= 1200\n\nSOLVER.solve(model)",
+  "explanation": "Bounds are the most efficient way to express a simple per-variable limit, so the 200 TB Hot cap goes in bounds=(0, 200). The remaining two limits couple both tiers and must be Constraints. Hot earns more per TB but consumes four times the I/O, so the I/O budget often becomes the binding constraint that shapes the optimal split.",
+  "professor": {
+    "originalLabReference": "Lab 4, Task 1 - Cloud Storage Service Optimization",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

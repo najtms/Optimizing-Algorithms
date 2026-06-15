@@ -1,0 +1,53 @@
+{
+  "id": "lab5-t02",
+  "title": "Concert Ticket Sales: Full Dual Problem",
+  "lab": "lab5",
+  "labTitle": "Linear Duality, Linear Optimization Solution Methods",
+  "topic": "duality",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": ["dual-problem", "primal-dual", "maximization-dual", "linear-duality"],
+  "estimatedMinutes": 18,
+  "problem": "A festival maximizes profit: $\\max\\; 50x_1 + 120x_2$ (standard/VIP tickets) subject to $x_1 + x_2 \\le 800$ (seats) and $x_1 + 3x_2 \\le 1500$ (staff), $x_1, x_2 \\ge 0$.\n\nThe dual of a **maximization** LP with $\\le$ constraints is a **minimization** LP: introduce $\\lambda_1 \\ge 0$ (seat constraint) and $\\lambda_2 \\ge 0$ (staff constraint). Dual: $\\min\\; 800\\lambda_1 + 1500\\lambda_2$ subject to $A^T\\lambda \\ge c$, $\\lambda \\ge 0$. Write and solve the complete Pyomo dual model.",
+  "formulation": {
+    "variables": "$\\lambda_1, \\lambda_2 \\ge 0$.",
+    "objective": "$\\min\\; 800\\lambda_1 + 1500\\lambda_2$",
+    "constraints": "$\\lambda_1 + \\lambda_2 \\ge 50$ (for $x_1$); $\\; \\lambda_1 + 3\\lambda_2 \\ge 120$ (for $x_2$).",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Concert Dual\")\n\n# Define dual variables (one per primal constraint)\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)   # dual for seat constraint\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)   # dual for staff constraint\n\n# Dual objective: minimize b^T * lambda\nm.obj = pyo.Objective(\n    expr=___,     # COMPLETE: 800*l1 + 1500*l2\n    sense=pyo.minimize\n)\n\n# Dual constraints: A^T * lambda >= c\n# For x1 (coefficients in primal: seat=1, staff=1; primal obj coeff c1=50)\nm.c1 = pyo.Constraint(expr=___)   # COMPLETE\n# For x2 (coefficients: seat=1, staff=3; primal obj coeff c2=120)\nm.c2 = pyo.Constraint(expr=___)   # COMPLETE\n\nSOLVER.solve(m)\nprint(\"l1 =\", pyo.value(m.l1), \"l2 =\", pyo.value(m.l2))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+  "tips": [
+    "For max c^Tx, Ax <= b, x >= 0, the dual is min b^T*lambda, A^T*lambda >= c, lambda >= 0.",
+    "Each dual constraint corresponds to one primal variable.",
+    "By strong duality, the dual optimal equals the primal optimal."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "The primal has 2 constraints (seats, staff) and 2 variables (standard, VIP). The dual has 2 variables (l1, l2) and 2 constraints (one per primal variable)."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Dual obj: 800*l1 + 1500*l2. For x1: l1 + l2 >= 50. For x2: l1 + 3*l2 >= 120."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "expr=800*m.l1 + 1500*m.l2 for objective; c1: m.l1 + m.l2 >= 50; c2: m.l1 + 3*m.l2 >= 120."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "obj: 800*m.l1 + 1500*m.l2; c1: m.l1 + m.l2 >= 50; c2: m.l1 + 3*m.l2 >= 120."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Concert Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)\n\nm.obj = pyo.Objective(\n    expr=800*m.l1 + 1500*m.l2,\n    sense=pyo.minimize\n)\n\nm.c1 = pyo.Constraint(expr=m.l1 + m.l2 >= 50)\nm.c2 = pyo.Constraint(expr=m.l1 + 3*m.l2 >= 120)\n\nSOLVER.solve(m)\nprint(\"l1 =\", pyo.value(m.l1), \"l2 =\", pyo.value(m.l2))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+  "explanation": "For a standard max LP (max c^Tx, Ax <= b, x >= 0), the dual is min b^T*lambda, A^T*lambda >= c, lambda >= 0. The dual objective uses the primal constraint RHS (800 seats, 1500 staff) as coefficients. Each dual constraint corresponds to one primal variable: it sums the constraint coefficients of that variable, weighted by the dual variables, and requires the total to be >= the primal objective coefficient. By strong duality, the dual and primal optima are equal when both are feasible.",
+  "professor": {
+    "originalLabReference": "Lab 5, Task 2 - Concert Ticket Sales (dual of maximization LP with <= constraints)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

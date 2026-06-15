@@ -1,0 +1,802 @@
+﻿{
+    "lab":  "lab4",
+    "labTitle":  "Sensitivity Analysis",
+    "schema":  "../schemas/task.schema.json",
+    "note":  "Phase 2 generated tasks.",
+    "tasks":  [
+                  {
+                      "id":  "lab4-t01",
+                      "title":  "Cloud Storage Tier Allocation",
+                      "lab":  "lab4",
+                      "labTitle":  "Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "linear-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "linear-program",
+                                       "decision-variable",
+                                       "bounds",
+                                       "linear-constraint"
+                                   ],
+                      "estimatedMinutes":  12,
+                      "problem":  "A storage provider sells space in two tiers: **Hot** (fast access) and **Cold** (archival). Each TB of Hot earns â‚¬9/month and uses 4 units of disk I/O budget; each TB of Cold earns â‚¬4/month and uses 1 unit of I/O budget. Total disk capacity is **500 TB** and the monthly **I/O budget is 1,200 units**. Contracts cap Hot storage at **200 TB**. **Maximize monthly revenue.**",
+                      "formulation":  {
+                                          "variables":  "$x_h \\in [0, 200]$: TB of Hot; $x_c \\ge 0$: TB of Cold.",
+                                          "objective":  "$\\max\\; 9x_h + 4x_c$",
+                                          "constraints":  "$x_h + x_c \\le 500$ (capacity); $\\; 4x_h + x_c \\le 1200$ (I/O budget); $\\; 0 \\le x_h \\le 200$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Storage Tiers\")\n\n# Hot is capped at 200 TB via bounds; Cold is only non-negative\nmodel.x_h = pyo.Var(bounds=___)        # BLANK_1: (lower, upper)\nmodel.x_c = pyo.Var(bounds=(0, None))\n\n@model.Objective(sense=pyo.maximize)\ndef revenue(m):\n    return 9 * m.x_h + 4 * m.x_c\n\n@model.Constraint()\ndef capacity(m):\n    return m.x_h + m.x_c \u003c= ___       # BLANK_2\n\n@model.Constraint()\ndef io_budget(m):\n    return 4 * m.x_h + m.x_c \u003c= 1200\n\nSOLVER.solve(model)",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Bounds tuple for Hot storage",
+                                         "answer":  "(0, 200)",
+                                         "acceptable":  [
+                                                            "(0, 200)",
+                                                            "(0,200)"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Total disk capacity",
+                                         "answer":  "500",
+                                         "acceptable":  [
+                                                            "500"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "An upper limit on a single variable is cleanest as a bound, not a separate constraint.",
+                                   "Capacity and I/O budget are two different shared limits."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Hot has its own ceiling (200 TB) plus the shared capacity and I/O limits. Which of these is naturally a variable bound?"
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "0 \u003c= x_h \u003c= 200, x_h + x_c \u003c= 500, 4x_h + x_c \u003c= 1200."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "bounds=(0, 200) encodes the Hot cap; the capacity constraint uses the 500 TB total."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1 = (0, 200), BLANK_2 = 500."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Storage Tiers\")\n\nmodel.x_h = pyo.Var(bounds=(0, 200))\nmodel.x_c = pyo.Var(bounds=(0, None))\n\n@model.Objective(sense=pyo.maximize)\ndef revenue(m):\n    return 9 * m.x_h + 4 * m.x_c\n\n@model.Constraint()\ndef capacity(m):\n    return m.x_h + m.x_c \u003c= 500\n\n@model.Constraint()\ndef io_budget(m):\n    return 4 * m.x_h + m.x_c \u003c= 1200\n\nSOLVER.solve(model)",
+                      "explanation":  "Bounds are the most efficient way to express a simple per-variable limit, so the 200 TB Hot cap goes in bounds=(0, 200). The remaining two limits couple both tiers and must be Constraints. Hot earns more per TB but consumes four times the I/O, so the I/O budget often becomes the binding constraint that shapes the optimal split.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 4, Task 1 - Cloud Storage Service Optimization",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab4-t02",
+                      "title":  "Convert to Canonical Form",
+                      "lab":  "lab4",
+                      "labTitle":  "Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "linear-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "canonical-form",
+                                       "standard-form",
+                                       "modeling-techniques",
+                                       "linear-program"
+                                   ],
+                      "estimatedMinutes":  16,
+                      "problem":  "A streaming service plans new features. The raw model is:\n\n**minimize** $\\; -5a - 8b$\n\nsubject to $\\; a + b \\ge 4$, $\\; 2a - b = 6$, $\\; a \\ge 0,\\; b\\ \\text{free}$.\n\nRewrite this LP in **canonical form** for a *maximization* problem: a maximization objective, all constraints as $\\le$, and all variables non-negative. State the transformed objective, constraints, and variable substitutions.",
+                      "formulation":  {
+                                          "variables":  "$a \\ge 0$; $b$ free $\\to b = b^+ - b^-$ with $b^+, b^- \\ge 0$.",
+                                          "objective":  "Convert min $-5a-8b$ to $\\max\\; \\_\\_\\_$",
+                                          "constraints":  "Turn $\\ge$ into $\\le$ (multiply by $-1$); split the equality into two $\\le$ inequalities; substitute $b$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "# This is a pen-and-paper / formulation task. Fill in the canonical-form model.\n#\n# maximize:   ______________________________\n# subject to: ______________________________   (was a + b \u003e= 4)\n#             ______________________________   (equality, half 1)\n#             ______________________________   (equality, half 2)\n#             a, b_plus, b_minus \u003e= 0\n#\n# Optional: encode it in Pyomo to check it matches the original optimum.",
+                      "tips":  [
+                                   "max f = -min(-f): flipping the objective sign turns min into max.",
+                                   "A free variable becomes the difference of two non-negative variables.",
+                                   "An equality g = c is the pair g \u003c= c and -g \u003c= -c."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Canonical max form needs: a max objective, only \u003c= constraints, and only non-negative variables. Handle each violation in turn."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Objective: maximize 5a + 8b. The \u003e= becomes -(a+b) \u003c= -4. The equality 2a - b = 6 becomes 2a - b \u003c= 6 and -2a + b \u003c= -6. Replace b with b+ - b-."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Declare a, b_plus, b_minus as NonNegativeReals; everywhere b appeared use (b_plus - b_minus)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "max 5a + 8(b+ - b-); s.t. -(a + b+ - b-) \u003c= -4; 2a - (b+ - b-) \u003c= 6; -(2a - (b+ - b-)) \u003c= -6; a, b+, b- \u003e= 0."
+                                    }
+                                ],
+                      "solution":  "Canonical (maximization) form:\n\nmaximize   5a + 8(b_plus - b_minus)\nsubject to -(a + b_plus - b_minus) \u003c= -4\n           2a - (b_plus - b_minus) \u003c= 6\n           -(2a - (b_plus - b_minus)) \u003c= -6\n           a, b_plus, b_minus \u003e= 0\n\nPyomo check (should match the original objective at optimum):\n\nimport pyomo.environ as pyo\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel()\nm.a = pyo.Var(domain=pyo.NonNegativeReals)\nm.bp = pyo.Var(domain=pyo.NonNegativeReals)\nm.bn = pyo.Var(domain=pyo.NonNegativeReals)\n@m.Objective(sense=pyo.maximize)\ndef obj(mm):\n    return 5*mm.a + 8*(mm.bp - mm.bn)\n@m.Constraint()\ndef c1(mm):\n    return -(mm.a + mm.bp - mm.bn) \u003c= -4\n@m.Constraint()\ndef c2(mm):\n    return 2*mm.a - (mm.bp - mm.bn) \u003c= 6\n@m.Constraint()\ndef c3(mm):\n    return -(2*mm.a - (mm.bp - mm.bn)) \u003c= -6\nSOLVER.solve(m)",
+                      "explanation":  "Canonical form standardizes every LP so methods and duality can be applied uniformly. Three rules are used: (1) min f equals max -f, so the signs flip; (2) a \u003e= constraint is multiplied by -1 to become \u003c=; (3) an equality is two opposing \u003c= inequalities; and a free variable is split into the difference of two non-negative parts. The transformed model has the same optimal point, just expressed in the standardized shape.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 4, Task 2 - Mobile App Feature Development (Canonical Form Required)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab4-t03",
+                      "title":  "Canonical vs Standard Form",
+                      "lab":  "lab4",
+                      "labTitle":  "Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "linear-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "canonical-form",
+                                       "standard-form"
+                                   ],
+                      "estimatedMinutes":  5,
+                      "problem":  "In linear optimization, what is the key structural difference between **standard form** and **canonical form** as used in this course?",
+                      "formulation":  {
+                                          "variables":  "n/a (conceptual).",
+                                          "objective":  "n/a",
+                                          "constraints":  "n/a",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "Standard form uses equality constraints (with slack variables) and non-negative variables; canonical form uses inequality (\u003c=) constraints with non-negative variables.",
+                                                   "Standard form allows free variables while canonical form forbids any constraints.",
+                                                   "They are identical; the two names are interchangeable.",
+                                                   "Canonical form must be a minimization and standard form must be a maximization."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "Standard form (used by the simplex method) expresses constraints as equalities by adding slack/surplus variables, with all variables non-negative. Canonical form keeps constraints as inequalities (\u003c=) with non-negative variables. Both can be max or min after sign adjustment."
+                               },
+                      "tips":  [
+                                   "Think about which form the simplex method consumes.",
+                                   "Slack variables turn \u003c= into =."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "One form is built from inequalities; the other converts them to equalities for the algorithm."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Adding a slack s \u003e= 0 turns ax \u003c= b into ax + s = b (standard form)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "In modeling you usually write inequalities (canonical); solvers internally use the equality/slack (standard) representation."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "The first option is correct."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1 â€” standard form uses equalities + slack variables and non-negative variables; canonical form uses \u003c= inequalities with non-negative variables.",
+                      "explanation":  "Both forms describe the same feasible region but package it differently. Canonical form is convenient for stating models and for duality; standard form, obtained by introducing slack/surplus variables, gives the equality system the simplex method operates on. Converting between them is a routine modeling skill emphasized in Lab 4.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 4 - Formulation \u0026 Modeling Techniques (canonical/standard form discussion)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab4-t04",
+                      "title":  "Maximizing a Revenue-to-Cost Ratio",
+                      "lab":  "lab4",
+                      "labTitle":  "Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "linear-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "ratio-objective",
+                                       "canonical-form",
+                                       "linear-program",
+                                       "modeling-techniques"
+                                   ],
+                      "estimatedMinutes":  25,
+                      "problem":  "A subscription-box company offers two bundles, **Lite** ($x_1$) and **Plus** ($x_2$). Bundle revenue is $6x_1 + 9x_2$ and bundle cost is $2x_1 + 3x_2 + 4$ (the +4 is a fixed weekly cost). Operations allow $x_1 + x_2 \\le 50$ and $x_1 \\le 30$. The company wants to **maximize the revenue-to-cost ratio** $\\frac{6x_1 + 9x_2}{2x_1 + 3x_2 + 4}$. This is a linear-fractional program. Apply the **Charnes-Cooper transformation** to turn it into an LP, and state the resulting linear model.",
+                      "formulation":  {
+                                          "variables":  "Introduce $t \u003e 0$ and $y_i = t\\,x_i \\ge 0$. Then $x_i = y_i / t$.",
+                                          "objective":  "$\\max\\; 6y_1 + 9y_2$",
+                                          "constraints":  "Normalize denominator: $2y_1 + 3y_2 + 4t = 1$; scale originals: $y_1 + y_2 \\le 50t$, $y_1 \\le 30t$; $t \u003e 0$, $y_i \\ge 0$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Ratio via Charnes-Cooper\")\n\nm.y1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.y2 = pyo.Var(domain=pyo.NonNegativeReals)\nm.t  = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef ratio(mm):\n    return ___                       # numerator in y-space\n\n@m.Constraint()\ndef normalize(mm):\n    return ___                       # denominator scaled to 1\n\n@m.Constraint()\ndef ops(mm):\n    return mm.y1 + mm.y2 \u003c= ___      # original capacity, scaled by t\n\n@m.Constraint()\ndef lite_cap(mm):\n    return mm.y1 \u003c= 30 * mm.t\n\nSOLVER.solve(m)\n# Recover originals:  x1 = y1/t,  x2 = y2/t\nprint(m.y1()/m.t(), m.y2()/m.t())",
+                      "tips":  [
+                                   "Charnes-Cooper sets t = 1/denominator and y = t*x.",
+                                   "The denominator is forced to 1 by the normalize constraint, so the objective is just the (scaled) numerator.",
+                                   "Every original constraint b becomes \u003c= b*t."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "A ratio objective is not linear. The trick rescales all variables by the reciprocal of the denominator so the denominator becomes a constant 1."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Let t = 1/(2x1+3x2+4) and y_i = t x_i. Maximize 6y1+9y2 subject to 2y1+3y2+4t = 1 and each original a x \u003c= b becoming a y \u003c= b t."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "objective returns 6*mm.y1 + 9*mm.y2; normalize returns 2*mm.y1 + 3*mm.y2 + 4*mm.t == 1; ops bound is 50*mm.t."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "ratio: return 6*mm.y1 + 9*mm.y2; normalize: return 2*mm.y1 + 3*mm.y2 + 4*mm.t == 1; ops: \u003c= 50*mm.t."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Ratio via Charnes-Cooper\")\n\nm.y1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.y2 = pyo.Var(domain=pyo.NonNegativeReals)\nm.t  = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef ratio(mm):\n    return 6 * mm.y1 + 9 * mm.y2\n\n@m.Constraint()\ndef normalize(mm):\n    return 2 * mm.y1 + 3 * mm.y2 + 4 * mm.t == 1\n\n@m.Constraint()\ndef ops(mm):\n    return mm.y1 + mm.y2 \u003c= 50 * mm.t\n\n@m.Constraint()\ndef lite_cap(mm):\n    return mm.y1 \u003c= 30 * mm.t\n\nSOLVER.solve(m)\nprint(\"x1 =\", m.y1()/m.t(), \" x2 =\", m.y2()/m.t())",
+                      "explanation":  "A linear-fractional objective (a ratio of two linear functions) is not linear, but the Charnes-Cooper transformation makes it solvable as an LP. By defining t = 1/(denominator) and y_i = t*x_i, the denominator is pinned to 1 via the normalize equality, so maximizing the ratio reduces to maximizing the numerator 6y1 + 9y2. Each original constraint aÂ·x \u003c= b is homogenized to aÂ·y \u003c= bÂ·t. After solving, recover the real decisions with x_i = y_i / t. This is the key advanced modeling technique introduced in Lab 4.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 4, Task 4 - Maximizing Revenue-to-Cost Ratio (Cloud Service Packages)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab4-t05",
+                      "title":  "Debug: Price-Uncertainty Production Bounds",
+                      "lab":  "lab4",
+                      "labTitle":  "Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "linear-optimization",
+                      "type":  "debugging",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "bounds",
+                                       "linear-constraint",
+                                       "modeling-techniques"
+                                   ],
+                      "estimatedMinutes":  14,
+                      "problem":  "A factory plans output of two SKUs under a worst-case (lowest) price scenario: SKU-1 sells for at least â‚¬7 and SKU-2 for at least â‚¬5. Production must satisfy $x_1 \\le 40$, $x_2 \\le 60$, and a shared machine limit $x_1 + x_2 \\le 80$. The model should **maximize guaranteed revenue** $7x_1 + 5x_2$. The code has **two bugs**: a variable upper bound was written as a lower bound, and the machine limit is missing. Fix them.",
+                      "formulation":  {
+                                          "variables":  "$0 \\le x_1 \\le 40$; $0 \\le x_2 \\le 60$.",
+                                          "objective":  "$\\max\\; 7x_1 + 5x_2$",
+                                          "constraints":  "$x_1 + x_2 \\le 80$ (machine).",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Worst-case Production\")\n\n# BUG 1: bounds reversed -\u003e forces x1 \u003e= 40 instead of x1 \u003c= 40\nm.x1 = pyo.Var(bounds=(40, None))\nm.x2 = pyo.Var(bounds=(0, 60))\n\n@m.Objective(sense=pyo.maximize)\ndef revenue(mm):\n    return 7 * mm.x1 + 5 * mm.x2\n\n# BUG 2: the shared machine constraint is missing entirely\n\nSOLVER.solve(m)\nprint(m.x1(), m.x2())",
+                      "tips":  [
+                                   "bounds=(lower, upper) â€” order matters.",
+                                   "A shared resource limit cannot be expressed as a single-variable bound."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "x1 has a maximum of 40, not a minimum. And there is a limit that couples x1 and x2 which no bound can capture."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "0 \u003c= x1 \u003c= 40 and x1 + x2 \u003c= 80 must both hold."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Use bounds=(0, 40) for x1 and add a @m.Constraint() returning mm.x1 + mm.x2 \u003c= 80."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "m.x1 = pyo.Var(bounds=(0, 40)); add machine(mm): return mm.x1 + mm.x2 \u003c= 80."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Worst-case Production\")\n\nm.x1 = pyo.Var(bounds=(0, 40))\nm.x2 = pyo.Var(bounds=(0, 60))\n\n@m.Objective(sense=pyo.maximize)\ndef revenue(mm):\n    return 7 * mm.x1 + 5 * mm.x2\n\n@m.Constraint()\ndef machine(mm):\n    return mm.x1 + mm.x2 \u003c= 80\n\nSOLVER.solve(m)\nprint(m.x1(), m.x2())",
+                      "explanation":  "bounds=(40, None) wrongly forces x1 to be at least 40, distorting the feasible region; the intended cap is bounds=(0, 40). Single-variable caps belong in bounds, but the machine limit couples both variables and therefore must be a Constraint. With both fixes, the model maximizes the worst-case (guaranteed) revenue within all production limits.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 4, Task 3 - Production Planning Under Price Uncertainty",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab4-t06",
+                      "title":  "Encoding a Range (Double-Sided) Constraint",
+                      "lab":  "lab4",
+                      "labTitle":  "Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "linear-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "range-constraint",
+                                       "modeling-techniques",
+                                       "linear-constraint",
+                                       "bounds"
+                                   ],
+                      "estimatedMinutes":  10,
+                      "problem":  "A blending plant mixes two ingredients, **A** and **B** (in kg). The blend must contain **between 30 % and 60 %** of ingredient A by weight. The total batch size is fixed at **100 kg**: $x_A + x_B = 100$. Since the total is known, the percentage rule simplifies to $30 \\le x_A \\le 60$. Write the Pyomo constraints that encode the double-sided range for A and the equality for total batch size.",
+                      "formulation":  {
+                                          "variables":  "$x_A, x_B \\ge 0$ (kg).",
+                                          "objective":  "(feasibility / any cost objective)",
+                                          "constraints":  "$30 \\le x_A \\le 60$; $\\; x_A + x_B = 100$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Blending\")\n\nmodel.xA = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.xB = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.minimize)\ndef dummy(m):\n    return m.xA + m.xB   # feasibility objective\n\n# Double-sided range: Pyomo accepts a 3-tuple (lower, expr, upper)\n@model.Constraint()\ndef a_range(m):\n    return ___, m.xA, ___   # BLANK_1, BLANK_2: (lower, expr, upper)\n\n@model.Constraint()\ndef batch(m):\n    return m.xA + m.xB == ___   # BLANK_3: total batch size\n\nSOLVER.solve(model)\nprint(\"xA =\", model.xA(), \"xB =\", model.xB())",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Lower bound for A (30 % of 100 kg)",
+                                         "answer":  "30",
+                                         "acceptable":  [
+                                                            "30",
+                                                            "30.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Upper bound for A (60 % of 100 kg)",
+                                         "answer":  "60",
+                                         "acceptable":  [
+                                                            "60",
+                                                            "60.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "Total batch size",
+                                         "answer":  "100",
+                                         "acceptable":  [
+                                                            "100",
+                                                            "100.0"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "Pyomo accepts a 3-tuple (lower, expr, upper) for range constraints â€” more concise than two separate inequalities.",
+                                   "An equality constraint uses == in the return statement."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "A range constraint 30 \u003c= xA \u003c= 60 can be expressed as a 3-tuple (30, m.xA, 60) in Pyomo. What are the bounds here given a 100 kg total?"
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "30 % of 100 kg = 30; 60 % of 100 kg = 60. The equality is xA + xB = 100."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Return (30, m.xA, 60) for the range; return m.xA + m.xB == 100 for the batch equality."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1 = 30, BLANK_2 = 60, BLANK_3 = 100."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Blending\")\n\nmodel.xA = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.xB = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.minimize)\ndef dummy(m):\n    return m.xA + m.xB\n\n@model.Constraint()\ndef a_range(m):\n    return 30, m.xA, 60\n\n@model.Constraint()\ndef batch(m):\n    return m.xA + m.xB == 100\n\nSOLVER.solve(model)\nprint(\"xA =\", model.xA(), \"xB =\", model.xB())",
+                      "explanation":  "Pyomo supports a 3-tuple (lower, expression, upper) syntax for range constraints, which is more concise than writing two separate inequality constraints. The equality m.xA + m.xB == 100 uses == directly in the return statement. Since the total is fixed at 100 kg, the percentage range 30 %â€“60 % reduces to absolute values 30â€“60, which could alternatively be encoded as bounds on xA. The 3-tuple form is particularly useful when the expression inside is more complex than a single variable.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 4, Task 2 - Mobile App Feature Development (range and equality constraints as canonical form modeling techniques)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab4-t07",
+                      "title":  "Two-Period Inventory Planning",
+                      "lab":  "lab4",
+                      "labTitle":  "Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "linear-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "multi-period",
+                                       "inventory",
+                                       "modeling-techniques",
+                                       "linear-program"
+                                   ],
+                      "estimatedMinutes":  20,
+                      "problem":  "A manufacturer plans production over **two periods**. Demand in period 1 is **40 units**; period 2 is **55 units**. Production capacity is **50 units/period**. Excess units produced in period 1 carry over to period 2 at a holding cost of **â‚¬2/unit**. Production cost is **â‚¬10/unit** in both periods. **Minimize total cost.** Define variables $p_1, p_2$ (production each period) and $I$ (inventory carried over), and write the full Pyomo model.",
+                      "formulation":  {
+                                          "variables":  "$p_1 \\in [0, 50]$; $p_2 \\in [0, 50]$; $I \\ge 0$ (carryover inventory).",
+                                          "objective":  "$\\min\\; 10p_1 + 10p_2 + 2I$",
+                                          "constraints":  "$I = p_1 - 40$ (period 1 inventory balance); $\\; p_2 + I \\ge 55$ (period 2 demand); capacities enforced via bounds.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Inventory Planning\")\n\nmodel.p1 = pyo.Var(bounds=(0, 50))   # period 1 production\nmodel.p2 = pyo.Var(bounds=(0, 50))   # period 2 production\nmodel.I  = pyo.Var(domain=pyo.NonNegativeReals)   # carryover inventory\n\n@model.Objective(sense=pyo.minimize)\ndef total_cost(m):\n    return ___   # COMPLETE: production + holding cost\n\n@model.Constraint()\ndef inv_balance(m):\n    return ___   # COMPLETE: I == p1 - 40 (period 1 surplus)\n\n@model.Constraint()\ndef p2_demand(m):\n    return ___   # COMPLETE: p2 + I \u003e= 55\n\nSOLVER.solve(model)\nprint(\"p1 =\", model.p1(), \"p2 =\", model.p2(), \"I =\", model.I())",
+                      "tips":  [
+                                   "The inventory balance is an equality: leftover = p1 minus period 1 demand.",
+                                   "Period 2 demand can be met from both period 2 production and carryover inventory.",
+                                   "Holding cost only applies to I, not to production quantities."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Inventory is what\u0027s left after meeting period 1 demand. Period 2 has two sources: its own production and the carryover stock."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Cost = 10p1 + 10p2 + 2I. Balance: I == p1 - 40. Demand 2: p2 + I \u003e= 55."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "total_cost returns 10*m.p1 + 10*m.p2 + 2*m.I; inv_balance returns m.I == m.p1 - 40; p2_demand returns m.p2 + m.I \u003e= 55."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "cost: 10*m.p1 + 10*m.p2 + 2*m.I; balance: m.I == m.p1 - 40; demand2: m.p2 + m.I \u003e= 55."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Inventory Planning\")\n\nmodel.p1 = pyo.Var(bounds=(0, 50))\nmodel.p2 = pyo.Var(bounds=(0, 50))\nmodel.I  = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.minimize)\ndef total_cost(m):\n    return 10 * m.p1 + 10 * m.p2 + 2 * m.I\n\n@model.Constraint()\ndef inv_balance(m):\n    return m.I == m.p1 - 40\n\n@model.Constraint()\ndef p2_demand(m):\n    return m.p2 + m.I \u003e= 55\n\nSOLVER.solve(model)\nprint(\"p1 =\", model.p1(), \"p2 =\", model.p2(), \"I =\", model.I())",
+                      "explanation":  "Multi-period models introduce inventory variables that link periods through a balance equation. The balance I = p1 - 40 expresses that inventory is what period 1 production exceeds period 1 demand. Period 2 can draw on both its own production and the carryover I. The holding cost makes it expensive to overproduce in period 1, so the optimizer balances the trade-off between building safety stock and leaving demand to period 2 production. The bounds (0, 50) on p1 and p2 enforce capacity without requiring separate constraints.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 4, Task 3 - Production Planning Under Price Uncertainty (multi-period extension with inventory carryover balance equation)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab4-t08",
+                      "title":  "Debug: Portfolio Allocation Model",
+                      "lab":  "lab4",
+                      "labTitle":  "Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "linear-optimization",
+                      "type":  "debugging",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "linear-program",
+                                       "modeling-techniques",
+                                       "bounds",
+                                       "linear-constraint"
+                                   ],
+                      "estimatedMinutes":  16,
+                      "problem":  "An investor allocates wealth between **Stocks** ($s$) and **Bonds** ($b$). Total wealth is **â‚¬100k** (must be fully invested). Stocks return 8 % and bonds 4 % annually. Stocks may be at most **70 %** of the portfolio. The model should **maximize expected return**. The code has **two bugs**: the stock cap uses the wrong bound direction, and the full-investment equality is written as an inequality. Fix them.",
+                      "formulation":  {
+                                          "variables":  "$s \\in [0, 70]$ (â‚¬k in stocks); $b \\ge 0$ (â‚¬k in bonds).",
+                                          "objective":  "$\\max\\; 0.08s + 0.04b$",
+                                          "constraints":  "$s + b = 100$ (full investment); $\\; s \\le 70$ (stock cap).",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Portfolio\")\n\n# BUG 1: stock cap uses wrong bound direction (\u003e= instead of \u003c=)\nm.s = pyo.Var(bounds=(70, None))   # should be at most 70, not at least 70\nm.b = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef ret(mm):\n    return 0.08 * mm.s + 0.04 * mm.b\n\n# BUG 2: full-investment must be equality, not inequality\n@m.Constraint()\ndef invest(mm):\n    return mm.s + mm.b \u003c= 100\n\nSOLVER.solve(m)\nprint(\"s =\", m.s(), \"b =\", m.b())",
+                      "tips":  [
+                                   "A portfolio cap is an upper bound: bounds=(0, 70).",
+                                   "Full investment means s + b must equal exactly 100, not at most 100."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Stocks have a maximum allocation (cap), not a minimum. And all wealth must be deployed â€” not just some of it."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "0 \u003c= s \u003c= 70; s + b = 100 (equality, not \u003c=)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Use bounds=(0, 70) to cap stocks. Change the invest constraint to return mm.s + mm.b == 100."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "m.s = pyo.Var(bounds=(0, 70)); invest: return mm.s + mm.b == 100."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Portfolio\")\n\nm.s = pyo.Var(bounds=(0, 70))\nm.b = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef ret(mm):\n    return 0.08 * mm.s + 0.04 * mm.b\n\n@m.Constraint()\ndef invest(mm):\n    return mm.s + mm.b == 100\n\nSOLVER.solve(m)\nprint(\"s =\", m.s(), \"b =\", m.b())",
+                      "explanation":  "Bug 1: bounds=(70, None) forces s \u003e= 70, the opposite of the intended cap; correcting to bounds=(0, 70) properly limits stock allocation to at most 70 k. Bug 2: an inequality (\u003c= 100) allows the optimizer to leave some wealth uninvested, which would trivially reduce the allocated base and distort the result; an equality (== 100) forces all wealth to be allocated. With both fixes, the model correctly maximizes return by allocating as much as possible to the higher-yielding stocks up to the 70 % cap, with the remainder in bonds.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 4, Task 3 - Production Planning Under Price Uncertainty (bounds direction bug and equality vs inequality modeling technique)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab4-t09",
+                      "title":  "Shadow Prices and Constraint Value",
+                      "lab":  "lab4",
+                      "labTitle":  "Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "linear-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "sensitivity-analysis",
+                                       "dual-variables",
+                                       "modeling-techniques",
+                                       "linear-program"
+                                   ],
+                      "estimatedMinutes":  8,
+                      "problem":  "After solving an LP, the **shadow price** (dual value) of the machine-hours constraint is **â‚¬15**. The constraint is $2x + 3y \\le 120$ (machine hours available). What does this shadow price tell you?",
+                      "formulation":  {
+                                          "variables":  "$x, y \\ge 0$.",
+                                          "objective":  "$\\max$ (revenue)",
+                                          "constraints":  "$2x + 3y \\le 120$ (machine-hours).",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "Adding one more machine-hour (raising the RHS to 121) would increase optimal revenue by approximately â‚¬15.",
+                                                   "The current solution uses â‚¬15 worth of machine hours.",
+                                                   "The shadow price means x or y must be reduced by 15 units.",
+                                                   "A shadow price of â‚¬15 indicates the constraint is non-binding and has slack."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "A shadow price (dual variable) is the marginal value of relaxing the constraint RHS by one unit. Raising the machine-hours limit from 120 to 121 improves the optimal objective by approximately â‚¬15. This only holds for binding constraints within the current basis range."
+                               },
+                      "tips":  [
+                                   "Shadow price = marginal improvement in the objective per unit relaxation of the constraint RHS.",
+                                   "A non-binding constraint has a shadow price of 0."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Think of the shadow price as the \u0027price\u0027 the optimizer would pay for one extra unit of the constrained resource."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Shadow price = dZ*/db where Z* is the optimal objective and b is the constraint RHS. Here dZ*/d(120) â‰ˆ â‚¬15."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "In Pyomo, retrieve dual values via model.dual[model.machine] after attaching a pyo.Suffix(direction=pyo.Suffix.IMPORT) named \u0027dual\u0027."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "The answer is option 1: one more machine-hour adds approximately â‚¬15 to the optimum."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. The shadow price of â‚¬15 means that relaxing the machine-hours constraint by one unit (from 120 to 121) improves the optimal objective by approximately â‚¬15.",
+                      "explanation":  "Shadow prices (dual variables) quantify the marginal value of each constraint\u0027s right-hand side. A shadow price of â‚¬15 on the machine-hours constraint means the solver would \u0027pay\u0027 up to â‚¬15 for one additional hour of machine time. This insight guides investment decisions: if renting an extra machine-hour costs less than â‚¬15, it is profitable to do so. A shadow price of 0 indicates a non-binding (slack) constraint â€” its RHS can be tightened without affecting the objective. Shadow prices are only valid within a range (the basis remains unchanged); large changes require re-solving.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 4, Task 4 - Maximizing Revenue-to-Cost Ratio (sensitivity and dual variable discussion in the lab notebook)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab4-t10",
+                      "title":  "Linearizing an Absolute Value Objective",
+                      "lab":  "lab4",
+                      "labTitle":  "Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "linear-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "absolute-value-linearization",
+                                       "modeling-techniques",
+                                       "linear-program",
+                                       "auxiliary-variable"
+                                   ],
+                      "estimatedMinutes":  25,
+                      "problem":  "A logistics planner wants a hub location $h \\in [0, 100]$ that **minimizes total deviation** from three depots at positions 20, 50, and 80 km: $\\min |h - 20| + |h - 50| + |h - 80|$. Since $|\\cdot|$ is not linear, introduce auxiliary variables $d_1, d_2, d_3 \\ge 0$ for each absolute difference and linearize using: $d_i \\ge h - p_i$ and $d_i \\ge p_i - h$. The objective then becomes $\\min\\; d_1 + d_2 + d_3$.",
+                      "formulation":  {
+                                          "variables":  "$h \\in [0, 100]$; $d_1, d_2, d_3 \\ge 0$.",
+                                          "objective":  "$\\min\\; d_1 + d_2 + d_3$",
+                                          "constraints":  "$d_i \\ge h - p_i$ and $d_i \\ge p_i - h$ for each $p_i \\in \\{20, 50, 80\\}$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Hub Location\")\n\nm.h  = pyo.Var(bounds=(0, 100))\nm.d1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.d2 = pyo.Var(domain=pyo.NonNegativeReals)\nm.d3 = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef total_dev(mm):\n    return ___                        # BLANK_1: sum of all d variables\n\n# Linearization for depot 1 (position 20)\n@m.Constraint()\ndef d1_pos(mm):\n    return mm.d1 \u003e= mm.h - 20\n\n@m.Constraint()\ndef d1_neg(mm):\n    return mm.d1 \u003e= ___ - mm.h       # BLANK_2: depot 1 position\n\n# Linearization for depot 2 (position 50)\n@m.Constraint()\ndef d2_pos(mm):\n    return mm.d2 \u003e= mm.h - ___       # BLANK_3: depot 2 position\n\n@m.Constraint()\ndef d2_neg(mm):\n    return mm.d2 \u003e= 50 - mm.h\n\n# Linearization for depot 3 (position 80)\n@m.Constraint()\ndef d3_pos(mm):\n    return mm.d3 \u003e= mm.h - 80\n\n@m.Constraint()\ndef d3_neg(mm):\n    return mm.d3 \u003e= 80 - mm.h\n\nSOLVER.solve(m)\nprint(\"Hub at:\", m.h(), \"Total deviation:\", pyo.value(m.total_dev))",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Objective: sum of all deviation auxiliaries",
+                                         "answer":  "mm.d1 + mm.d2 + mm.d3",
+                                         "acceptable":  [
+                                                            "mm.d1 + mm.d2 + mm.d3",
+                                                            "m.d1 + m.d2 + m.d3"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Depot 1 position in the negative-direction constraint",
+                                         "answer":  "20",
+                                         "acceptable":  [
+                                                            "20",
+                                                            "20.0"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "Depot 2 position in the positive-direction constraint",
+                                         "answer":  "50",
+                                         "acceptable":  [
+                                                            "50",
+                                                            "50.0"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "|h - p| is modeled as: minimize d subject to d \u003e= h - p AND d \u003e= p - h.",
+                                   "The objective minimizes the sum of auxiliaries â€” not the original |Â·| expressions directly.",
+                                   "The minimizer pushes each d as low as possible, which forces d = |h - p| at optimum."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Each |h - p| becomes one auxiliary d with two constraints: d \u003e= h - p (hub is right of depot) and d \u003e= p - h (hub is left of depot). Minimizing d forces it to equal the absolute value."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Objective: min d1 + d2 + d3. For depot 1: d1 \u003e= h - 20 and d1 \u003e= 20 - h. Same pattern for depots 2 and 3."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "total_dev returns mm.d1 + mm.d2 + mm.d3; d1_neg returns mm.d1 \u003e= 20 - mm.h; d2_pos returns mm.d2 \u003e= mm.h - 50."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1 = mm.d1 + mm.d2 + mm.d3, BLANK_2 = 20, BLANK_3 = 50."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Hub Location\")\n\nm.h  = pyo.Var(bounds=(0, 100))\nm.d1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.d2 = pyo.Var(domain=pyo.NonNegativeReals)\nm.d3 = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef total_dev(mm):\n    return mm.d1 + mm.d2 + mm.d3\n\n@m.Constraint()\ndef d1_pos(mm):\n    return mm.d1 \u003e= mm.h - 20\n\n@m.Constraint()\ndef d1_neg(mm):\n    return mm.d1 \u003e= 20 - mm.h\n\n@m.Constraint()\ndef d2_pos(mm):\n    return mm.d2 \u003e= mm.h - 50\n\n@m.Constraint()\ndef d2_neg(mm):\n    return mm.d2 \u003e= 50 - mm.h\n\n@m.Constraint()\ndef d3_pos(mm):\n    return mm.d3 \u003e= mm.h - 80\n\n@m.Constraint()\ndef d3_neg(mm):\n    return mm.d3 \u003e= 80 - mm.h\n\nSOLVER.solve(m)\nprint(\"Hub at:\", m.h(), \"Total deviation:\", pyo.value(m.total_dev))",
+                      "explanation":  "Absolute values make an objective non-linear, but the standard linearization trick replaces each |h - p| with an auxiliary variable d forced by two linear constraints to equal the absolute value. Because minimization pushes d as low as possible, and d must be \u003e= h-p and \u003e= p-h, at optimum d = max(h-p, p-h) = |h-p|. This is a key technique in LP modeling: piecewise-linear and absolute-value objectives can always be linearized with auxiliary variables and additional constraints, keeping the model solvable with standard LP solvers like HiGHS.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 4, Task 4 - Linearization Techniques (absolute value and piecewise linear objectives, hub-location example)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab4-t11",
+                      "title":  "Fuel Blending with Proportion Constraints",
+                      "lab":  "lab4",
+                      "labTitle":  "Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "linear-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "blending-constraints",
+                                       "modeling-techniques",
+                                       "linear-program",
+                                       "linear-constraint"
+                                   ],
+                      "estimatedMinutes":  25,
+                      "problem":  "A refinery blends three crude inputs â€” **A**, **B**, **C** â€” to produce **1,000 barrels** of fuel. Cost per barrel: A=â‚¬30, B=â‚¬20, C=â‚¬25. Quality rules: the blend must contain **at most 40 %** of A ($x_A \\le 400$); **at least 25 %** of B ($x_B \\ge 250$); and the combined share of A and C must be **at most 60 %** ($x_A + x_C \\le 600$). **Minimize blending cost.** Write the complete Pyomo model.",
+                      "formulation":  {
+                                          "variables":  "$x_A, x_B, x_C \\ge 0$ (barrels).",
+                                          "objective":  "$\\min\\; 30x_A + 20x_B + 25x_C$",
+                                          "constraints":  "$x_A + x_B + x_C = 1000$; $\\; x_A \\le 400$; $\\; x_B \\ge 250$; $\\; x_A + x_C \\le 600$; $\\; x_{i} \\ge 0$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Fuel Blending\")\n\nmodel.xA = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.xB = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.xC = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.minimize)\ndef cost(m):\n    return ___   # COMPLETE: weighted blending cost\n\n@model.Constraint()\ndef total(m):\n    return ___   # COMPLETE: must produce exactly 1000 barrels\n\n@model.Constraint()\ndef max_A(m):\n    return ___   # COMPLETE: A \u003c= 40% of total\n\n@model.Constraint()\ndef min_B(m):\n    return ___   # COMPLETE: B \u003e= 25% of total\n\n@model.Constraint()\ndef max_AC(m):\n    return ___   # COMPLETE: A + C \u003c= 60% of total\n\nSOLVER.solve(model)\nprint(\"xA=\", model.xA(), \"xB=\", model.xB(), \"xC=\", model.xC())",
+                      "tips":  [
+                                   "Since total is fixed at 1000, percentage constraints simplify to fixed RHS values.",
+                                   "The total constraint is an equality (==).",
+                                   "The A+C constraint couples two variables and cannot be expressed as individual bounds."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "With a fixed total of 1000 barrels, 40 % = 400, 25 % = 250, 60 % = 600. Percentage constraints become constants."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "cost = 30xA + 20xB + 25xC. total: xA+xB+xC = 1000. max_A: xA \u003c= 400. min_B: xB \u003e= 250. max_AC: xA+xC \u003c= 600."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "cost returns 30*m.xA + 20*m.xB + 25*m.xC; total returns m.xA + m.xB + m.xC == 1000; min_B returns m.xB \u003e= 250."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "cost: 30*m.xA + 20*m.xB + 25*m.xC; total: == 1000; max_A: m.xA \u003c= 400; min_B: m.xB \u003e= 250; max_AC: m.xA + m.xC \u003c= 600."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Fuel Blending\")\n\nmodel.xA = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.xB = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.xC = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.minimize)\ndef cost(m):\n    return 30 * m.xA + 20 * m.xB + 25 * m.xC\n\n@model.Constraint()\ndef total(m):\n    return m.xA + m.xB + m.xC == 1000\n\n@model.Constraint()\ndef max_A(m):\n    return m.xA \u003c= 400\n\n@model.Constraint()\ndef min_B(m):\n    return m.xB \u003e= 250\n\n@model.Constraint()\ndef max_AC(m):\n    return m.xA + m.xC \u003c= 600\n\nSOLVER.solve(model)\nprint(\"xA=\", model.xA(), \"xB=\", model.xB(), \"xC=\", model.xC())",
+                      "explanation":  "Blending problems are a classic LP application. The fixed total (1000 barrels) is an equality constraint â€” unusual compared to most \u003c= constraints in these labs. Percentage constraints simplify to absolute barrel counts when the total is fixed. The A+C constraint couples two variables and cannot be expressed as individual bounds. Because B is cheapest at â‚¬20/barrel and has a minimum floor of 250, the optimizer will tend to maximize B\u0027s share; the A cap and A+C cap limit the more and moderately expensive options. The optimal blend will typically saturate one or more constraints.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 4, Task 2 - Mobile App Feature Development (blending/proportion constraints as a modeling technique variant)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab4-t12",
+                      "title":  "Complementary Slackness and Shadow Prices",
+                      "lab":  "lab4",
+                      "labTitle":  "Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "linear-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "duality",
+                                       "complementary-slackness",
+                                       "sensitivity-analysis",
+                                       "linear-program"
+                                   ],
+                      "estimatedMinutes":  10,
+                      "problem":  "At the optimal solution of a maximization LP, constraint **C1** is **binding** (zero slack) and constraint **C2** has **positive slack** of 8 units. According to **complementary slackness**, which statement is correct?",
+                      "formulation":  {
+                                          "variables":  "$x \\ge 0$.",
+                                          "objective":  "$\\max$ (some linear objective)",
+                                          "constraints":  "C1 (binding, slack = 0); C2 (slack = 8).",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "The dual variable (shadow price) for C2 must be zero; the shadow price for C1 can be non-zero.",
+                                                   "Both C1 and C2 must have shadow prices equal to zero at optimality.",
+                                                   "The dual variable for C1 must be zero because it is the binding constraint.",
+                                                   "A shadow price equal to the slack (8) is automatically assigned to C2."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "Complementary slackness: for each constraint, primal_slack * dual_variable = 0. C2 has positive primal slack (8), so its dual must be 0 â€” relaxing C2 further cannot help. C1 is binding (primal slack = 0), so its dual is free to be non-zero â€” it is a genuine bottleneck."
+                               },
+                      "tips":  [
+                                   "Complementary slackness: primal_slack Ã— dual_variable = 0 for every constraint.",
+                                   "Binding constraint: primal slack = 0, so dual CAN be non-zero.",
+                                   "Slack constraint: primal slack \u003e 0, so dual MUST be zero."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Complementary slackness says a non-binding constraint (positive slack) has no marginal value, so its shadow price is zero."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "For C2: slack = 8 \u003e 0 implies dual = 0 (complementary slackness). For C1: slack = 0, dual can be \u003e= 0."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Retrieve duals with model.dual[model.c1] and model.dual[model.c2] after attaching a pyo.Suffix for duals. C2\u0027s dual will read 0."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "The answer is option 1: C2\u0027s dual is forced to 0 by positive slack; C1\u0027s dual can be non-zero."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. By complementary slackness, C2\u0027s positive slack forces its dual variable to zero. C1 is binding (zero slack), so its dual variable is free to be non-zero, representing the marginal value of relaxing that constraint.",
+                      "explanation":  "Complementary slackness is a fundamental optimality condition linking the primal and dual solutions of any LP. For every constraint, the product of its primal slack and its dual variable must equal zero at optimality. Consequently, a non-binding constraint (positive slack) must have a zero shadow price â€” relaxing a constraint that isn\u0027t tight cannot improve the objective. A binding constraint (zero slack) is the active bottleneck and can have a non-zero shadow price. This is why practitioners focus sensitivity analysis on binding constraints: they are the ones where additional resources (relaxed RHS) generate objective improvement.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 4, Task 4 - Maximizing Revenue-to-Cost Ratio (the lab discusses duality and shadow prices for the transformed LP)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  }
+              ]
+}

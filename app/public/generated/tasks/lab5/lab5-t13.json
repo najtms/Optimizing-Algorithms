@@ -1,0 +1,57 @@
+{
+  "id": "lab5-t13",
+  "title": "Generic solve_dual_problem Function",
+  "lab": "lab5",
+  "labTitle": "Linear Duality, Linear Optimization Solution Methods",
+  "topic": "duality",
+  "type": "fill-in-blank",
+  "difficulty": "medium",
+  "concepts": ["dual-problem", "pyomo-sets", "indexed-variable", "linear-duality"],
+  "estimatedMinutes": 20,
+  "problem": "Complete the generic `solve_dual_problem(b, A, c)` function that builds and solves: $\\max\\; b^T\\lambda$ subject to $A^T\\lambda \\le c$, $\\lambda \\ge 0$ (dual of a minimization LP with >= constraints). The function takes lists b (objective coefficients), A (primal constraint matrix), c (dual constraint RHS). Fill in the objective expression and the constraint loop.",
+  "formulation": {
+    "variables": "$\\lambda_i \\ge 0,\\; i = 0 \\dots n-1$.",
+    "objective": "$\\max\\; \\sum_i b_i \\lambda_i$",
+    "constraints": "$\\sum_i A_{ij} \\lambda_i \\le c_j \\; \\forall j$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndef solve_dual_problem(b, A, c):\n    m = pyo.ConcreteModel()\n\n    n_vars = len(b)          # number of dual variables\n    n_cons = len(c)          # number of dual constraints\n\n    m.l = pyo.Var(range(n_vars), domain=pyo.NonNegativeReals)\n\n    m.obj = pyo.Objective(\n        expr=___,            # BLANK_1: sum b[i]*l[i] for i in range(n_vars)\n        sense=pyo.maximize\n    )\n\n    m.constraints = pyo.ConstraintList()\n    for j in range(n_cons):\n        m.constraints.add(\n            ___              # BLANK_2: sum A[i][j]*l[i] for i <= c[j]\n        )\n\n    SOLVER.solve(m)\n    lvals = [round(pyo.value(m.l[i]), 4) for i in range(n_vars)]\n    return lvals, round(pyo.value(m.obj), 4)\n\n# Test: advertising campaign dual\nb = [40000, 90]\nA = [[1000, 2000], [3, 4]]\nc = [500, 900]\nlambdas, obj = solve_dual_problem(b, A, c)\nprint(lambdas, obj)   # expected: [0.35, 50.0] 18500.0",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Objective expression: sum over dual variables",
+      "answer": "sum(b[i] * m.l[i] for i in range(n_vars))",
+      "acceptable": [
+        "sum(b[i] * m.l[i] for i in range(n_vars))",
+        "sum(b[i]*m.l[i] for i in range(n_vars))"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Constraint expression for column j",
+      "answer": "sum(A[i][j] * m.l[i] for i in range(n_vars)) <= c[j]",
+      "acceptable": [
+        "sum(A[i][j] * m.l[i] for i in range(n_vars)) <= c[j]",
+        "sum(A[i][j]*m.l[i] for i in range(n_vars)) <= c[j]"
+      ]
+    }
+  ],
+  "tips": [
+    "The objective sums b[i]*l[i] over all dual variables.",
+    "Each constraint (column j of A^T) sums A[i][j]*l[i] over rows i, then compares to c[j].",
+    "pyo.ConstraintList() allows adding constraints in a loop."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "The objective is b^T * lambda = sum of b[i]*l[i]. Each constraint is the j-th column of A^T (= j-th row of A transposed) dotted with lambda, <= c[j]."},
+    {"level": 2, "type": "mathematical", "text": "obj: sum(b[i]*l[i]). constraint j: sum(A[i][j]*l[i] for i) <= c[j]."},
+    {"level": 3, "type": "pyomo", "text": "BLANK_1: sum(b[i]*m.l[i] for i in range(n_vars)). BLANK_2: sum(A[i][j]*m.l[i] for i in range(n_vars)) <= c[j]."},
+    {"level": 4, "type": "almost-complete", "text": "BLANK_1 = sum(b[i]*m.l[i] for i in range(n_vars)); BLANK_2 = sum(A[i][j]*m.l[i] for i in range(n_vars)) <= c[j]."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndef solve_dual_problem(b, A, c):\n    m = pyo.ConcreteModel()\n    n_vars = len(b)\n    n_cons = len(c)\n    m.l = pyo.Var(range(n_vars), domain=pyo.NonNegativeReals)\n    m.obj = pyo.Objective(\n        expr=sum(b[i] * m.l[i] for i in range(n_vars)),\n        sense=pyo.maximize\n    )\n    m.constraints = pyo.ConstraintList()\n    for j in range(n_cons):\n        m.constraints.add(\n            sum(A[i][j] * m.l[i] for i in range(n_vars)) <= c[j]\n        )\n    SOLVER.solve(m)\n    lvals = [round(pyo.value(m.l[i]), 4) for i in range(n_vars)]\n    return lvals, round(pyo.value(m.obj), 4)\n\nb = [40000, 90]\nA = [[1000, 2000], [3, 4]]\nc = [500, 900]\nlambdas, obj = solve_dual_problem(b, A, c)\nprint(lambdas, obj)",
+  "explanation": "This function implements the dual of any minimization LP with >= constraints. A[i][j] is the i-th constraint's coefficient for the j-th primal variable. In the dual, the j-th constraint (for primal variable x_j) is the dot product of A's j-th column with lambda, compared to c[j] (the primal objective coefficient). pyo.ConstraintList() allows adding constraints dynamically in a loop, making the function work for any matrix size.",
+  "professor": {
+    "originalLabReference": "Lab 5, Focus section - Implement a Function to Solve the Dual Problem (exact lab code pattern)",
+    "originalLabSolution": "m.obj = pyo.Objective(expr=sum(b[i]*m.l[i] for i in range(n_dual_vars)), sense=pyo.maximize)\nm.constraints.add(sum(A[i][j]*m.l[i] for i in range(n_dual_vars)) <= c[j])",
+    "hasOriginalSolution": true
+  }
+}

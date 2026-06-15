@@ -1,0 +1,62 @@
+{
+  "id": "lab14-t10",
+  "title": "Office Paper EOQ: From Parameters to Cone",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "easy",
+  "concepts": ["cvxpy", "quad_over_lin", "EOQ", "parameter-substitution"],
+  "estimatedMinutes": 12,
+  "problem": "An office orders paper reams (h=1.5, c=8, d=2000). Fill in the three blanks: (1) the nonneg auxiliary variable declaration, (2) the cone constraint, (3) the objective function.",
+  "formulation": {
+    "variables": "$x, y \\ge 0$: order quantity and auxiliary.",
+    "objective": "$\\min\\; hx/2 + cdy$",
+    "constraints": "$xy \\ge 1$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import cvxpy as cp\nimport numpy as np\n\nh = 1.5\nc = 8.0\nd = 2000.0\n\nx = cp.Variable(nonneg=True)\ny = ___              # BLANK_1: declare auxiliary variable\n\nconstraints = [___]  # BLANK_2: cone constraint xy >= 1\n\nobjective = cp.Minimize(___)  # BLANK_3: EOQ objective\n\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x* = {x.value:.2f} reams\")\nprint(f\"Analytical: {np.sqrt(2*c*d/h):.2f}\")",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Auxiliary variable declaration",
+      "answer": "cp.Variable(nonneg=True)",
+      "acceptable": ["cp.Variable(nonneg=True)"]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Cone constraint for xy >= 1",
+      "answer": "cp.quad_over_lin(1.0, x) <= y",
+      "acceptable": ["cp.quad_over_lin(1.0, x) <= y", "cp.quad_over_lin(1, x) <= y"]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "EOQ objective: holding + ordering cost",
+      "answer": "h * x / 2 + c * d * y",
+      "acceptable": [
+        "h * x / 2 + c * d * y",
+        "h*x/2 + c*d*y",
+        "1.5*x/2 + 8.0*2000.0*y",
+        "1.5 * x / 2 + 8.0 * 2000.0 * y"
+      ]
+    }
+  ],
+  "tips": [
+    "Both x and y must be declared with nonneg=True.",
+    "The cone constraint is always cp.quad_over_lin(1.0, x) <= y for the basic EOQ.",
+    "Objective: h*x/2 is holding cost; c*d*y is ordering cost (y plays the role of 1/x)."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Same template as Task 1 and Task 2. Only h, c, d values change."},
+    {"level": 2, "type": "mathematical", "text": "BLANK_1=cp.Variable(nonneg=True). BLANK_2=cp.quad_over_lin(1.0,x)<=y. BLANK_3=h*x/2+c*d*y."},
+    {"level": 3, "type": "pyomo", "text": "Expected x*=sqrt(2*8*2000/1.5)=sqrt(21333)≈146 reams."},
+    {"level": 4, "type": "almost-complete", "text": "cp.Variable(nonneg=True); cp.quad_over_lin(1.0,x)<=y; h*x/2+c*d*y."}
+  ],
+  "solution": "import cvxpy as cp\nimport numpy as np\n\nh = 1.5\nc = 8.0\nd = 2000.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\nconstraints = [cp.quad_over_lin(1.0, x) <= y]\n\nobjective = cp.Minimize(h * x / 2 + c * d * y)\n\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x* = {x.value:.2f} reams\")\nprint(f\"Analytical: {np.sqrt(2*c*d/h):.2f}\")",
+  "explanation": "This task reinforces the standard EOQ CVXPY template with different parameter values. The pattern is always: (1) declare x,y as nonneg=True variables, (2) add the cone constraint quad_over_lin(1,x)<=y to encode y>=1/x, (3) set the objective to h*x/2+c*d*y where c*d*y = (ordering cost per order)*(annual demand)*(1/order qty) = annual ordering cost. The analytical formula sqrt(2cd/h) ≈ 146 reams matches the solver output.",
+  "professor": {
+    "originalLabReference": "Lab 14 — parameter substitution practice",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

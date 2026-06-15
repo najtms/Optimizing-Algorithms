@@ -1,0 +1,37 @@
+{
+  "id": "lab6-t08",
+  "title": "Multi-Product Manufacturing with Pandas",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": ["pyo.Set", "pyo.Param", "DataFrame", "multi-resource"],
+  "estimatedMinutes": 22,
+  "problem": "A factory makes 5 products using two shared machines (M1 and M2). Each product has a profit margin, machine-hours required on M1 and M2, and a minimum production quota. Available capacity: M1 = 400 hrs, M2 = 350 hrs. Maximize total profit subject to machine capacity and minimum quotas. Data is in a DataFrame.",
+  "formulation": {
+    "variables": "$x_i \\ge 0$: units of product $i$.",
+    "objective": "$\\max \\sum_i profit_i \\cdot x_i$",
+    "constraints": "$\\sum_i m1_i \\cdot x_i \\le 400$; $\\sum_i m2_i \\cdot x_i \\le 350$; $x_i \\ge quota_i \\;\\forall i$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"product\": [\"Alpha\", \"Beta\",  \"Gamma\", \"Delta\", \"Epsilon\"],\n    \"profit\":  [45,       62,      38,       70,      55],\n    \"m1_hrs\":  [3,        5,       2,        6,       4],\n    \"m2_hrs\":  [4,        3,       5,        2,       4],\n    \"quota\":   [10,       8,       12,       5,       9]\n}).set_index(\"product\")\n\nm = pyo.ConcreteModel(\"Factory\")\n\n# COMPLETE THIS MODEL\n\nSOLVER.solve(m)\nfor p in m.P:\n    print(f\"{p}: {m.x[p]():.1f} units\")\nprint(\"Total profit: $\", round(pyo.value(m.obj), 2))",
+  "tips": [
+    "Three constraints: two machine capacity (scalar) + one indexed minimum quota.",
+    "The objective accesses mm.profit[i], not just profit_i.",
+    "pyo.Param for m1_hrs and m2_hrs follow the same pattern as other numeric columns."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Define m.P = pyo.Set; m.profit, m.m1, m.m2, m.quota = pyo.Param; m.x = pyo.Var(m.P). Then objective maximizes sum(profit*x), two capacity constraints, one indexed quota floor."},
+    {"level": 2, "type": "mathematical", "text": "M1 capacity: sum(m1[i]*x[i]) <= 400. M2 capacity: sum(m2[i]*x[i]) <= 350. Quota: x[i] >= quota[i]."},
+    {"level": 3, "type": "pyomo", "text": "@m.Constraint() def m1_cap(mm): return sum(mm.m1[i]*mm.x[i] for i in mm.P) <= 400. @m.Constraint(m.P) def min_quota(mm,i): return mm.x[i] >= mm.quota[i]."},
+    {"level": 4, "type": "almost-complete", "text": "Follow IT Training pattern — two scalar constraints + one indexed. Name your objective m.obj."}
+  ],
+  "solution": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"product\": [\"Alpha\", \"Beta\",  \"Gamma\", \"Delta\", \"Epsilon\"],\n    \"profit\":  [45,       62,      38,       70,      55],\n    \"m1_hrs\":  [3,        5,       2,        6,       4],\n    \"m2_hrs\":  [4,        3,       5,        2,       4],\n    \"quota\":   [10,       8,       12,       5,       9]\n}).set_index(\"product\")\n\nm = pyo.ConcreteModel(\"Factory\")\nm.P      = pyo.Set(initialize=data.index.tolist())\nm.profit = pyo.Param(m.P, initialize=data[\"profit\"].to_dict())\nm.m1     = pyo.Param(m.P, initialize=data[\"m1_hrs\"].to_dict())\nm.m2     = pyo.Param(m.P, initialize=data[\"m2_hrs\"].to_dict())\nm.quota  = pyo.Param(m.P, initialize=data[\"quota\"].to_dict())\n\nm.x = pyo.Var(m.P, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef obj(mm):\n    return sum(mm.profit[i] * mm.x[i] for i in mm.P)\n\n@m.Constraint()\ndef m1_cap(mm):\n    return sum(mm.m1[i] * mm.x[i] for i in mm.P) <= 400\n\n@m.Constraint()\ndef m2_cap(mm):\n    return sum(mm.m2[i] * mm.x[i] for i in mm.P) <= 350\n\n@m.Constraint(m.P)\ndef min_quota(mm, i):\n    return mm.x[i] >= mm.quota[i]\n\nSOLVER.solve(m)\nfor p in m.P:\n    print(f\"{p}: {m.x[p]():.1f} units\")\nprint(\"Total profit: $\", round(pyo.value(m.obj), 2))",
+  "explanation": "This problem combines two scalar constraints (machine capacities) with one indexed constraint (per-product minimum quota). The solver's optimal solution will have some products at their quota floor (binding) and others limited by machine capacity. Having both >= and <= constraints in the same model is common in production planning — quotas ensure commitments to customers while capacity constraints reflect physical limits.",
+  "professor": {
+    "originalLabReference": "Lab 6, additional task - Multi-product manufacturing with dual machine constraints (>= quota + <= capacity)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

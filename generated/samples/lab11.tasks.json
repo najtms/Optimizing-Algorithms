@@ -1,0 +1,187 @@
+{
+  "lab": "lab11",
+  "labTitle": "Convex Optimization Introduction, Modeling and Verification",
+  "schema": "../schemas/task.schema.json",
+  "note": "Phase 1 sample tasks re-contextualized from Lab 11 originals (Hospital Lab Sample Processing, Delivery Workload Balancing, Student Support Hours, GPU Workload Allocation, Esports Ticket Allocation, Game Server Lag). Lab 11 student answer cells were empty (no original solutions preserved). Convex tasks use the nonlinear solver 'ipopt' rather than HiGHS.",
+  "tasks": [
+    {
+      "id": "lab11-t01",
+      "title": "Workload Balancing (Quadratic Congestion)",
+      "lab": "lab11",
+      "labTitle": "Convex Optimization Introduction, Modeling and Verification",
+      "topic": "convex-optimization",
+      "type": "fill-in-blank",
+      "difficulty": "easy",
+      "concepts": ["quadratic-objective", "convex-function", "ipopt-solver", "nonlinear-objective"],
+      "estimatedMinutes": 14,
+      "problem": "A service routes **100 requests/second** across two servers, A and B. Congestion cost grows **quadratically** with each server's load: cost $= 0.01x_A^2 + 0.01x_B^2$. All requests must be served: $x_A + x_B = 100$. Choose the load split to **minimize total congestion cost**. (Because the objective is convex and the constraint linear, this is a convex program — solve it with the nonlinear solver `ipopt`.)",
+      "formulation": {
+        "variables": "$x_A, x_B \\ge 0$: requests/sec routed to each server.",
+        "objective": "$\\min\\; 0.01x_A^2 + 0.01x_B^2$",
+        "constraints": "$x_A + x_B = 100$.",
+        "sense": "minimize"
+      },
+      "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(___)       # BLANK_1: nonlinear solver name (string)\nm = pyo.ConcreteModel(\"Workload Balancing\")\n\nm.x_A = pyo.Var(domain=pyo.NonNegativeReals)\nm.x_B = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef congestion(mm):\n    return 0.01 * mm.x_A**2 + 0.01 * ___     # BLANK_2: mm.x_B squared\n\n@m.Constraint()\ndef serve_all(mm):\n    return mm.x_A + mm.x_B == 100\n\nSOLVER.solve(m)\nprint(m.x_A(), m.x_B())",
+      "blanks": [
+        { "id": "BLANK_1", "label": "Nonlinear solver name", "answer": "\"ipopt\"", "acceptable": ["\"ipopt\"", "'ipopt'", "ipopt"] },
+        { "id": "BLANK_2", "label": "Squared load of server B", "answer": "mm.x_B**2", "acceptable": ["mm.x_B**2", "mm.x_B ** 2"] }
+      ],
+      "tips": ["A squared cost penalizes imbalance, so the optimum spreads load evenly.", "HiGHS is for linear/MILP; use ipopt for smooth nonlinear objectives."],
+      "hints": [
+        { "level": 1, "type": "conceptual", "text": "Quadratic congestion punishes large loads more than small ones, so balancing the two servers reduces total cost." },
+        { "level": 2, "type": "mathematical", "text": "Minimize 0.01(x_A^2 + x_B^2) subject to x_A + x_B = 100; by symmetry the optimum is x_A = x_B = 50." },
+        { "level": 3, "type": "pyomo", "text": "Use SolverFactory(\"ipopt\") and write the second term as 0.01 * mm.x_B**2." },
+        { "level": 4, "type": "almost-complete", "text": "BLANK_1 = \"ipopt\", BLANK_2 = mm.x_B**2." }
+      ],
+      "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"ipopt\")\nm = pyo.ConcreteModel(\"Workload Balancing\")\n\nm.x_A = pyo.Var(domain=pyo.NonNegativeReals)\nm.x_B = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef congestion(mm):\n    return 0.01 * mm.x_A**2 + 0.01 * mm.x_B**2\n\n@m.Constraint()\ndef serve_all(mm):\n    return mm.x_A + mm.x_B == 100\n\nSOLVER.solve(m)\nprint(m.x_A(), m.x_B())",
+      "explanation": "A sum of squares is a convex function, and a linear equality keeps the feasible set convex, so any local minimum is the global minimum. Quadratic penalties model congestion/fatigue where overloading one resource is disproportionately costly; minimizing them spreads the work, giving x_A = x_B = 50. The solver choice matters: HiGHS handles only linear/MILP models, while ipopt is an interior-point solver for smooth nonlinear (here convex) problems.",
+      "professor": {
+        "originalLabReference": "Lab 11, Task 2 - Delivery Workload Balancing (quadratic effort objective)",
+        "originalLabSolution": null,
+        "hasOriginalSolution": false
+      }
+    },
+    {
+      "id": "lab11-t02",
+      "title": "Is This Set Convex?",
+      "lab": "lab11",
+      "labTitle": "Convex Optimization Introduction, Modeling and Verification",
+      "topic": "convex-optimization",
+      "type": "theory-quiz",
+      "difficulty": "medium",
+      "concepts": ["convex-set", "convexity-verification"],
+      "estimatedMinutes": 6,
+      "problem": "Which of the following feasible regions in $\\mathbb{R}^2$ is **NOT** convex?",
+      "formulation": {
+        "variables": "$x \\in \\mathbb{R}^2$.",
+        "objective": "n/a (conceptual).",
+        "constraints": "See options.",
+        "sense": "minimize"
+      },
+      "starterCode": "",
+      "quiz": {
+        "choices": [
+          "{ x : x_1^2 + x_2^2 >= 4 } (the region OUTSIDE a circle)",
+          "{ x : x_1 + 2x_2 <= 6 } (a half-plane)",
+          "{ x : x_1^2 + x_2^2 <= 4 } (a disk)",
+          "{ x : 0 <= x_1 <= 3, 0 <= x_2 <= 5 } (a box)"
+        ],
+        "answer": 0,
+        "rationale": "The exterior of a circle is non-convex: a segment connecting two outside points can pass through the hole. Half-planes, disks (sublevel sets of a convex function), and boxes are all convex."
+      },
+      "tips": ["A set is convex if the segment between any two of its points stays inside.", "Sublevel sets {f <= c} of a convex f are convex; superlevel sets of a convex f usually are not."],
+      "hints": [
+        { "level": 1, "type": "conceptual", "text": "Try to draw a straight line between two points of each region and see if it ever leaves the region." },
+        { "level": 2, "type": "mathematical", "text": "x_1^2 + x_2^2 <= 4 is a sublevel set of a convex function (convex); the reversed inequality >= 4 is its complement's closure and is non-convex." },
+        { "level": 3, "type": "pyomo", "text": "Convex feasible sets come from <= of convex functions and >= of concave (or affine =) ones; a convex function with >= breaks convexity." },
+        { "level": 4, "type": "almost-complete", "text": "The first option (outside a circle) is the non-convex set." }
+      ],
+      "solution": "Correct answer: option 1 — the region outside a circle, { x : x_1^2 + x_2^2 >= 4 }, is non-convex. The half-plane, the disk, and the box are all convex.",
+      "explanation": "Convexity verification often reduces to recognizing standard shapes. Half-planes (affine inequalities), boxes (intersections of half-planes), and disks (sublevel sets {f <= c} of the convex function f = ||x||^2) are convex. Reversing the inequality on a convex function — requiring ||x||^2 >= 4 — keeps the points far from the origin and excludes the middle, so a chord between two far points can cut through the excluded hole, violating convexity. This is exactly the kind of check Lab 11 trains for verifying that a model is a genuine convex program.",
+      "professor": {
+        "originalLabReference": "Lab 11 - Convexity verification of sets and functions",
+        "originalLabSolution": null,
+        "hasOriginalSolution": false
+      }
+    },
+    {
+      "id": "lab11-t03",
+      "title": "GPU Render Time Allocation",
+      "lab": "lab11",
+      "labTitle": "Convex Optimization Introduction, Modeling and Verification",
+      "topic": "convex-optimization",
+      "type": "complete-formulation",
+      "difficulty": "medium",
+      "concepts": ["quadratic-objective", "convex-function", "nonlinear-objective", "ipopt-solver"],
+      "estimatedMinutes": 18,
+      "problem": "A studio splits a rendering job across **three GPUs**. GPU $i$ rendering $x_i$ frames incurs energy cost $c_i x_i^2$ with $c = (0.02, 0.03, 0.05)$ (newer GPUs are cheaper per frame). Together they must render **exactly 600 frames**, and each GPU can render at most **300 frames**. **Minimize total energy cost.** Write the objective and constraints, then solve with `ipopt`.",
+      "formulation": {
+        "variables": "$x_1, x_2, x_3 \\in [0, 300]$: frames per GPU.",
+        "objective": "$\\min\\; 0.02x_1^2 + 0.03x_2^2 + 0.05x_3^2$",
+        "constraints": "$x_1 + x_2 + x_3 = 600$; $0 \\le x_i \\le 300$.",
+        "sense": "minimize"
+      },
+      "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"ipopt\")\nm = pyo.ConcreteModel(\"GPU Render Allocation\")\n\nm.x1 = pyo.Var(bounds=(0, 300))\nm.x2 = pyo.Var(bounds=(0, 300))\nm.x3 = pyo.Var(bounds=(0, 300))\n\n@m.Objective(sense=pyo.minimize)\ndef energy(mm):\n    return ___                       # weighted sum of squares\n\n@m.Constraint()\ndef render_all(mm):\n    return ___                       # total frames = 600\n\nSOLVER.solve(m)\nprint(m.x1(), m.x2(), m.x3())",
+      "tips": ["Each GPU's cost is its coefficient times its frames squared.", "The total-frames requirement is an equality, not an inequality.", "Cheaper GPUs should take more work — but quadratic cost still spreads the load."],
+      "hints": [
+        { "level": 1, "type": "conceptual", "text": "Total cost is the sum of each GPU's quadratic energy; the only coupling is that all 600 frames must be rendered." },
+        { "level": 2, "type": "mathematical", "text": "Minimize 0.02 x1^2 + 0.03 x2^2 + 0.05 x3^2 subject to x1 + x2 + x3 = 600, 0 <= x_i <= 300." },
+        { "level": 3, "type": "pyomo", "text": "energy returns 0.02*mm.x1**2 + 0.03*mm.x2**2 + 0.05*mm.x3**2; render_all returns mm.x1 + mm.x2 + mm.x3 == 600." },
+        { "level": 4, "type": "almost-complete", "text": "energy: return 0.02*mm.x1**2 + 0.03*mm.x2**2 + 0.05*mm.x3**2; render_all: return mm.x1 + mm.x2 + mm.x3 == 600." }
+      ],
+      "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"ipopt\")\nm = pyo.ConcreteModel(\"GPU Render Allocation\")\n\nm.x1 = pyo.Var(bounds=(0, 300))\nm.x2 = pyo.Var(bounds=(0, 300))\nm.x3 = pyo.Var(bounds=(0, 300))\n\n@m.Objective(sense=pyo.minimize)\ndef energy(mm):\n    return 0.02 * mm.x1**2 + 0.03 * mm.x2**2 + 0.05 * mm.x3**2\n\n@m.Constraint()\ndef render_all(mm):\n    return mm.x1 + mm.x2 + mm.x3 == 600\n\nSOLVER.solve(m)\nprint(m.x1(), m.x2(), m.x3())",
+      "explanation": "Each term c_i x_i^2 is convex (positive coefficient times a square), so their sum is convex; the linear equality and box bounds keep the feasible set convex, making this a convex program with a unique global optimum. The KKT conditions balance the marginal costs 2c_i x_i across active GPUs, so cheaper GPUs (smaller c_i) take proportionally more frames, while the quadratic penalty still prevents dumping everything on the cheapest one. ipopt finds this interior optimum; HiGHS could not because the objective is nonlinear.",
+      "professor": {
+        "originalLabReference": "Lab 11, Task 4 - GPU Workload Allocation for Video Rendering",
+        "originalLabSolution": null,
+        "hasOriginalSolution": false
+      }
+    },
+    {
+      "id": "lab11-t04",
+      "title": "Verify the Objective Is Convex",
+      "lab": "lab11",
+      "labTitle": "Convex Optimization Introduction, Modeling and Verification",
+      "topic": "convex-optimization",
+      "type": "complete-formulation",
+      "difficulty": "hard",
+      "concepts": ["convexity-verification", "convex-function", "quadratic-objective"],
+      "estimatedMinutes": 20,
+      "problem": "Before trusting a solver's answer as a global optimum, you must confirm the problem is convex. Consider minimizing $f(x_1, x_2) = 2x_1^2 + 3x_2^2 - 2x_1x_2 + x_1$ over $\\mathbb{R}^2$. **Show whether $f$ is convex** by forming its Hessian and checking positive semidefiniteness. State the Hessian, the test you use, and your conclusion.",
+      "formulation": {
+        "variables": "$x_1, x_2 \\in \\mathbb{R}$.",
+        "objective": "$\\min\\; 2x_1^2 + 3x_2^2 - 2x_1x_2 + x_1$",
+        "constraints": "Convexity holds iff the Hessian $H \\succeq 0$ everywhere.",
+        "sense": "minimize"
+      },
+      "starterCode": "# Formulation/verification task (math, optionally checked numerically).\n#\n# 1) Hessian H = [[ d2f/dx1^2 , d2f/dx1dx2 ],\n#                 [ d2f/dx2dx1, d2f/dx2^2 ]] = [[ ?, ? ], [ ?, ? ]]\n#\n# 2) PSD test (2x2): H is PSD iff H11 >= 0 and det(H) >= 0.\n#\n# 3) Conclusion: convex? yes/no\n#\n# Optional numeric check:\n# import numpy as np\n# H = np.array([[4, -2], [-2, 6]])\n# print(np.linalg.eigvalsh(H))   # all eigenvalues >= 0 ?",
+      "tips": ["For a quadratic, the Hessian is constant, so one PSD check covers all of R^2.", "A 2x2 symmetric matrix is PSD iff its top-left entry and its determinant are both >= 0.", "The mixed second derivative of -2x1x2 is -2."],
+      "hints": [
+        { "level": 1, "type": "conceptual", "text": "A twice-differentiable function is convex exactly when its Hessian is positive semidefinite everywhere." },
+        { "level": 2, "type": "mathematical", "text": "f_x1x1 = 4, f_x2x2 = 6, f_x1x2 = -2, so H = [[4, -2], [-2, 6]]. Check H11 = 4 >= 0 and det = 4*6 - (-2)^2 = 20 >= 0." },
+        { "level": 3, "type": "pyomo", "text": "Numerically, np.linalg.eigvalsh([[4,-2],[-2,6]]) returns positive eigenvalues, confirming PSD." },
+        { "level": 4, "type": "almost-complete", "text": "H = [[4,-2],[-2,6]]; H11=4>=0 and det=20>=0, so H is positive definite -> f is convex (in fact strictly convex)." }
+      ],
+      "solution": "Hessian:\n  f_x1x1 = 4,  f_x2x2 = 6,  f_x1x2 = f_x2x1 = -2\n  H = [[4, -2], [-2, 6]]  (constant, since f is quadratic)\n\nPSD test (2x2 symmetric):\n  Leading entry  H11 = 4 >= 0\n  Determinant    det(H) = 4*6 - (-2)*(-2) = 24 - 4 = 20 >= 0\n  Both conditions hold => H is positive definite => positive semidefinite.\n\nConclusion: f is convex (strictly convex) on all of R^2, so any stationary point is the unique global minimum and a convex solver's answer can be trusted.\n\nNumeric check:\n  import numpy as np\n  print(np.linalg.eigvalsh(np.array([[4.0, -2.0], [-2.0, 6.0]])))  # ~[3.17, 6.83] > 0",
+      "explanation": "Convexity verification is the safeguard that lets you interpret a solver result as a global optimum rather than just a local one. For a quadratic f(x) = x^T A x + b^T x, the Hessian is the constant matrix 2A, so a single positive-semidefinite check settles convexity everywhere. The 2x2 PSD criterion (non-negative leading principal minor and non-negative determinant) is the quick hand test; eigenvalues give the same answer numerically. Here both minors are positive, so f is strictly convex and has a unique global minimizer.",
+      "professor": {
+        "originalLabReference": "Lab 11 - Convex Optimization Problems Modeling and Verification (Hessian / PSD checks)",
+        "originalLabSolution": null,
+        "hasOriginalSolution": false
+      }
+    },
+    {
+      "id": "lab11-t05",
+      "title": "Debug: Wrong Solver for a Quadratic Model",
+      "lab": "lab11",
+      "labTitle": "Convex Optimization Introduction, Modeling and Verification",
+      "topic": "convex-optimization",
+      "type": "debugging",
+      "difficulty": "medium",
+      "concepts": ["ipopt-solver", "quadratic-objective", "nonlinear-objective"],
+      "estimatedMinutes": 12,
+      "problem": "A student minimizes a **quadratic** support-staffing cost but the model fails to solve (HiGHS rejects the nonlinear objective). There are **two issues**: the wrong solver is selected, and the squared term is written with `^` (which is XOR in Python) instead of `**`. Fix both so the convex model solves.",
+      "formulation": {
+        "variables": "$h \\ge 0$: support hours staffed.",
+        "objective": "$\\min\\; 0.5(h - 40)^2$ (penalty for deviating from a 40-hour target)",
+        "constraints": "$h \\ge 10$ (minimum coverage).",
+        "sense": "minimize"
+      },
+      "starterCode": "import pyomo.environ as pyo\n\n# BUG 1: HiGHS cannot handle a nonlinear (quadratic) objective\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Support Hours\")\n\nm.h = pyo.Var(bounds=(10, None))\n\n@m.Objective(sense=pyo.minimize)\ndef penalty(mm):\n    return 0.5 * (mm.h - 40)^2       # BUG 2: '^' is not 'to the power'\n\nSOLVER.solve(m)\nprint(m.h())",
+      "tips": ["Quadratic/nonlinear objectives need a nonlinear solver such as ipopt.", "In Python, 'a ** 2' is power; 'a ^ 2' is bitwise XOR."],
+      "hints": [
+        { "level": 1, "type": "conceptual", "text": "Two things block this: the solver can't handle nonlinearity, and one operator means the wrong thing in Python." },
+        { "level": 2, "type": "mathematical", "text": "Objective 0.5*(h - 40)^2 is convex; it just needs the correct power operator and a nonlinear solver." },
+        { "level": 3, "type": "pyomo", "text": "Use SolverFactory(\"ipopt\") and write (mm.h - 40)**2." },
+        { "level": 4, "type": "almost-complete", "text": "SOLVER = pyo.SolverFactory(\"ipopt\"); return 0.5 * (mm.h - 40)**2." }
+      ],
+      "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"ipopt\")\nm = pyo.ConcreteModel(\"Support Hours\")\n\nm.h = pyo.Var(bounds=(10, None))\n\n@m.Objective(sense=pyo.minimize)\ndef penalty(mm):\n    return 0.5 * (mm.h - 40)**2\n\nSOLVER.solve(m)\nprint(m.h())",
+      "explanation": "Two distinct bugs. First, HiGHS (appsi_highs) only solves linear and mixed-integer-linear models; a squared term makes the objective nonlinear, so the convex problem must go to a nonlinear solver like ipopt. Second, Python's `^` operator is bitwise XOR, not exponentiation; the squared penalty must use `**`. With both corrected, the strictly convex penalty 0.5(h - 40)^2 is minimized at h = 40, which satisfies the h >= 10 coverage bound.",
+      "professor": {
+        "originalLabReference": "Lab 11, Task 3 - Student Support Hours Allocation (quadratic penalty; solver choice)",
+        "originalLabSolution": null,
+        "hasOriginalSolution": false
+      }
+    }
+  ]
+}

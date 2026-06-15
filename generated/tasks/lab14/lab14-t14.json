@@ -1,0 +1,37 @@
+{
+  "id": "lab14-t14",
+  "title": "Debug: Two-Product Shared Auxiliary Variable",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "debugging",
+  "difficulty": "hard",
+  "concepts": ["cvxpy", "quad_over_lin", "multi-product", "debugging"],
+  "estimatedMinutes": 20,
+  "problem": "A student tries to model the two-product inventory but makes two bugs: (1) both products share the same auxiliary variable y, and (2) the storage constraint uses 2*S instead of S. Find and fix both bugs.",
+  "formulation": {
+    "variables": "$x_1, y_1, x_2, y_2 \\ge 0$",
+    "objective": "$\\min\\; h_1x_1/2 + c_1d_1y_1 + h_2x_2/2 + c_2d_2y_2$",
+    "constraints": "$x_1y_1 \\ge 1$; $x_2y_2 \\ge 1$; $x_1+x_2 \\le S$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import cvxpy as cp\nimport numpy as np\n\nh1, c1, d1 = 0.75, 500.0, 10000.0\nh2, c2, d2 = 1.0,  200.0,  6000.0\nS = 4000.0\n\nx1 = cp.Variable(nonneg=True)\nx2 = cp.Variable(nonneg=True)\ny  = cp.Variable(nonneg=True)   # BUG 1: one y for both products\n\nconstraints = [\n    cp.quad_over_lin(1.0, x1) <= y,   # should use y1\n    cp.quad_over_lin(1.0, x2) <= y,   # should use y2\n    x1 + x2 <= 2 * S                  # BUG 2: capacity is S not 2*S\n]\n\nobjective = cp.Minimize(\n    h1*x1/2 + c1*d1*y +   # BUG 1 propagated: y should be y1\n    h2*x2/2 + c2*d2*y     # BUG 1 propagated: y should be y2\n)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x1*={x1.value:.2f}, x2*={x2.value:.2f}\")\nprint(f\"Storage: {x1.value+x2.value:.2f}/{S}\")",
+  "tips": [
+    "Each product needs its own auxiliary variable (y1 for x1, y2 for x2).",
+    "Sharing y between two different products conflates two separate cone constraints.",
+    "The storage capacity is S=4000, not 2*S=8000."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Bug 1: one y forces y >= max(1/x1, 1/x2), which is wrong — each product needs its own auxiliary. Bug 2: x1+x2<=2*S allows 8000 units, but the room holds only 4000."},
+    {"level": 2, "type": "mathematical", "text": "Fix 1: declare y1=cp.Variable(nonneg=True) and y2=cp.Variable(nonneg=True) separately. Fix 2: change 2*S to S."},
+    {"level": 3, "type": "pyomo", "text": "Constraints: quad_over_lin(1.0,x1)<=y1; quad_over_lin(1.0,x2)<=y2; x1+x2<=S. Objective: h1*x1/2+c1*d1*y1 + h2*x2/2+c2*d2*y2."},
+    {"level": 4, "type": "almost-complete", "text": "y1=cp.Variable(nonneg=True); y2=cp.Variable(nonneg=True). Cone constraints use y1 and y2 respectively. Storage: x1+x2<=S."}
+  ],
+  "solution": "import cvxpy as cp\nimport numpy as np\n\nh1, c1, d1 = 0.75, 500.0, 10000.0\nh2, c2, d2 = 1.0,  200.0,  6000.0\nS = 4000.0\n\nx1 = cp.Variable(nonneg=True)\ny1 = cp.Variable(nonneg=True)  # FIX 1a: separate aux for product 1\nx2 = cp.Variable(nonneg=True)\ny2 = cp.Variable(nonneg=True)  # FIX 1b: separate aux for product 2\n\nconstraints = [\n    cp.quad_over_lin(1.0, x1) <= y1,\n    cp.quad_over_lin(1.0, x2) <= y2,\n    x1 + x2 <= S               # FIX 2: correct storage limit\n]\n\nobjective = cp.Minimize(\n    h1*x1/2 + c1*d1*y1 +\n    h2*x2/2 + c2*d2*y2\n)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x1*={x1.value:.2f}, x2*={x2.value:.2f}\")\nprint(f\"Storage: {x1.value+x2.value:.2f}/{S}\")",
+  "explanation": "Bug 1: sharing a single y for both products forces y >= 1/x1 AND y >= 1/x2, so y >= max(1/x1, 1/x2). But the objective uses y in both terms, effectively tying the ordering costs together in the wrong way — they become coupled when they should be independent. Each product must have its own auxiliary variable that tracks its own 1/x ratio. Bug 2: writing 2*S doubles the available storage to 8000, so the constraint becomes non-binding (the unconstrained optima sum to ~5200 < 8000). The model gives wrong (unconstrained) optima instead of the correct constrained values.",
+  "professor": {
+    "originalLabReference": "Lab 14 — multi-product debugging",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "lab3-t11",
+  "title": "Minimum-Cost Delivery Plan",
+  "lab": "lab3",
+  "labTitle": "Modeling and Solving Problems With Pyomo",
+  "topic": "linear-optimization",
+  "type": "complete-formulation",
+  "difficulty": "hard",
+  "concepts": [
+    "linear-program",
+    "minimization",
+    "objective-function",
+    "linear-constraint",
+    "modeling-techniques"
+  ],
+  "estimatedMinutes": 25,
+  "problem": "A distributor ships goods from **two warehouses** (W1, W2) to **two shops** (S1, S2). Shipping cost per unit: W1→S1=€3, W1→S2=€5, W2→S1=€4, W2→S2=€2. W1 has **80 units** available; W2 has **60 units**. S1 demands at least **70 units**; S2 demands at least **50 units**. Decide how many units to ship on each route to **minimize total cost**. Define variables $x_{ij}$ for route $i \\to j$ and write the complete Pyomo model.",
+  "formulation": {
+    "variables": "$x_{11}, x_{12}, x_{21}, x_{22} \\ge 0$.",
+    "objective": "$\\min\\; 3x_{11} + 5x_{12} + 4x_{21} + 2x_{22}$",
+    "constraints": "$x_{11} + x_{12} \\le 80$ (W1 supply); $\\; x_{21} + x_{22} \\le 60$ (W2 supply); $\\; x_{11} + x_{21} \\ge 70$ (S1 demand); $\\; x_{12} + x_{22} \\ge 50$ (S2 demand); $\\; x_{ij} \\ge 0$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Transport\")\n\n# Route variables: x_ij = units shipped from Wi to Sj\nmodel.x11 = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.x12 = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.x21 = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.x22 = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.minimize)\ndef cost(m):\n    return ___   # COMPLETE: total shipping cost\n\n@model.Constraint()\ndef w1_supply(m):\n    return ___   # COMPLETE: W1 cannot ship more than 80\n\n@model.Constraint()\ndef w2_supply(m):\n    return ___   # COMPLETE: W2 cannot ship more than 60\n\n@model.Constraint()\ndef s1_demand(m):\n    return ___   # COMPLETE: S1 must receive at least 70\n\n@model.Constraint()\ndef s2_demand(m):\n    return ___   # COMPLETE: S2 must receive at least 50\n\nSOLVER.solve(model)\nfor v in [model.x11, model.x12, model.x21, model.x22]:\n    print(v.name, \"=\", v())",
+  "tips": [
+    "Supply constraints cap outgoing shipments from each warehouse (<=).",
+    "Demand constraints require incoming shipments to each shop (>=).",
+    "Only two warehouses contribute to each shop — keep the routes straight."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Four routes, four variables. The cost is a weighted sum. Supply is an upper limit; demand is a lower limit."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "cost = 3x11 + 5x12 + 4x21 + 2x22. W1: x11 + x12 <= 80. W2: x21 + x22 <= 60. S1: x11 + x21 >= 70. S2: x12 + x22 >= 50."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Objective returns the weighted sum; w1_supply returns m.x11 + m.x12 <= 80; s1_demand returns m.x11 + m.x21 >= 70."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "cost: return 3*m.x11 + 5*m.x12 + 4*m.x21 + 2*m.x22; w1: <= 80; w2: <= 60; s1: >= 70; s2: >= 50."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Transport\")\n\nmodel.x11 = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.x12 = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.x21 = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.x22 = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.minimize)\ndef cost(m):\n    return 3*m.x11 + 5*m.x12 + 4*m.x21 + 2*m.x22\n\n@model.Constraint()\ndef w1_supply(m):\n    return m.x11 + m.x12 <= 80\n\n@model.Constraint()\ndef w2_supply(m):\n    return m.x21 + m.x22 <= 60\n\n@model.Constraint()\ndef s1_demand(m):\n    return m.x11 + m.x21 >= 70\n\n@model.Constraint()\ndef s2_demand(m):\n    return m.x12 + m.x22 >= 50\n\nSOLVER.solve(model)\nfor v in [model.x11, model.x12, model.x21, model.x22]:\n    print(v.name, \"=\", v())",
+  "explanation": "This is the classic transportation problem — a fundamental LP. Each warehouse constrains total outflow (<= supply); each shop constrains total inflow (>= demand). The four route variables decouple naturally: x11 and x21 both contribute to S1's demand, while x12 and x22 contribute to S2's. The cheapest route (W2→S2 at €2) will be maximized by the solver; the more expensive routes fill remaining gaps. Total supply (140) exceeds total demand (120), so supply constraints will have slack.",
+  "professor": {
+    "originalLabReference": "Lab 3, Task 2 - Production Planning with Resource Constraints (extension to transportation-style supply/demand formulation)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

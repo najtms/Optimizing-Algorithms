@@ -1,0 +1,56 @@
+{
+  "id": "lab4-t05",
+  "title": "Debug: Price-Uncertainty Production Bounds",
+  "lab": "lab4",
+  "labTitle": "Linear Optimization Formulation, Modeling Techniques",
+  "topic": "linear-optimization",
+  "type": "debugging",
+  "difficulty": "medium",
+  "concepts": [
+    "bounds",
+    "linear-constraint",
+    "modeling-techniques"
+  ],
+  "estimatedMinutes": 14,
+  "problem": "A factory plans output of two SKUs under a worst-case (lowest) price scenario: SKU-1 sells for at least €7 and SKU-2 for at least €5. Production must satisfy $x_1 \\le 40$, $x_2 \\le 60$, and a shared machine limit $x_1 + x_2 \\le 80$. The model should **maximize guaranteed revenue** $7x_1 + 5x_2$. The code has **two bugs**: a variable upper bound was written as a lower bound, and the machine limit is missing. Fix them.",
+  "formulation": {
+    "variables": "$0 \\le x_1 \\le 40$; $0 \\le x_2 \\le 60$.",
+    "objective": "$\\max\\; 7x_1 + 5x_2$",
+    "constraints": "$x_1 + x_2 \\le 80$ (machine).",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Worst-case Production\")\n\n# BUG 1: bounds reversed -> forces x1 >= 40 instead of x1 <= 40\nm.x1 = pyo.Var(bounds=(40, None))\nm.x2 = pyo.Var(bounds=(0, 60))\n\n@m.Objective(sense=pyo.maximize)\ndef revenue(mm):\n    return 7 * mm.x1 + 5 * mm.x2\n\n# BUG 2: the shared machine constraint is missing entirely\n\nSOLVER.solve(m)\nprint(m.x1(), m.x2())",
+  "tips": [
+    "bounds=(lower, upper) — order matters.",
+    "A shared resource limit cannot be expressed as a single-variable bound."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "x1 has a maximum of 40, not a minimum. And there is a limit that couples x1 and x2 which no bound can capture."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "0 <= x1 <= 40 and x1 + x2 <= 80 must both hold."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Use bounds=(0, 40) for x1 and add a @m.Constraint() returning mm.x1 + mm.x2 <= 80."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "m.x1 = pyo.Var(bounds=(0, 40)); add machine(mm): return mm.x1 + mm.x2 <= 80."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Worst-case Production\")\n\nm.x1 = pyo.Var(bounds=(0, 40))\nm.x2 = pyo.Var(bounds=(0, 60))\n\n@m.Objective(sense=pyo.maximize)\ndef revenue(mm):\n    return 7 * mm.x1 + 5 * mm.x2\n\n@m.Constraint()\ndef machine(mm):\n    return mm.x1 + mm.x2 <= 80\n\nSOLVER.solve(m)\nprint(m.x1(), m.x2())",
+  "explanation": "bounds=(40, None) wrongly forces x1 to be at least 40, distorting the feasible region; the intended cap is bounds=(0, 40). Single-variable caps belong in bounds, but the machine limit couples both variables and therefore must be a Constraint. With both fixes, the model maximizes the worst-case (guaranteed) revenue within all production limits.",
+  "professor": {
+    "originalLabReference": "Lab 4, Task 3 - Production Planning Under Price Uncertainty",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

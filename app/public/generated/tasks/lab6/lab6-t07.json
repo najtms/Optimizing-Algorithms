@@ -1,0 +1,37 @@
+{
+  "id": "lab6-t07",
+  "title": "Debug: E-Learning Model with Two Param Errors",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "debugging",
+  "difficulty": "medium",
+  "concepts": ["pyo.Param", "pyo.Set", "debugging", "DataFrame"],
+  "estimatedMinutes": 18,
+  "problem": "The e-learning model below has **two bugs**: (1) the revenue Param is initialized with a Python dict that has integer keys instead of string course names, (2) the hour_limit constraint uses `<` (strict) instead of `<=`. Identify and fix both.",
+  "formulation": {
+    "variables": "$x_i \\ge 0$: instructor hours for course $i$.",
+    "objective": "$\\max \\sum_i revenue_i \\cdot x_i$",
+    "constraints": "$\\sum_i cost_i \\cdot x_i \\le 50000$; $x_i \\le max\\_hours_i$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":    [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\":   [300,       500,       250,       800],\n    \"cost\":      [120,       200,       100,       350],\n    \"max_hours\": [200,       150,       300,       100]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ELearning\")\nm.COURSES = pyo.Set(initialize=data.index.tolist())\n\n# BUG 1: wrong keys — using integer positions instead of course names\nm.revenue   = pyo.Param(m.COURSES, initialize={0: 300, 1: 500, 2: 250, 3: 800})\nm.cost      = pyo.Param(m.COURSES, initialize=data[\"cost\"].to_dict())\nm.max_hours = pyo.Param(m.COURSES, initialize=data[\"max_hours\"].to_dict())\n\nm.x = pyo.Var(m.COURSES, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_revenue(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.COURSES)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.COURSES) <= 50000\n\n@m.Constraint(m.COURSES)\ndef hour_limit(mm, i):\n    # BUG 2: strict inequality < is not supported in LP; must be <=\n    return mm.x[i] < mm.max_hours[i]\n\nSOLVER.solve(m)\nfor c in m.COURSES:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+  "tips": [
+    "pyo.Param keys must match the pyo.Set elements exactly — here the set has string course names.",
+    "LP constraints must use <= or >= (not strict < or >).",
+    "Use .to_dict() to automatically generate correctly keyed dicts from a DataFrame."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Bug 1: the Param dict has integer keys {0,1,2,3} but the Set has string keys {'Python','DataSci','WebDev','AI'}. Pyomo will raise a KeyError. Bug 2: Python's < operator on Pyomo expressions raises TypeError; use <=."},
+    {"level": 2, "type": "mathematical", "text": "Fix 1: replace the dict with data['revenue'].to_dict(). Fix 2: change < to <=."},
+    {"level": 3, "type": "pyomo", "text": "m.revenue = pyo.Param(m.COURSES, initialize=data['revenue'].to_dict()). hour_limit: return mm.x[i] <= mm.max_hours[i]."},
+    {"level": 4, "type": "almost-complete", "text": "Line 16: data['revenue'].to_dict(). Line 29: mm.x[i] <= mm.max_hours[i]."}
+  ],
+  "solution": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":    [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\":   [300,       500,       250,       800],\n    \"cost\":      [120,       200,       100,       350],\n    \"max_hours\": [200,       150,       300,       100]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ELearning\")\nm.COURSES = pyo.Set(initialize=data.index.tolist())\nm.revenue   = pyo.Param(m.COURSES, initialize=data[\"revenue\"].to_dict())\nm.cost      = pyo.Param(m.COURSES, initialize=data[\"cost\"].to_dict())\nm.max_hours = pyo.Param(m.COURSES, initialize=data[\"max_hours\"].to_dict())\n\nm.x = pyo.Var(m.COURSES, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_revenue(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.COURSES)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.COURSES) <= 50000\n\n@m.Constraint(m.COURSES)\ndef hour_limit(mm, i):\n    return mm.x[i] <= mm.max_hours[i]\n\nSOLVER.solve(m)\nfor c in m.COURSES:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+  "explanation": "Bug 1: pyo.Param requires its keys to exactly match the elements of the associated pyo.Set. Since COURSES contains string names, the dict must use those same strings as keys. Hardcoding {0:300, ...} creates a mismatch that causes a KeyError when Pyomo tries to look up mm.revenue['Python']. Using data['revenue'].to_dict() automatically maps 'Python'→300, 'DataSci'→500, etc. Bug 2: Python's < operator returns a boolean for regular numbers, but for Pyomo expressions it is not defined as a valid LP constraint operator. Always use <= or >= for LP constraints.",
+  "professor": {
+    "originalLabReference": "Lab 6, Task 1 - E-Learning Platform (debugging variant: wrong dict keys and strict inequality)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

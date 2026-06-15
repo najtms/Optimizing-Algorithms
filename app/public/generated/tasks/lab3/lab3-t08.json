@@ -1,0 +1,58 @@
+{
+  "id": "lab3-t08",
+  "title": "Debug: Food Truck Daily Menu",
+  "lab": "lab3",
+  "labTitle": "Modeling and Solving Problems With Pyomo",
+  "topic": "modeling-basics",
+  "type": "debugging",
+  "difficulty": "hard",
+  "concepts": [
+    "objective-function",
+    "linear-constraint",
+    "solver-interface",
+    "modeling-techniques"
+  ],
+  "estimatedMinutes": 20,
+  "problem": "A food truck sells **Tacos** ($t$) and **Burritos** ($b$) each day. Each taco earns €4 profit and uses 0.1 prep-hours; each burrito earns €7 profit and uses 0.3 prep-hours. The truck has **12 prep-hours** per day, can serve at most **80 items**, and must prepare at least **10 burritos** (pre-orders). The code tries to **maximize profit** but has **three bugs**. Find and fix them.",
+  "formulation": {
+    "variables": "$t \\ge 0$: tacos; $b \\ge 10$: burritos (integers).",
+    "objective": "$\\max\\; 4t + 7b$",
+    "constraints": "$0.1t + 0.3b \\le 12$ (prep-hours); $\\; t + b \\le 80$ (capacity); $\\; b \\ge 10$ (pre-orders).",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Food Truck\")\n\nmodel.t = pyo.Var(domain=pyo.NonNegativeIntegers)\n# BUG 1: lower bound should be 10, not 0\nmodel.b = pyo.Var(bounds=(0, None), domain=pyo.Integers)\n\n@model.Objective(sense=pyo.maximize)\ndef profit(m):\n    return 4 * m.t + 7 * m.b\n\n# BUG 2: prep-hours coefficient for tacos is wrong (should be 0.1, not 1.0)\n@model.Constraint()\ndef prep(m):\n    return 1.0 * m.t + 0.3 * m.b <= 12\n\n@model.Constraint()\ndef capacity(m):\n    return m.t + m.b <= 80\n\n# BUG 3: print runs before solve, so values are undefined\nprint(\"Profit:\", pyo.value(model.profit))\nSOLVER.solve(model)",
+  "tips": [
+    "Check each variable's bounds against the problem statement.",
+    "Coefficients in constraints must match the problem data exactly.",
+    "Always call SOLVER.solve(model) before reading any values."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Three things are wrong: one variable ignores its minimum quantity, one constraint has the wrong coefficient, and the print/solve order is reversed."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "b >= 10 must be enforced; prep-hours per taco is 0.1, not 1.0; profit must be read after SOLVER.solve(model)."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Use bounds=(10, None) for b; change 1.0 to 0.1 in the prep constraint; move the print line after SOLVER.solve(model)."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "model.b = pyo.Var(bounds=(10, None), ...); prep: return 0.1*m.t + 0.3*m.b <= 12; SOLVER.solve(model) then print(...)."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Food Truck\")\n\nmodel.t = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.b = pyo.Var(bounds=(10, None), domain=pyo.Integers)\n\n@model.Objective(sense=pyo.maximize)\ndef profit(m):\n    return 4 * m.t + 7 * m.b\n\n@model.Constraint()\ndef prep(m):\n    return 0.1 * m.t + 0.3 * m.b <= 12\n\n@model.Constraint()\ndef capacity(m):\n    return m.t + m.b <= 80\n\nSOLVER.solve(model)\nprint(\"Profit:\", pyo.value(model.profit))",
+  "explanation": "Bug 1: bounds=(0, None) ignores the 10-burrito pre-order minimum; correcting to bounds=(10, None) enforces it. Bug 2: tacos take 0.1 prep-hours, not 1.0 — the wrong coefficient makes tacos appear ten times more expensive in time, completely distorting the optimal mix. Bug 3: pyo.value() reads current variable values, which are undefined before the solve; the print must come after SOLVER.solve(model). All three bugs together produce an incorrect or error-prone result.",
+  "professor": {
+    "originalLabReference": "Lab 3, Task 3 - Application Deployment Planning (debugging variant, similar three-bug pattern)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

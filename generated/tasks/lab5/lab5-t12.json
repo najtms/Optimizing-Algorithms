@@ -1,0 +1,37 @@
+{
+  "id": "lab5-t12",
+  "title": "Debug: Multi-Period Inventory Balance Errors",
+  "lab": "lab5",
+  "labTitle": "Linear Duality, Linear Optimization Solution Methods",
+  "topic": "multi-period-LP",
+  "type": "debugging",
+  "difficulty": "hard",
+  "concepts": ["multi-period", "inventory", "balance-constraint", "linear-program"],
+  "estimatedMinutes": 22,
+  "problem": "A two-month chip procurement model has **three bugs**: (1) January balance uses inequality instead of equality, (2) February balance missing the carryover stock term, (3) holding cost applied to purchase quantity instead of stock. Fix all three.",
+  "formulation": {
+    "variables": "$x_J, x_F \\in [0, 150]$; $s_J \\ge 0$.",
+    "objective": "$\\min\\; 10x_J + 14x_F + s_J$",
+    "constraints": "$x_J = 80 + s_J$ (Jan balance); $x_F + s_J \\ge 140$ (Feb: demand 120 + min stock 20).",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Chip Inventory\")\n\nm.xJ = pyo.Var(bounds=(0, 150))\nm.xF = pyo.Var(bounds=(0, 150))\nm.sJ = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef cost(mm):\n    # BUG 3: holding cost should be on sJ (stock), not xJ (purchase)\n    return 10*mm.xJ + 14*mm.xF + 1*mm.xJ\n\n@m.Constraint()\ndef jan_balance(mm):\n    # BUG 1: should be equality ==, not <=\n    return mm.xJ <= 80 + mm.sJ\n\n@m.Constraint()\ndef feb_balance(mm):\n    # BUG 2: missing sJ (carryover stock)\n    return mm.xF >= 140\n\nSOLVER.solve(m)\nprint(\"xJ=\", m.xJ(), \"xF=\", m.xF(), \"sJ=\", m.sJ())",
+  "tips": [
+    "Inventory balance in each period is an equality: in = out + stock.",
+    "Holding cost is charged on the quantity stored (sJ), not purchased.",
+    "February's supply comes from both February purchase (xF) and January carryover (sJ)."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Three distinct bugs: the balance direction, the missing carryover, and the wrong cost variable."},
+    {"level": 2, "type": "mathematical", "text": "Jan: xJ == 80 + sJ. Feb: xF + sJ >= 140. Cost: 10*xJ + 14*xF + sJ."},
+    {"level": 3, "type": "pyomo", "text": "Change <= to == in jan_balance; add + mm.sJ to feb_balance; change 1*mm.xJ to 1*mm.sJ in cost."},
+    {"level": 4, "type": "almost-complete", "text": "cost: +1*mm.sJ; jan: mm.xJ == 80+mm.sJ; feb: mm.xF + mm.sJ >= 140."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Chip Inventory\")\n\nm.xJ = pyo.Var(bounds=(0, 150))\nm.xF = pyo.Var(bounds=(0, 150))\nm.sJ = pyo.Var(domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef cost(mm):\n    return 10*mm.xJ + 14*mm.xF + 1*mm.sJ\n\n@m.Constraint()\ndef jan_balance(mm):\n    return mm.xJ == 80 + mm.sJ\n\n@m.Constraint()\ndef feb_balance(mm):\n    return mm.xF + mm.sJ >= 140\n\nSOLVER.solve(m)\nprint(\"xJ=\", m.xJ(), \"xF=\", m.xF(), \"sJ=\", m.sJ())",
+  "explanation": "Bug 1: The inventory balance is always an equality — every unit bought must be accounted for (consumed or stored); a <= allows 'virtual' disposal of chips and gives a wrong optimal. Bug 2: February supply is xF (new purchase) plus sJ (carryover from January); omitting sJ makes the model think February must self-supply entirely. Bug 3: Holding cost is charged on stored units (sJ) not purchased units (xJ); charging xJ makes the cost wrong and discourages buying in January even when it's cheaper.",
+  "professor": {
+    "originalLabReference": "Lab 5, Example 2 - BIM acquisition and inventory (balance equation and holding cost structure)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

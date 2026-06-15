@@ -1,0 +1,57 @@
+{
+  "id": "lab11-t04",
+  "title": "Verify the Objective Is Convex",
+  "lab": "lab11",
+  "labTitle": "Convex Optimization Introduction, Modeling and Verification",
+  "topic": "convex-optimization",
+  "type": "complete-formulation",
+  "difficulty": "hard",
+  "concepts": [
+    "convexity-verification",
+    "convex-function",
+    "quadratic-objective"
+  ],
+  "estimatedMinutes": 20,
+  "problem": "Before trusting a solver's answer as a global optimum, you must confirm the problem is convex. Consider minimizing $f(x_1, x_2) = 2x_1^2 + 3x_2^2 - 2x_1x_2 + x_1$ over $\\mathbb{R}^2$. **Show whether $f$ is convex** by forming its Hessian and checking positive semidefiniteness. State the Hessian, the test you use, and your conclusion.",
+  "formulation": {
+    "variables": "$x_1, x_2 \\in \\mathbb{R}$.",
+    "objective": "$\\min\\; 2x_1^2 + 3x_2^2 - 2x_1x_2 + x_1$",
+    "constraints": "Convexity holds iff the Hessian $H \\succeq 0$ everywhere.",
+    "sense": "minimize"
+  },
+  "starterCode": "# Formulation/verification task (math, optionally checked numerically).\n#\n# 1) Hessian H = [[ d2f/dx1^2 , d2f/dx1dx2 ],\n#                 [ d2f/dx2dx1, d2f/dx2^2 ]] = [[ ?, ? ], [ ?, ? ]]\n#\n# 2) PSD test (2x2): H is PSD iff H11 >= 0 and det(H) >= 0.\n#\n# 3) Conclusion: convex? yes/no\n#\n# Optional numeric check:\n# import numpy as np\n# H = np.array([[4, -2], [-2, 6]])\n# print(np.linalg.eigvalsh(H))   # all eigenvalues >= 0 ?",
+  "tips": [
+    "For a quadratic, the Hessian is constant, so one PSD check covers all of R^2.",
+    "A 2x2 symmetric matrix is PSD iff its top-left entry and its determinant are both >= 0.",
+    "The mixed second derivative of -2x1x2 is -2."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "A twice-differentiable function is convex exactly when its Hessian is positive semidefinite everywhere."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "f_x1x1 = 4, f_x2x2 = 6, f_x1x2 = -2, so H = [[4, -2], [-2, 6]]. Check H11 = 4 >= 0 and det = 4*6 - (-2)^2 = 20 >= 0."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Numerically, np.linalg.eigvalsh([[4,-2],[-2,6]]) returns positive eigenvalues, confirming PSD."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "H = [[4,-2],[-2,6]]; H11=4>=0 and det=20>=0, so H is positive definite -> f is convex (in fact strictly convex)."
+    }
+  ],
+  "solution": "Hessian:\n  f_x1x1 = 4,  f_x2x2 = 6,  f_x1x2 = f_x2x1 = -2\n  H = [[4, -2], [-2, 6]]  (constant, since f is quadratic)\n\nPSD test (2x2 symmetric):\n  Leading entry  H11 = 4 >= 0\n  Determinant    det(H) = 4*6 - (-2)*(-2) = 24 - 4 = 20 >= 0\n  Both conditions hold => H is positive definite => positive semidefinite.\n\nConclusion: f is convex (strictly convex) on all of R^2, so any stationary point is the unique global minimum and a convex solver's answer can be trusted.\n\nNumeric check:\n  import numpy as np\n  print(np.linalg.eigvalsh(np.array([[4.0, -2.0], [-2.0, 6.0]])))  # ~[3.17, 6.83] > 0",
+  "explanation": "Convexity verification is the safeguard that lets you interpret a solver result as a global optimum rather than just a local one. For a quadratic f(x) = x^T A x + b^T x, the Hessian is the constant matrix 2A, so a single positive-semidefinite check settles convexity everywhere. The 2x2 PSD criterion (non-negative leading principal minor and non-negative determinant) is the quick hand test; eigenvalues give the same answer numerically. Here both minors are positive, so f is strictly convex and has a unique global minimizer.",
+  "professor": {
+    "originalLabReference": "Lab 11 - Convex Optimization Problems Modeling and Verification (Hessian / PSD checks)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

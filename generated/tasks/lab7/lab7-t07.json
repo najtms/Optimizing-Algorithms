@@ -1,0 +1,57 @@
+{
+  "id": "lab7-t07",
+  "title": "Microchip Production: Integer Variables",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "medium",
+  "concepts": ["pyo.NonNegativeIntegers", "integer-LP", "resource-constraints"],
+  "estimatedMinutes": 16,
+  "problem": "A factory produces two microchip models. Each unit is indivisible (must be integer). Fill in the blanks to declare integer variables and complete the resource constraints from the lab's Example 1 data.",
+  "formulation": {
+    "variables": "$x_1, x_2 \\in \\mathbb{Z}_{\\ge 0}$: units of chip 1 and chip 2.",
+    "objective": "$\\max\\; 12x_1 + 9x_2$",
+    "constraints": "$x_1 \\le 1000$; $x_2 \\le 1500$; $x_1+x_2 \\le 1750$; $4.04x_1 + 2.02x_2 \\le 4800$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Microchip Production\")\n\nm.x1 = pyo.Var(domain=___)  # BLANK_1: must be non-negative integer\nm.x2 = pyo.Var(domain=___)  # BLANK_2: same\n\nm.profit = pyo.Objective(expr=12*m.x1 + 9*m.x2, sense=pyo.maximize)\n\nm.silicon   = pyo.Constraint(expr=m.x1 <= 1000)\nm.germanium = pyo.Constraint(expr=m.x2 <= 1500)\nm.plastic   = pyo.Constraint(expr=m.x1 + m.x2 <= ___) # BLANK_3: total capacity\nm.copper    = pyo.Constraint(expr=4.04*m.x1 + 2.02*m.x2 <= 4800)\n\nSOLVER.solve(m)\nprint(\"x1 =\", int(pyo.value(m.x1)))\nprint(\"x2 =\", int(pyo.value(m.x2)))\nprint(\"Profit =\", float(pyo.value(m.profit)))",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Domain for non-negative integer variable x1",
+      "answer": "pyo.NonNegativeIntegers",
+      "acceptable": ["pyo.NonNegativeIntegers", "NonNegativeIntegers"]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Domain for non-negative integer variable x2",
+      "answer": "pyo.NonNegativeIntegers",
+      "acceptable": ["pyo.NonNegativeIntegers", "NonNegativeIntegers"]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "RHS for combined plastic constraint",
+      "answer": "1750",
+      "acceptable": ["1750"]
+    }
+  ],
+  "tips": [
+    "pyo.NonNegativeIntegers is the correct domain for whole-number quantities that must be >= 0.",
+    "pyo.NonNegativeReals would allow fractional chips — not physically meaningful here.",
+    "The plastic constraint limits total production (x1 + x2) to 1750."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Chips are indivisible — you can't produce 0.5 of a chip. Use integer domains."},
+    {"level": 2, "type": "mathematical", "text": "BLANK_1 = BLANK_2 = pyo.NonNegativeIntegers. BLANK_3 = 1750 (from Example 1 data)."},
+    {"level": 3, "type": "pyomo", "text": "pyo.NonNegativeIntegers forces x1, x2 to take whole number values {0, 1, 2, ...}."},
+    {"level": 4, "type": "almost-complete", "text": "All three blanks: pyo.NonNegativeIntegers, pyo.NonNegativeIntegers, 1750."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Microchip Production\")\n\nm.x1 = pyo.Var(domain=pyo.NonNegativeIntegers)\nm.x2 = pyo.Var(domain=pyo.NonNegativeIntegers)\n\nm.profit = pyo.Objective(expr=12*m.x1 + 9*m.x2, sense=pyo.maximize)\n\nm.silicon   = pyo.Constraint(expr=m.x1 <= 1000)\nm.germanium = pyo.Constraint(expr=m.x2 <= 1500)\nm.plastic   = pyo.Constraint(expr=m.x1 + m.x2 <= 1750)\nm.copper    = pyo.Constraint(expr=4.04*m.x1 + 2.02*m.x2 <= 4800)\n\nSOLVER.solve(m)\nprint(\"x1 =\", int(pyo.value(m.x1)))\nprint(\"x2 =\", int(pyo.value(m.x2)))\nprint(\"Profit =\", float(pyo.value(m.profit)))",
+  "explanation": "pyo.NonNegativeIntegers restricts each variable to {0, 1, 2, 3, ...}. This makes the problem a Mixed-Integer Linear Program. The HiGHS solver handles this via branch-and-bound: it first solves the LP relaxation (allowing fractional values), then systematically rounds and branches to find the integer optimal. With the copper constraint at 4800 and mixed coefficients, the LP relaxation optimum might be fractional — the integer solution may differ slightly.",
+  "professor": {
+    "originalLabReference": "Lab 7, Example 1 - Microchip Production Planning (MILP) — pyo.NonNegativeIntegers domain",
+    "originalLabSolution": "m.x1 = pyo.Var(domain=pyo.NonNegativeIntegers)\nm.x2 = pyo.Var(domain=pyo.NonNegativeIntegers)\nm.plastic = pyo.Constraint(expr=m.x1 + m.x2 <= 1750)",
+    "hasOriginalSolution": true
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "lab7-t12",
+  "title": "Why Use Big-M for Optional Constraints?",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "theory-quiz",
+  "difficulty": "medium",
+  "concepts": ["big-m", "optional-constraint", "binary-variable", "MILP-modeling"],
+  "estimatedMinutes": 7,
+  "problem": "A constraint should only be active when a binary variable y = 1. You want: if y=1 then x >= 50, else no lower bound on x. Which formulation correctly implements this optional lower bound?",
+  "formulation": {
+    "variables": "$x \\ge 0$; $y \\in \\{0,1\\}$.",
+    "objective": "N/A",
+    "constraints": "Optional: x >= 50 when y=1.",
+    "sense": "N/A"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "x >= 50 * y — when y=0 this becomes x >= 0 (no restriction); when y=1 it becomes x >= 50.",
+      "x >= 50 — always applies regardless of y, so the constraint is never optional.",
+      "if y == 1: m.con = pyo.Constraint(expr=m.x >= 50) — uses Python if-statement to add the constraint conditionally.",
+      "x >= 50 * (1 - y) — when y=1 this becomes x >= 0 (no restriction); when y=0 it becomes x >= 50."
+    ],
+    "answer": 0,
+    "rationale": "x >= 50*y gives x >= 0 when y=0 (inactive) and x >= 50 when y=1 (active). This is the standard Big-M linearization for an optional constraint with a lower bound. Option C is invalid because Python if-statements execute at model-build time, not at solve time — y has no value during construction."
+  },
+  "tips": [
+    "Multiply the RHS by the binary variable to make the bound conditional.",
+    "Python if-statements don't know y's value at model-build time — they can't express solve-time logic."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "The trick is to scale the RHS by y. When y=0, the RHS becomes 0 (no real restriction). When y=1, the RHS becomes 50."},
+    {"level": 2, "type": "mathematical", "text": "x >= 50*y: at y=0 gives x>=0 (always true); at y=1 gives x>=50."},
+    {"level": 3, "type": "pyomo", "text": "m.min_active = pyo.Constraint(expr=m.x >= 50*m.y)."},
+    {"level": 4, "type": "almost-complete", "text": "Option 1 is correct: x >= 50*y."}
+  ],
+  "solution": "Correct answer: option 1. x >= 50*y implements the optional lower bound — the constraint is inactive (x >= 0) when y=0 and active (x >= 50) when y=1.",
+  "explanation": "The Big-M technique for optional constraints works by multiplying the bound by the binary variable. For a lower bound 'if active, x >= L': write x >= L*y. For an upper bound 'if active, x <= U': write x <= U*y. Option C (Python if-statement) fails because the if-statement evaluates during model construction — at that point y is a Pyomo Var object with no numeric value, so the condition is always true or always false regardless of the optimization. Only linear inequalities over decision variables can encode solve-time logic in MILP.",
+  "professor": {
+    "originalLabReference": "Lab 7, Task 2 - Workshop Big-M (optional constraint pattern explanation)",
+    "originalLabSolution": "m.min_active = pyo.Constraint(expr=m.x >= 50*m.y)",
+    "hasOriginalSolution": true
+  }
+}

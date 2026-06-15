@@ -1,0 +1,87 @@
+{
+  "id": "lab3-t02",
+  "title": "Web Hosting Plan Mix",
+  "lab": "lab3",
+  "labTitle": "Modeling and Solving Problems With Pyomo",
+  "topic": "linear-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "easy",
+  "concepts": [
+    "decision-variable",
+    "linear-constraint",
+    "bounds",
+    "pyomo-expression"
+  ],
+  "estimatedMinutes": 12,
+  "problem": "A hosting startup runs two subscription tiers on a **single server**: **Basic** and **Pro**. Each Basic account consumes 1 CPU core and 2 GB RAM and earns €20/month. Each Pro account consumes 3 CPU cores and 5 GB RAM and earns €50/month. The server has **60 CPU cores** and **100 GB RAM**. How many accounts of each tier should be hosted to **maximize monthly revenue**?",
+  "formulation": {
+    "variables": "$x_B \\ge 0$: Basic accounts; $x_P \\ge 0$: Pro accounts.",
+    "objective": "$\\max\\; 20x_B + 50x_P$",
+    "constraints": "$x_B + 3x_P \\le 60$ (CPU); $\\; 2x_B + 5x_P \\le 100$ (RAM); $\\; x_B, x_P \\ge 0$ integer.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Hosting Plan Mix\")\n\nmodel.x_B = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_P = pyo.Var(domain=pyo.NonNegativeIntegers)\n\n# Reusable expressions\nmodel.cpu = ___                        # BLANK_1: total CPU cores used\nmodel.ram = 2 * model.x_B + 5 * model.x_P\nmodel.revenue = 20 * model.x_B + 50 * model.x_P\n\n@model.Objective(sense=pyo.maximize)\ndef obj(m):\n    return m.revenue\n\n@model.Constraint()\ndef cpu_limit(m):\n    return m.cpu <= ___                # BLANK_2\n\n@model.Constraint()\ndef ram_limit(m):\n    return ___ <= 100                  # BLANK_3\n\nSOLVER.solve(model)",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "CPU usage expression",
+      "answer": "1 * model.x_B + 3 * model.x_P",
+      "acceptable": [
+        "1 * model.x_B + 3 * model.x_P",
+        "model.x_B + 3 * model.x_P",
+        "model.x_B + 3*model.x_P"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "CPU capacity",
+      "answer": "60",
+      "acceptable": [
+        "60"
+      ]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "RAM usage expression",
+      "answer": "m.ram",
+      "acceptable": [
+        "m.ram",
+        "2 * m.x_B + 5 * m.x_P",
+        "2*m.x_B + 5*m.x_P"
+      ]
+    }
+  ],
+  "tips": [
+    "Expressions (cpu, ram, revenue) are formulas, not constraints — they only enforce limits when used inside a Constraint.",
+    "Each Pro account is more profitable but consumes more of both resources."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Two scarce resources (CPU and RAM) each cap how many accounts fit. Which quantities go on the left-hand side of each limit?"
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "CPU usage = 1*x_B + 3*x_P must be <= 60; RAM usage = 2*x_B + 5*x_P must be <= 100."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Define model.cpu as the CPU expression, then return m.cpu <= 60 in the constraint."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "BLANK_1 = 1 * model.x_B + 3 * model.x_P, BLANK_2 = 60, BLANK_3 = m.ram."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Hosting Plan Mix\")\n\nmodel.x_B = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_P = pyo.Var(domain=pyo.NonNegativeIntegers)\n\nmodel.cpu = 1 * model.x_B + 3 * model.x_P\nmodel.ram = 2 * model.x_B + 5 * model.x_P\nmodel.revenue = 20 * model.x_B + 50 * model.x_P\n\n@model.Objective(sense=pyo.maximize)\ndef obj(m):\n    return m.revenue\n\n@model.Constraint()\ndef cpu_limit(m):\n    return m.cpu <= 60\n\n@model.Constraint()\ndef ram_limit(m):\n    return m.ram <= 100\n\nSOLVER.solve(model)",
+  "explanation": "This mirrors the Cloud Server Allocation example: two activities compete for two shared, capacity-limited resources. Expressions for cpu, ram, and revenue keep the model readable and are reused in the objective and constraints. The optimal mix is decided by which resource binds first; the solver maximizes revenue while respecting both the CPU and RAM ceilings.",
+  "professor": {
+    "originalLabReference": "Lab 3, Example 1 - Cloud Server Allocation (Type A/B VMs, CPU<=40, RAM<=80)",
+    "originalLabSolution": "model = pyo.ConcreteModel(\"Cloud server allocation\")\nmodel.x_A = pyo.Var(bounds=(0, None))\nmodel.x_B = pyo.Var(bounds=(0, None))\nmodel.cpu_usage = 2 * model.x_A + 4 * model.x_B\nmodel.ram_usage = 4 * model.x_A + 8 * model.x_B\nmodel.profit = 30 * model.x_A + 70 * model.x_B\n@model.Objective(sense=pyo.maximize)\ndef maximize_profit(m):\n    return m.profit\n@model.Constraint()\ndef cpu_limit(m):\n    return 2*m.x_A + 4*m.x_B <= 40\n@model.Constraint()\ndef ram_limit(m):\n    return 4*m.x_A + 8*m.x_B <= 80",
+    "hasOriginalSolution": true
+  }
+}

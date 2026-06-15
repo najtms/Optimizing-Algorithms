@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://optimization-learning-platform/schemas/task.schema.json",
+  "title": "Optimization Learning Task",
+  "description": "A single interactive exercise teaching one optimization concept across three layers: problem understanding, mathematical formulation, and Pyomo implementation. Extends the Phase 1 spec structure with exercise type, progressive hints, professor-mode original solution, and Phase 2 validation metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "lab",
+    "type",
+    "difficulty",
+    "concepts",
+    "problem",
+    "formulation",
+    "starterCode",
+    "tips",
+    "hints",
+    "solution",
+    "explanation"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^lab(3|4|5|6|7|8|9|10|11|12|13|14)-t[0-9]{2}[a-z]?$",
+      "description": "Stable id, e.g. 'lab7-t03' or 'lab7-t03b' for variants.",
+      "examples": ["lab3-t01", "lab7-t03b"]
+    },
+    "title": { "type": "string", "minLength": 3 },
+    "lab": {
+      "type": "string",
+      "pattern": "^lab(3|4|5|6|7|8|9|10|11|12|13|14)$"
+    },
+    "labTitle": { "type": "string" },
+    "topic": {
+      "type": "string",
+      "enum": [
+        "modeling-basics",
+        "linear-optimization",
+        "linear-duality",
+        "mixed-integer-optimization",
+        "network-optimization",
+        "convex-optimization",
+        "convex-duality",
+        "conic-optimization"
+      ]
+    },
+    "type": {
+      "type": "string",
+      "enum": ["fill-in-blank", "complete-formulation", "debugging", "theory-quiz"],
+      "description": "Maps to spec Exercise Types 1-4 (Phase 2 Types A-E: A/B/C collapse into fill-in-blank & complete-formulation)."
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": ["easy", "medium", "hard"]
+    },
+    "concepts": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "description": "Concept names; must exist in concepts.json."
+    },
+    "estimatedMinutes": { "type": "integer", "minimum": 1, "maximum": 120 },
+    "problem": {
+      "type": "string",
+      "minLength": 20,
+      "description": "Real-world scenario (markdown). Layer 1 - problem understanding."
+    },
+    "formulation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variables", "objective", "constraints"],
+      "description": "Layer 2 - mathematical formulation. Values are LaTeX strings rendered with KaTeX in the frontend.",
+      "properties": {
+        "variables": { "type": "string" },
+        "objective": { "type": "string" },
+        "constraints": { "type": "string" },
+        "sense": { "type": "string", "enum": ["minimize", "maximize"] }
+      }
+    },
+    "starterCode": {
+      "type": "string",
+      "description": "Layer 3 - Pyomo scaffold with blanks marked as '___' (fill-in-blank) or with the buggy line(s) for debugging tasks."
+    },
+    "blanks": {
+      "type": "array",
+      "description": "For fill-in-blank tasks: ordered list of blanks the student must fill.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "answer"],
+        "properties": {
+          "id": { "type": "string", "description": "e.g. 'BLANK_1'" },
+          "label": { "type": "string" },
+          "answer": { "type": "string", "description": "Canonical correct fill." },
+          "acceptable": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Alternate accepted answers (normalized comparison)."
+          }
+        }
+      }
+    },
+    "quiz": {
+      "type": "object",
+      "description": "For theory-quiz tasks.",
+      "additionalProperties": false,
+      "required": ["choices", "answer"],
+      "properties": {
+        "choices": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+        "answer": { "type": "integer", "minimum": 0, "description": "Index into choices." },
+        "rationale": { "type": "string" }
+      }
+    },
+    "tips": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Short always-visible nudges (distinct from progressive hints)."
+    },
+    "hints": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "description": "Progressive reveal: conceptual -> mathematical -> pyomo -> almost-complete.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["level", "type", "text"],
+        "properties": {
+          "level": { "type": "integer", "minimum": 1, "maximum": 4 },
+          "type": {
+            "type": "string",
+            "enum": ["conceptual", "mathematical", "pyomo", "almost-complete"]
+          },
+          "text": { "type": "string" }
+        }
+      }
+    },
+    "solution": {
+      "type": "string",
+      "description": "Generated reference solution (complete, runnable Pyomo for coding tasks)."
+    },
+    "explanation": {
+      "type": "string",
+      "description": "Why the formulation works: variables, objective, constraints, interpretation."
+    },
+    "professor": {
+      "type": "object",
+      "description": "Professor Mode: preserved original lab material for side-by-side comparison.",
+      "additionalProperties": false,
+      "properties": {
+        "originalLabReference": {
+          "type": "string",
+          "description": "Source pointer, e.g. 'Lab 3, Task 1 - Cafeteria Meal Planning'."
+        },
+        "originalLabSolution": {
+          "type": ["string", "null"],
+          "description": "Verbatim original notebook solution, or null if the student answer cell was empty (see RECOMMENDATIONS.md)."
+        },
+        "hasOriginalSolution": { "type": "boolean" }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "description": "Phase 2 auto-validation metadata. Not populated in Phase 1 samples.",
+      "additionalProperties": false,
+      "properties": {
+        "solver": { "type": "string", "examples": ["appsi_highs", "ipopt", "mosek"] },
+        "expectedStatus": { "type": "string", "examples": ["optimal"] },
+        "expectedObjective": { "type": "number" },
+        "tolerance": { "type": "number" },
+        "validated": { "type": "boolean" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "fill-in-blank" } } },
+      "then": { "required": ["blanks"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "theory-quiz" } } },
+      "then": { "required": ["quiz"] }
+    }
+  ]
+}

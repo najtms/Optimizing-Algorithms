@@ -1,0 +1,1257 @@
+﻿{
+    "lab":  "lab6",
+    "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+    "schema":  "../schemas/task.schema.json",
+    "note":  "Phase 2 generated tasks.",
+    "tasks":  [
+                  {
+                      "id":  "lab6-t01",
+                      "title":  "E-Learning Platform: pyo.Set and pyo.Param from DataFrame",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "pyo.Set",
+                                       "pyo.Param",
+                                       "DataFrame",
+                                       "indexed-model"
+                                   ],
+                      "estimatedMinutes":  15,
+                      "problem":  "An e-learning company offers four courses. A pandas DataFrame holds course data. Fill in the blanks to build an indexed Pyomo model that allocates instructor hours to maximize total revenue, subject to a total budget and per-course hour limits.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\ge 0$: instructor hours for course $i \\in \\{Python, DataSci, WebDev, AI\\}$.",
+                                          "objective":  "$\\max \\sum_i revenue_i \\cdot x_i$",
+                                          "constraints":  "$\\sum_i cost_i \\cdot x_i \\le 50000$; $\\; x_i \\le max\\_hours_i \\;\\forall i$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":    [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\":   [300,       500,       250,       800],\n    \"cost\":      [120,       200,       100,       350],\n    \"max_hours\": [200,       150,       300,       100]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ELearning\")\n\nm.COURSES = pyo.Set(initialize=___)   # BLANK_1: list of course names from index\n\nm.revenue   = pyo.Param(m.COURSES, initialize=___) # BLANK_2: dict from data[\"revenue\"]\nm.cost      = pyo.Param(m.COURSES, initialize=data[\"cost\"].to_dict())\nm.max_hours = pyo.Param(m.COURSES, initialize=data[\"max_hours\"].to_dict())\n\nm.x = pyo.Var(m.COURSES, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_revenue(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.COURSES)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.COURSES) \u003c= 50000\n\n@m.Constraint(m.COURSES)\ndef hour_limit(mm, i):\n    return mm.x[i] \u003c= mm.max_hours[i]\n\nSOLVER.solve(m)\nfor c in m.COURSES:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Initialize pyo.Set from DataFrame index",
+                                         "answer":  "data.index.tolist()",
+                                         "acceptable":  [
+                                                            "data.index.tolist()",
+                                                            "list(data.index)",
+                                                            "data.index"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Initialize pyo.Param from DataFrame column as dict",
+                                         "answer":  "data[\"revenue\"].to_dict()",
+                                         "acceptable":  [
+                                                            "data[\"revenue\"].to_dict()",
+                                                            "data[\u0027revenue\u0027].to_dict()"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "pyo.Set(initialize=) accepts a list or iterable.",
+                                   "pyo.Param(S, initialize=) accepts a dict mapping set elements to values.",
+                                   "DataFrame.to_dict() converts a Series to a Python dict."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The DataFrame index contains the course names. pyo.Set needs a list; pyo.Param needs a dict mapping course â†’ value."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "BLANK_1 converts the pandas Index to a Python list. BLANK_2 converts the revenue column to {course: revenue} dict."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "BLANK_1: data.index.tolist(). BLANK_2: data[\"revenue\"].to_dict()."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1 = data.index.tolist(); BLANK_2 = data[\"revenue\"].to_dict()."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":    [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\":   [300,       500,       250,       800],\n    \"cost\":      [120,       200,       100,       350],\n    \"max_hours\": [200,       150,       300,       100]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ELearning\")\nm.COURSES = pyo.Set(initialize=data.index.tolist())\nm.revenue   = pyo.Param(m.COURSES, initialize=data[\"revenue\"].to_dict())\nm.cost      = pyo.Param(m.COURSES, initialize=data[\"cost\"].to_dict())\nm.max_hours = pyo.Param(m.COURSES, initialize=data[\"max_hours\"].to_dict())\nm.x = pyo.Var(m.COURSES, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_revenue(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.COURSES)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.COURSES) \u003c= 50000\n\n@m.Constraint(m.COURSES)\ndef hour_limit(mm, i):\n    return mm.x[i] \u003c= mm.max_hours[i]\n\nSOLVER.solve(m)\nfor c in m.COURSES:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+                      "explanation":  "pyo.Set is initialized with a Python iterable â€” here the DataFrame index (course names). pyo.Param is initialized with a dict mapping set elements to numeric values; calling .to_dict() on a pandas Series produces exactly this format. Once COURSES, revenue, and other params are defined, all constraints and the objective can iterate over the set cleanly, making the model scale automatically if rows are added to the DataFrame.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, Task 1 - E-Learning Platform Resource Allocation (exact pattern: set_index â†’ Set/Param)",
+                                        "originalLabSolution":  "m.COURSES = pyo.Set(initialize=data.index.tolist())\nm.revenue = pyo.Param(m.COURSES, initialize=data[\"revenue\"].to_dict())",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t02",
+                      "title":  "Digital Marketing Channel Allocation",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "pyo.Set",
+                                       "pyo.Param",
+                                       "DataFrame",
+                                       "multi-constraint"
+                                   ],
+                      "estimatedMinutes":  20,
+                      "problem":  "A digital agency has a â‚¬120,000 marketing budget across five channels (SEO, PPC, Social, Email, Influencer). Each channel has a cost-per-unit, expected reach (users), and a maximum spend limit. Maximize total reach subject to total budget and per-channel limits. Data is in a pandas DataFrame.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\ge 0$: spend (â‚¬) on channel $i$.",
+                                          "objective":  "$\\max \\sum_i reach_i \\cdot x_i$",
+                                          "constraints":  "$\\sum_i x_i \\le 120000$; $\\; x_i \\le max\\_spend_i \\;\\forall i$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"channel\":   [\"SEO\",  \"PPC\",  \"Social\", \"Email\", \"Influencer\"],\n    \"reach\":     [0.08,   0.15,   0.12,     0.25,    0.10],\n    \"max_spend\": [30000,  40000,  25000,    15000,   35000]\n}).set_index(\"channel\")\n\nm = pyo.ConcreteModel(\"DigitalMarketing\")\n\n# COMPLETE THIS MODEL\n# Define m.CH, m.reach, m.max_spend, m.x\n# Objective: maximize total reach\n# Constraints: total budget \u003c= 120000, per-channel limit\n\nSOLVER.solve(m)\nfor ch in m.CH:\n    print(f\"{ch}: â‚¬{m.x[ch]():.0f}\")\nprint(\"Total reach:\", round(pyo.value(m.total_reach), 0))",
+                      "tips":  [
+                                   "Follow the same Set/Param/Var/Objective/Constraint pattern as the E-Learning task.",
+                                   "The indexed constraint @m.Constraint(m.CH) passes the channel name as the second argument to the function.",
+                                   "Reach is users per euro spent, so total reach = sum(reach_i * x_i)."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Define m.CH as a Set over channel names. Then Params for reach and max_spend, Var x indexed on CH, one budget constraint, and one indexed hour_limit constraint."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "obj: sum(mm.reach[i]*mm.x[i]). budget: sum(x[i]) \u003c= 120000. limit: x[i] \u003c= max_spend[i]."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "m.CH = pyo.Set(initialize=data.index.tolist()); m.reach = pyo.Param(m.CH, initialize=data[\u0027reach\u0027].to_dict()); @m.Constraint(m.CH) def spend_limit(mm, i): return mm.x[i] \u003c= mm.max_spend[i]."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Add m.max_spend similarly; m.x = pyo.Var(m.CH, domain=pyo.NonNegativeReals); budget constraint sums over m.CH."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"channel\":   [\"SEO\",  \"PPC\",  \"Social\", \"Email\", \"Influencer\"],\n    \"reach\":     [0.08,   0.15,   0.12,     0.25,    0.10],\n    \"max_spend\": [30000,  40000,  25000,    15000,   35000]\n}).set_index(\"channel\")\n\nm = pyo.ConcreteModel(\"DigitalMarketing\")\nm.CH       = pyo.Set(initialize=data.index.tolist())\nm.reach    = pyo.Param(m.CH, initialize=data[\"reach\"].to_dict())\nm.max_spend = pyo.Param(m.CH, initialize=data[\"max_spend\"].to_dict())\n\nm.x = pyo.Var(m.CH, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_reach(mm):\n    return sum(mm.reach[i] * mm.x[i] for i in mm.CH)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.x[i] for i in mm.CH) \u003c= 120000\n\n@m.Constraint(m.CH)\ndef spend_limit(mm, i):\n    return mm.x[i] \u003c= mm.max_spend[i]\n\nSOLVER.solve(m)\nfor ch in m.CH:\n    print(f\"{ch}: â‚¬{m.x[ch]():.0f}\")\nprint(\"Total reach:\", round(pyo.value(m.total_reach), 0))",
+                      "explanation":  "This follows the standard Lab 6 pattern: (1) load data into a DataFrame with set_index; (2) define pyo.Set from the index; (3) define pyo.Param for each numeric column using .to_dict(); (4) define indexed pyo.Var; (5) write objective and constraints that iterate over the set. The indexed constraint @m.Constraint(m.CH) creates one constraint per channel automatically â€” the decorator passes the current element as the second argument (i).",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, Task 2 - Digital Marketing Budget Allocation (multi-channel indexed model)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t03",
+                      "title":  "Cloud Storage Allocation: pyo.Param with Dict Init",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "pyo.Param",
+                                       "pyo.Set",
+                                       "DataFrame",
+                                       "indexed-constraints"
+                                   ],
+                      "estimatedMinutes":  18,
+                      "problem":  "A cloud provider has 6 storage tiers. A DataFrame stores cost-per-GB and latency data. Fill in the four blanks to complete the indexed model that minimizes total cost while meeting minimum latency requirements and a 500 GB total allocation.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\ge 0$: GB allocated to tier $i$.",
+                                          "objective":  "$\\min \\sum_i cost_i \\cdot x_i$",
+                                          "constraints":  "$\\sum_i x_i = 500$; $\\; latency_i \\cdot x_i \\ge min\\_sla_i \\;\\forall i$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"tier\":    [\"Hot\",  \"Warm\", \"Cool\",  \"Cold\",  \"Archive\", \"Glacier\"],\n    \"cost\":    [0.023,  0.015,  0.010,   0.004,   0.001,     0.0004],\n    \"latency\": [1,      5,      50,      500,     5000,      50000],\n    \"min_sla\": [100,    80,     60,      40,      20,        10]\n}).set_index(\"tier\")\n\nm = pyo.ConcreteModel(\"CloudStorage\")\nm.TIERS   = pyo.Set(initialize=data.index.tolist())\nm.cost    = pyo.Param(m.TIERS, initialize=data[\"cost\"].to_dict())\nm.latency = pyo.Param(m.TIERS, initialize=data[\"latency\"].to_dict())\nm.min_sla = pyo.Param(m.TIERS, initialize=___) # BLANK_1: min_sla column as dict\n\nm.x = pyo.Var(___, domain=pyo.NonNegativeReals) # BLANK_2: index on TIERS\n\n@m.Objective(sense=pyo.minimize)\ndef total_cost(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in ___) # BLANK_3: iterate over TIERS\n\n@m.Constraint()\ndef total_alloc(mm):\n    return sum(mm.x[i] for i in mm.TIERS) == 500\n\n@m.Constraint(m.TIERS)\ndef sla_floor(mm, i):\n    return mm.latency[i] * mm.x[i] \u003e= ___ # BLANK_4: minimum SLA for tier i\n\nSOLVER.solve(m)\nfor t in m.TIERS:\n    print(f\"{t}: {m.x[t]():.2f} GB\")",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Initialize min_sla Param from DataFrame",
+                                         "answer":  "data[\"min_sla\"].to_dict()",
+                                         "acceptable":  [
+                                                            "data[\"min_sla\"].to_dict()",
+                                                            "data[\u0027min_sla\u0027].to_dict()"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Index pyo.Var on the tiers set",
+                                         "answer":  "m.TIERS",
+                                         "acceptable":  [
+                                                            "m.TIERS",
+                                                            "m.TIERS,"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "Iterate over the tiers set in objective",
+                                         "answer":  "mm.TIERS",
+                                         "acceptable":  [
+                                                            "mm.TIERS",
+                                                            "m.TIERS"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_4",
+                                         "label":  "RHS of the SLA floor constraint",
+                                         "answer":  "mm.min_sla[i]",
+                                         "acceptable":  [
+                                                            "mm.min_sla[i]",
+                                                            "m.min_sla[i]"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "All four blanks follow the same pattern used in the E-Learning task.",
+                                   "pyo.Var indexed on a set: pyo.Var(m.TIERS, domain=...).",
+                                   "In a constraint function, use mm (the model argument) to access components."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "BLANK_1 converts a DataFrame column to a dict. BLANK_2 names the set the Var is indexed on. BLANK_3 is which set to iterate over. BLANK_4 is the Param value for tier i."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "BLANK_1: to_dict(). BLANK_2: m.TIERS. BLANK_3: mm.TIERS. BLANK_4: mm.min_sla[i]."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "BLANK_1 = data[\u0027min_sla\u0027].to_dict(); BLANK_2 = m.TIERS; BLANK_3 = mm.TIERS; BLANK_4 = mm.min_sla[i]."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "All four: data[\u0027min_sla\u0027].to_dict(), m.TIERS, mm.TIERS, mm.min_sla[i]."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"tier\":    [\"Hot\",  \"Warm\", \"Cool\",  \"Cold\",  \"Archive\", \"Glacier\"],\n    \"cost\":    [0.023,  0.015,  0.010,   0.004,   0.001,     0.0004],\n    \"latency\": [1,      5,      50,      500,     5000,      50000],\n    \"min_sla\": [100,    80,     60,      40,      20,        10]\n}).set_index(\"tier\")\n\nm = pyo.ConcreteModel(\"CloudStorage\")\nm.TIERS   = pyo.Set(initialize=data.index.tolist())\nm.cost    = pyo.Param(m.TIERS, initialize=data[\"cost\"].to_dict())\nm.latency = pyo.Param(m.TIERS, initialize=data[\"latency\"].to_dict())\nm.min_sla = pyo.Param(m.TIERS, initialize=data[\"min_sla\"].to_dict())\n\nm.x = pyo.Var(m.TIERS, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef total_cost(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.TIERS)\n\n@m.Constraint()\ndef total_alloc(mm):\n    return sum(mm.x[i] for i in mm.TIERS) == 500\n\n@m.Constraint(m.TIERS)\ndef sla_floor(mm, i):\n    return mm.latency[i] * mm.x[i] \u003e= mm.min_sla[i]\n\nSOLVER.solve(m)\nfor t in m.TIERS:\n    print(f\"{t}: {m.x[t]():.2f} GB\")",
+                      "explanation":  "All four blanks reinforce the Set/Param/Var/constraint recipe: .to_dict() converts any pandas Series to the dict format pyo.Param expects; pyo.Var takes the set as its first argument; the objective and constraints iterate over mm.TIERS (the model\u0027s copy of the set); the indexed constraint receives element i and uses mm.min_sla[i] to access the parameter value for that specific tier.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, Task 3 - Cloud Storage Allocation (6-tier indexed model with SLA constraints)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t04",
+                      "title":  "IT Training Schedule: Complete Indexed Model",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "complete-formulation",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "pyo.Set",
+                                       "pyo.Param",
+                                       "DataFrame",
+                                       "multi-resource"
+                                   ],
+                      "estimatedMinutes":  28,
+                      "problem":  "An IT department schedules training for 5 courses over a quarter. Each course has a trainer cost ($/hr), room cost ($/hr), max trainer hours available, and max room hours available. Maximize training hours delivered subject to both resource budgets (trainers: $60,000; rooms: $20,000) and individual caps. Data is in a DataFrame.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\ge 0$: training hours delivered for course $i$.",
+                                          "objective":  "$\\max \\sum_i x_i$",
+                                          "constraints":  "$\\sum_i trainer\\_cost_i \\cdot x_i \\le 60000$; $\\sum_i room\\_cost_i \\cdot x_i \\le 20000$; $x_i \\le max\\_hrs_i \\;\\forall i$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":       [\"Security\", \"Cloud\",  \"DevOps\", \"DataEng\", \"MLOps\"],\n    \"trainer_cost\": [150,         120,      110,      130,       160],\n    \"room_cost\":    [40,           35,       30,       38,        45],\n    \"max_hrs\":      [100,          150,      120,      90,        80]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ITTraining\")\n\n# COMPLETE THIS MODEL\n# Define sets, params, vars, objective, and all 3 constraint types\n\nSOLVER.solve(m)\nfor c in m.C:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")\nprint(\"Total hours:\", sum(pyo.value(m.x[c]) for c in m.C))",
+                      "tips":  [
+                                   "Two scalar budget constraints (one for trainers, one for rooms) and one indexed cap constraint.",
+                                   "The objective simply maximizes total hours sum(x[i]).",
+                                   "Both cost params are needed: trainer_cost and room_cost."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Three constraints: trainer budget sum(trainer_cost*x) \u003c= 60000; room budget sum(room_cost*x) \u003c= 20000; indexed cap x[i] \u003c= max_hrs[i]."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "m.C = pyo.Set; m.trainer_cost, m.room_cost, m.max_hrs = pyo.Param; m.x = pyo.Var(m.C). Two @m.Constraint() + one @m.Constraint(m.C)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "@m.Constraint() def trainer_budget(mm): return sum(mm.trainer_cost[i]*mm.x[i] for i in mm.C) \u003c= 60000. Same pattern for room budget."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "See the 3-constraint structure in the problem formulation. Follow E-Learning/Digital Marketing patterns exactly."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":       [\"Security\", \"Cloud\",  \"DevOps\", \"DataEng\", \"MLOps\"],\n    \"trainer_cost\": [150,         120,      110,      130,       160],\n    \"room_cost\":    [40,           35,       30,       38,        45],\n    \"max_hrs\":      [100,          150,      120,      90,        80]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ITTraining\")\nm.C            = pyo.Set(initialize=data.index.tolist())\nm.trainer_cost = pyo.Param(m.C, initialize=data[\"trainer_cost\"].to_dict())\nm.room_cost    = pyo.Param(m.C, initialize=data[\"room_cost\"].to_dict())\nm.max_hrs      = pyo.Param(m.C, initialize=data[\"max_hrs\"].to_dict())\n\nm.x = pyo.Var(m.C, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_hours(mm):\n    return sum(mm.x[i] for i in mm.C)\n\n@m.Constraint()\ndef trainer_budget(mm):\n    return sum(mm.trainer_cost[i] * mm.x[i] for i in mm.C) \u003c= 60000\n\n@m.Constraint()\ndef room_budget(mm):\n    return sum(mm.room_cost[i] * mm.x[i] for i in mm.C) \u003c= 20000\n\n@m.Constraint(m.C)\ndef cap(mm, i):\n    return mm.x[i] \u003c= mm.max_hrs[i]\n\nSOLVER.solve(m)\nfor c in m.C:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")\nprint(\"Total hours:\", sum(pyo.value(m.x[c]) for c in m.C))",
+                      "explanation":  "This model has two scalar resource budget constraints (trainer hours budget, room budget) and one set-indexed cap constraint. Having multiple resource constraints is a common pattern in operations research â€” the binding constraint determines which resource is truly limiting. The objective is simple (maximize total hours) because all hours have equal value; the costs differ only in how much budget they consume. Running this reveals which courses are limited by trainer cost vs room cost vs their individual cap.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, Task 4 - IT Training Resource Allocation (two budget constraints + indexed cap)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t05",
+                      "title":  "pyo.Set vs pyo.RangeSet: When to Use Each",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "theory-quiz",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "pyo.Set",
+                                       "pyo.RangeSet",
+                                       "indexed-model",
+                                       "data-driven"
+                                   ],
+                      "estimatedMinutes":  5,
+                      "problem":  "You have a pandas DataFrame with named product rows (e.g., \u0027Widget\u0027, \u0027Gadget\u0027, \u0027Gizmo\u0027). Which Pyomo construct should you use to build the index set for your model?",
+                      "formulation":  {
+                                          "variables":  "N/A",
+                                          "objective":  "N/A",
+                                          "constraints":  "N/A",
+                                          "sense":  "N/A"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "pyo.Set(initialize=data.index.tolist()) â€” because the index contains named strings, not integers.",
+                                                   "pyo.RangeSet(len(data)) â€” because RangeSet is always the right choice for DataFrame rows.",
+                                                   "pyo.Set(initialize=range(len(data))) â€” equivalent to RangeSet but always use range() instead.",
+                                                   "No set needed â€” pyo.Param can read directly from a DataFrame without a set."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "pyo.Set(initialize=...) accepts any iterable, including string labels from a DataFrame index. pyo.RangeSet(n) is only appropriate when the index is consecutive integers 1..n. Using string keys keeps the model readable and matches the DataFrame labels exactly."
+                               },
+                      "tips":  [
+                                   "pyo.RangeSet(n) creates {1, 2, ..., n} â€” integers only.",
+                                   "pyo.Set(initialize=list) accepts any hashable elements including strings.",
+                                   "Named keys are preferable when they come from real-world data."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The DataFrame index has string labels. RangeSet only works for integer ranges. pyo.Set is the flexible choice."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "String-indexed Param: m.profit[\u0027Widget\u0027] is more readable than m.profit[1]."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "pyo.Set(initialize=data.index.tolist()) works for any hashable index type."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Option 1 is correct."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. Use pyo.Set(initialize=data.index.tolist()) for named string indices. pyo.RangeSet is reserved for consecutive integer sets like {1, ..., n}.",
+                      "explanation":  "pyo.RangeSet(n) is a shorthand for {1, 2, ..., n} and only works when the index is a sequence of consecutive integers. When a DataFrame has string labels (product names, course names, city names), pyo.Set(initialize=...) is the correct choice. It accepts any Python iterable of hashable objects and keeps the Pyomo model\u0027s constraint and variable names aligned with the real-world data. This makes debugging and interpreting results much easier because you see \u0027Widget: 42 units\u0027 rather than \u00271: 42 units\u0027.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, Introduction section - pyo.Set vs pyo.RangeSet choice when using DataFrames",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t06",
+                      "title":  "University Lab Scheduling: Indexed Time Slots",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "pyo.Set",
+                                       "pyo.Param",
+                                       "indexed-constraints",
+                                       "DataFrame"
+                                   ],
+                      "estimatedMinutes":  20,
+                      "problem":  "A university schedules 6 labs across morning and afternoon slots. Each lab has a usage fee and an equipment cost per session. Fill in the blanks to build the model that minimizes total cost while ensuring each lab runs at least its minimum sessions and total sessions meet a weekly target of 30.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\ge 0$: sessions scheduled for lab $i$.",
+                                          "objective":  "$\\min \\sum_i (fee_i + equip_i) \\cdot x_i$",
+                                          "constraints":  "$\\sum_i x_i \\ge 30$; $\\; x_i \\ge min\\_sessions_i \\;\\forall i$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"lab\":          [\"ChemA\", \"ChemB\", \"PhysA\", \"PhysB\", \"BioA\",  \"BioB\"],\n    \"fee\":          [200,      180,     220,      190,     160,     170],\n    \"equip_cost\":   [50,       45,      70,       60,      40,      42],\n    \"min_sessions\": [3,        2,       4,        3,       2,       2]\n}).set_index(\"lab\")\n\nm = pyo.ConcreteModel(\"UnivLabs\")\nm.L = pyo.Set(initialize=data.index.tolist())\nm.fee  = pyo.Param(m.L, initialize=data[\"fee\"].to_dict())\nm.equip = pyo.Param(m.L, initialize=data[\"equip_cost\"].to_dict())\nm.min_s = pyo.Param(m.L, initialize=data[\"min_sessions\"].to_dict())\n\nm.x = pyo.Var(m.L, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef total_cost(mm):\n    return sum((mm.fee[i] + mm.equip[i]) * mm.x[i] for i in mm.L)\n\n@m.Constraint()\ndef weekly_target(mm):\n    return sum(mm.x[i] for i in mm.L) \u003e= ___  # BLANK_1: minimum total sessions\n\n@m.Constraint(___) # BLANK_2: indexed over labs\ndef min_run(mm, i):\n    return mm.x[i] \u003e= ___  # BLANK_3: minimum sessions for lab i\n\nSOLVER.solve(m)\nfor lab in m.L:\n    print(f\"{lab}: {m.x[lab]():.1f} sessions\")",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Total sessions weekly target",
+                                         "answer":  "30",
+                                         "acceptable":  [
+                                                            "30"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Decorator set for indexed constraint",
+                                         "answer":  "m.L",
+                                         "acceptable":  [
+                                                            "m.L"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "Minimum sessions RHS for lab i",
+                                         "answer":  "mm.min_s[i]",
+                                         "acceptable":  [
+                                                            "mm.min_s[i]",
+                                                            "m.min_s[i]"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "BLANK_1 is just the numeric target (30).",
+                                   "BLANK_2 is the set that the indexed constraint iterates over.",
+                                   "BLANK_3 uses the Param to get the per-lab minimum."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The weekly_target constraint needs a numeric RHS. The min_run constraint needs both a set for the decorator and the param value in the body."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "BLANK_1 = 30; BLANK_2 = m.L; BLANK_3 = mm.min_s[i]."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "@m.Constraint(m.L) creates one constraint per lab. mm.min_s[i] looks up the minimum for lab i."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "30, m.L, mm.min_s[i]."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"lab\":          [\"ChemA\", \"ChemB\", \"PhysA\", \"PhysB\", \"BioA\",  \"BioB\"],\n    \"fee\":          [200,      180,     220,      190,     160,     170],\n    \"equip_cost\":   [50,       45,      70,       60,      40,      42],\n    \"min_sessions\": [3,        2,       4,        3,       2,       2]\n}).set_index(\"lab\")\n\nm = pyo.ConcreteModel(\"UnivLabs\")\nm.L = pyo.Set(initialize=data.index.tolist())\nm.fee  = pyo.Param(m.L, initialize=data[\"fee\"].to_dict())\nm.equip = pyo.Param(m.L, initialize=data[\"equip_cost\"].to_dict())\nm.min_s = pyo.Param(m.L, initialize=data[\"min_sessions\"].to_dict())\n\nm.x = pyo.Var(m.L, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef total_cost(mm):\n    return sum((mm.fee[i] + mm.equip[i]) * mm.x[i] for i in mm.L)\n\n@m.Constraint()\ndef weekly_target(mm):\n    return sum(mm.x[i] for i in mm.L) \u003e= 30\n\n@m.Constraint(m.L)\ndef min_run(mm, i):\n    return mm.x[i] \u003e= mm.min_s[i]\n\nSOLVER.solve(m)\nfor lab in m.L:\n    print(f\"{lab}: {m.x[lab]():.1f} sessions\")",
+                      "explanation":  "The three blanks reinforce three distinct skills: (1) writing a numeric bound in a scalar constraint; (2) writing the set argument to the @m.Constraint decorator to create an indexed constraint; (3) accessing a Pyomo Param by element name inside a constraint body. The minimization objective pushes toward cheaper labs, but the minimum-sessions constraints protect each lab\u0027s required floor.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, additional task - University Lab Scheduling (indexed \u003e= floor constraints)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t07",
+                      "title":  "Debug: E-Learning Model with Two Param Errors",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "debugging",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "pyo.Param",
+                                       "pyo.Set",
+                                       "debugging",
+                                       "DataFrame"
+                                   ],
+                      "estimatedMinutes":  18,
+                      "problem":  "The e-learning model below has **two bugs**: (1) the revenue Param is initialized with a Python dict that has integer keys instead of string course names, (2) the hour_limit constraint uses `\u003c` (strict) instead of `\u003c=`. Identify and fix both.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\ge 0$: instructor hours for course $i$.",
+                                          "objective":  "$\\max \\sum_i revenue_i \\cdot x_i$",
+                                          "constraints":  "$\\sum_i cost_i \\cdot x_i \\le 50000$; $x_i \\le max\\_hours_i$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":    [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\":   [300,       500,       250,       800],\n    \"cost\":      [120,       200,       100,       350],\n    \"max_hours\": [200,       150,       300,       100]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ELearning\")\nm.COURSES = pyo.Set(initialize=data.index.tolist())\n\n# BUG 1: wrong keys â€” using integer positions instead of course names\nm.revenue   = pyo.Param(m.COURSES, initialize={0: 300, 1: 500, 2: 250, 3: 800})\nm.cost      = pyo.Param(m.COURSES, initialize=data[\"cost\"].to_dict())\nm.max_hours = pyo.Param(m.COURSES, initialize=data[\"max_hours\"].to_dict())\n\nm.x = pyo.Var(m.COURSES, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_revenue(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.COURSES)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.COURSES) \u003c= 50000\n\n@m.Constraint(m.COURSES)\ndef hour_limit(mm, i):\n    # BUG 2: strict inequality \u003c is not supported in LP; must be \u003c=\n    return mm.x[i] \u003c mm.max_hours[i]\n\nSOLVER.solve(m)\nfor c in m.COURSES:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+                      "tips":  [
+                                   "pyo.Param keys must match the pyo.Set elements exactly â€” here the set has string course names.",
+                                   "LP constraints must use \u003c= or \u003e= (not strict \u003c or \u003e).",
+                                   "Use .to_dict() to automatically generate correctly keyed dicts from a DataFrame."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Bug 1: the Param dict has integer keys {0,1,2,3} but the Set has string keys {\u0027Python\u0027,\u0027DataSci\u0027,\u0027WebDev\u0027,\u0027AI\u0027}. Pyomo will raise a KeyError. Bug 2: Python\u0027s \u003c operator on Pyomo expressions raises TypeError; use \u003c=."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Fix 1: replace the dict with data[\u0027revenue\u0027].to_dict(). Fix 2: change \u003c to \u003c=."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "m.revenue = pyo.Param(m.COURSES, initialize=data[\u0027revenue\u0027].to_dict()). hour_limit: return mm.x[i] \u003c= mm.max_hours[i]."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Line 16: data[\u0027revenue\u0027].to_dict(). Line 29: mm.x[i] \u003c= mm.max_hours[i]."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":    [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\":   [300,       500,       250,       800],\n    \"cost\":      [120,       200,       100,       350],\n    \"max_hours\": [200,       150,       300,       100]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ELearning\")\nm.COURSES = pyo.Set(initialize=data.index.tolist())\nm.revenue   = pyo.Param(m.COURSES, initialize=data[\"revenue\"].to_dict())\nm.cost      = pyo.Param(m.COURSES, initialize=data[\"cost\"].to_dict())\nm.max_hours = pyo.Param(m.COURSES, initialize=data[\"max_hours\"].to_dict())\n\nm.x = pyo.Var(m.COURSES, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_revenue(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.COURSES)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.COURSES) \u003c= 50000\n\n@m.Constraint(m.COURSES)\ndef hour_limit(mm, i):\n    return mm.x[i] \u003c= mm.max_hours[i]\n\nSOLVER.solve(m)\nfor c in m.COURSES:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+                      "explanation":  "Bug 1: pyo.Param requires its keys to exactly match the elements of the associated pyo.Set. Since COURSES contains string names, the dict must use those same strings as keys. Hardcoding {0:300, ...} creates a mismatch that causes a KeyError when Pyomo tries to look up mm.revenue[\u0027Python\u0027]. Using data[\u0027revenue\u0027].to_dict() automatically maps \u0027Python\u0027â†’300, \u0027DataSci\u0027â†’500, etc. Bug 2: Python\u0027s \u003c operator returns a boolean for regular numbers, but for Pyomo expressions it is not defined as a valid LP constraint operator. Always use \u003c= or \u003e= for LP constraints.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, Task 1 - E-Learning Platform (debugging variant: wrong dict keys and strict inequality)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t08",
+                      "title":  "Multi-Product Manufacturing with Pandas",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "pyo.Set",
+                                       "pyo.Param",
+                                       "DataFrame",
+                                       "multi-resource"
+                                   ],
+                      "estimatedMinutes":  22,
+                      "problem":  "A factory makes 5 products using two shared machines (M1 and M2). Each product has a profit margin, machine-hours required on M1 and M2, and a minimum production quota. Available capacity: M1 = 400 hrs, M2 = 350 hrs. Maximize total profit subject to machine capacity and minimum quotas. Data is in a DataFrame.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\ge 0$: units of product $i$.",
+                                          "objective":  "$\\max \\sum_i profit_i \\cdot x_i$",
+                                          "constraints":  "$\\sum_i m1_i \\cdot x_i \\le 400$; $\\sum_i m2_i \\cdot x_i \\le 350$; $x_i \\ge quota_i \\;\\forall i$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"product\": [\"Alpha\", \"Beta\",  \"Gamma\", \"Delta\", \"Epsilon\"],\n    \"profit\":  [45,       62,      38,       70,      55],\n    \"m1_hrs\":  [3,        5,       2,        6,       4],\n    \"m2_hrs\":  [4,        3,       5,        2,       4],\n    \"quota\":   [10,       8,       12,       5,       9]\n}).set_index(\"product\")\n\nm = pyo.ConcreteModel(\"Factory\")\n\n# COMPLETE THIS MODEL\n\nSOLVER.solve(m)\nfor p in m.P:\n    print(f\"{p}: {m.x[p]():.1f} units\")\nprint(\"Total profit: $\", round(pyo.value(m.obj), 2))",
+                      "tips":  [
+                                   "Three constraints: two machine capacity (scalar) + one indexed minimum quota.",
+                                   "The objective accesses mm.profit[i], not just profit_i.",
+                                   "pyo.Param for m1_hrs and m2_hrs follow the same pattern as other numeric columns."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Define m.P = pyo.Set; m.profit, m.m1, m.m2, m.quota = pyo.Param; m.x = pyo.Var(m.P). Then objective maximizes sum(profit*x), two capacity constraints, one indexed quota floor."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "M1 capacity: sum(m1[i]*x[i]) \u003c= 400. M2 capacity: sum(m2[i]*x[i]) \u003c= 350. Quota: x[i] \u003e= quota[i]."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "@m.Constraint() def m1_cap(mm): return sum(mm.m1[i]*mm.x[i] for i in mm.P) \u003c= 400. @m.Constraint(m.P) def min_quota(mm,i): return mm.x[i] \u003e= mm.quota[i]."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Follow IT Training pattern â€” two scalar constraints + one indexed. Name your objective m.obj."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"product\": [\"Alpha\", \"Beta\",  \"Gamma\", \"Delta\", \"Epsilon\"],\n    \"profit\":  [45,       62,      38,       70,      55],\n    \"m1_hrs\":  [3,        5,       2,        6,       4],\n    \"m2_hrs\":  [4,        3,       5,        2,       4],\n    \"quota\":   [10,       8,       12,       5,       9]\n}).set_index(\"product\")\n\nm = pyo.ConcreteModel(\"Factory\")\nm.P      = pyo.Set(initialize=data.index.tolist())\nm.profit = pyo.Param(m.P, initialize=data[\"profit\"].to_dict())\nm.m1     = pyo.Param(m.P, initialize=data[\"m1_hrs\"].to_dict())\nm.m2     = pyo.Param(m.P, initialize=data[\"m2_hrs\"].to_dict())\nm.quota  = pyo.Param(m.P, initialize=data[\"quota\"].to_dict())\n\nm.x = pyo.Var(m.P, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef obj(mm):\n    return sum(mm.profit[i] * mm.x[i] for i in mm.P)\n\n@m.Constraint()\ndef m1_cap(mm):\n    return sum(mm.m1[i] * mm.x[i] for i in mm.P) \u003c= 400\n\n@m.Constraint()\ndef m2_cap(mm):\n    return sum(mm.m2[i] * mm.x[i] for i in mm.P) \u003c= 350\n\n@m.Constraint(m.P)\ndef min_quota(mm, i):\n    return mm.x[i] \u003e= mm.quota[i]\n\nSOLVER.solve(m)\nfor p in m.P:\n    print(f\"{p}: {m.x[p]():.1f} units\")\nprint(\"Total profit: $\", round(pyo.value(m.obj), 2))",
+                      "explanation":  "This problem combines two scalar constraints (machine capacities) with one indexed constraint (per-product minimum quota). The solver\u0027s optimal solution will have some products at their quota floor (binding) and others limited by machine capacity. Having both \u003e= and \u003c= constraints in the same model is common in production planning â€” quotas ensure commitments to customers while capacity constraints reflect physical limits.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, additional task - Multi-product manufacturing with dual machine constraints (\u003e= quota + \u003c= capacity)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t09",
+                      "title":  "Reading pyo.Param Values After Solve",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "theory-quiz",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "pyo.Param",
+                                       "pyo.value",
+                                       "post-solve",
+                                       "indexed-model"
+                                   ],
+                      "estimatedMinutes":  7,
+                      "problem":  "After solving a model with `m.profit = pyo.Param(m.P, initialize=data[\u0027profit\u0027].to_dict())`, you want to print each product\u0027s profit value. Which code snippet is correct?",
+                      "formulation":  {
+                                          "variables":  "N/A",
+                                          "objective":  "N/A",
+                                          "constraints":  "N/A",
+                                          "sense":  "N/A"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "for p in m.P: print(pyo.value(m.profit[p]))",
+                                                   "for p in m.P: print(m.profit[p]())",
+                                                   "for p in m.P: print(m.profit.value)",
+                                                   "print(data[\u0027profit\u0027].values)  # read from DataFrame directly, Param has no .value"
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "pyo.value(expr) is the correct way to extract a numeric value from any Pyomo component including Param. Option B uses calling syntax () which works for Var but not Param in all Pyomo versions. Option C accesses a non-existent .value attribute on an indexed Param. Option D bypasses the model entirely."
+                               },
+                      "tips":  [
+                                   "pyo.value() works on Var, Param, Objective, and arithmetic expressions.",
+                                   "Calling () works reliably for pyo.Var but is not guaranteed for pyo.Param.",
+                                   "Always use pyo.value() for portable code."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "pyo.value(m.profit[p]) extracts the numeric value of the Param for element p. This is the same pattern used for Var and Objective."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Params are constants â€” they don\u0027t change after solve. pyo.value() reads their stored value."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "pyo.value(m.profit[p]) is the safe, portable pattern across all Pyomo versions."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Option 1 (pyo.value) is correct."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. Use pyo.value(m.profit[p]) to read indexed Param values.",
+                      "explanation":  "pyo.value() is the canonical way to extract numeric values from any Pyomo component. For Var, m.x[i]() and pyo.value(m.x[i]) both work. For Param, pyo.value(m.profit[p]) is reliable; the () calling syntax is not consistently implemented for Param across Pyomo versions. Option C (m.profit.value) would only make sense for a scalar Param, not an indexed one. Reading from the original DataFrame (option D) is reasonable for parameters but sidesteps the model abstraction â€” in more complex models, Params may be modified or derived, so reading from the model is safer.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, general coding pattern - post-solve result extraction with pyo.value()",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t10",
+                      "title":  "Two-Index Model: Supply Chain Routes",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "two-index-model",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "pyo.Set",
+                                       "cross-product",
+                                       "two-index",
+                                       "transportation"
+                                   ],
+                      "estimatedMinutes":  25,
+                      "problem":  "A supply chain model ships goods from 3 warehouses to 4 customers. Shipping cost is indexed by (warehouse, customer) pairs. Fill in the blanks to complete the two-index model that minimizes total shipping cost.",
+                      "formulation":  {
+                                          "variables":  "$x_{w,c} \\ge 0$: units shipped from warehouse $w$ to customer $c$.",
+                                          "objective":  "$\\min \\sum_{w,c} cost_{w,c} \\cdot x_{w,c}$",
+                                          "constraints":  "$\\sum_c x_{w,c} \\le supply_w \\;\\forall w$; $\\sum_w x_{w,c} \\ge demand_c \\;\\forall c$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nwarehouses = [\"WH1\", \"WH2\", \"WH3\"]\ncustomers  = [\"C1\",  \"C2\",  \"C3\",  \"C4\"]\nsupply  = {\"WH1\": 300, \"WH2\": 250, \"WH3\": 400}\ndemand  = {\"C1\": 150, \"C2\": 200, \"C3\": 175, \"C4\": 220}\ncost = {\n    (\"WH1\",\"C1\"): 4, (\"WH1\",\"C2\"): 8, (\"WH1\",\"C3\"): 6, (\"WH1\",\"C4\"): 9,\n    (\"WH2\",\"C1\"): 7, (\"WH2\",\"C2\"): 3, (\"WH2\",\"C3\"): 5, (\"WH2\",\"C4\"): 6,\n    (\"WH3\",\"C1\"): 5, (\"WH3\",\"C2\"): 6, (\"WH3\",\"C3\"): 4, (\"WH3\",\"C4\"): 3,\n}\n\nm = pyo.ConcreteModel(\"SupplyChain\")\nm.W = pyo.Set(initialize=warehouses)\nm.C = pyo.Set(initialize=customers)\nm.WC = pyo.Set(initialize=___)  # BLANK_1: cross-product of W and C\n\nm.cost   = pyo.Param(m.WC, initialize=cost)\nm.supply = pyo.Param(m.W, initialize=supply)\nm.demand = pyo.Param(m.C, initialize=demand)\n\nm.x = pyo.Var(m.WC, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef total_cost(mm):\n    return sum(mm.cost[w,c] * mm.x[w,c] for w,c in mm.WC)\n\n@m.Constraint(m.W)\ndef supply_limit(mm, w):\n    return sum(mm.x[w,c] for c in ___) \u003c= mm.supply[w]  # BLANK_2: iterate over C\n\n@m.Constraint(m.C)\ndef demand_meet(mm, c):\n    return sum(mm.x[w,c] for w in ___) \u003e= mm.demand[c]  # BLANK_3: iterate over W\n\nSOLVER.solve(m)\nfor w,c in m.WC:\n    v = m.x[w,c]()\n    if v \u003e 0.01:\n        print(f\"{w}â†’{c}: {v:.1f} units\")",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Cross-product set of warehouses Ã— customers",
+                                         "answer":  "m.W * m.C",
+                                         "acceptable":  [
+                                                            "m.W * m.C",
+                                                            "[(w,c) for w in warehouses for c in customers]",
+                                                            "list(m.W * m.C)"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Iterate over customers in supply constraint",
+                                         "answer":  "mm.C",
+                                         "acceptable":  [
+                                                            "mm.C",
+                                                            "m.C"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "Iterate over warehouses in demand constraint",
+                                         "answer":  "mm.W",
+                                         "acceptable":  [
+                                                            "mm.W",
+                                                            "m.W"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "pyo.Set supports the * operator to create a cross-product set of tuples.",
+                                   "In the supply constraint, fix w and sum over all customers c.",
+                                   "In the demand constraint, fix c and sum over all warehouses w."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "A two-index variable x[w,c] is indexed on a set of (warehouse, customer) tuples. Pyomo creates this with m.W * m.C."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "BLANK_1: m.W * m.C creates {(WH1,C1),(WH1,C2),...}. BLANK_2: iterate over mm.C for fixed w. BLANK_3: iterate over mm.W for fixed c."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "m.WC = pyo.Set(initialize=m.W*m.C). supply sum: sum(mm.x[w,c] for c in mm.C). demand sum: sum(mm.x[w,c] for w in mm.W)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1=m.W*m.C, BLANK_2=mm.C, BLANK_3=mm.W."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nwarehouses = [\"WH1\", \"WH2\", \"WH3\"]\ncustomers  = [\"C1\",  \"C2\",  \"C3\",  \"C4\"]\nsupply  = {\"WH1\": 300, \"WH2\": 250, \"WH3\": 400}\ndemand  = {\"C1\": 150, \"C2\": 200, \"C3\": 175, \"C4\": 220}\ncost = {\n    (\"WH1\",\"C1\"): 4, (\"WH1\",\"C2\"): 8, (\"WH1\",\"C3\"): 6, (\"WH1\",\"C4\"): 9,\n    (\"WH2\",\"C1\"): 7, (\"WH2\",\"C2\"): 3, (\"WH2\",\"C3\"): 5, (\"WH2\",\"C4\"): 6,\n    (\"WH3\",\"C1\"): 5, (\"WH3\",\"C2\"): 6, (\"WH3\",\"C3\"): 4, (\"WH3\",\"C4\"): 3,\n}\n\nm = pyo.ConcreteModel(\"SupplyChain\")\nm.W = pyo.Set(initialize=warehouses)\nm.C = pyo.Set(initialize=customers)\nm.WC = pyo.Set(initialize=m.W * m.C)\n\nm.cost   = pyo.Param(m.WC, initialize=cost)\nm.supply = pyo.Param(m.W, initialize=supply)\nm.demand = pyo.Param(m.C, initialize=demand)\n\nm.x = pyo.Var(m.WC, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef total_cost(mm):\n    return sum(mm.cost[w,c] * mm.x[w,c] for w,c in mm.WC)\n\n@m.Constraint(m.W)\ndef supply_limit(mm, w):\n    return sum(mm.x[w,c] for c in mm.C) \u003c= mm.supply[w]\n\n@m.Constraint(m.C)\ndef demand_meet(mm, c):\n    return sum(mm.x[w,c] for w in mm.W) \u003e= mm.demand[c]\n\nSOLVER.solve(m)\nfor w,c in m.WC:\n    v = m.x[w,c]()\n    if v \u003e 0.01:\n        print(f\"{w}â†’{c}: {v:.1f} units\")",
+                      "explanation":  "Two-index models are a natural extension of the single-index pattern. Pyomo supports cross-product sets via the * operator on two pyo.Set objects, producing a set of tuples. The cost Param is then indexed on these tuples. In the supply constraint, w is fixed (passed by the decorator) and the sum runs over all customers; the demand constraint is the mirror image. This is the classic transportation problem structure and appears in logistics, network flow, and assignment problems.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, advanced pattern - two-index transportation model with cross-product pyo.Set",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t11",
+                      "title":  "Debug: IT Training Model with Three Bugs",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "debugging",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "pyo.Set",
+                                       "pyo.Param",
+                                       "debugging",
+                                       "indexed-constraints"
+                                   ],
+                      "estimatedMinutes":  25,
+                      "problem":  "The IT Training model below has **three bugs**: (1) the indexed constraint decorator passes a string instead of the Pyomo set, (2) the trainer budget constraint uses the wrong param name (`room_cost` instead of `trainer_cost`), (3) the objective maximizes cost instead of hours. Fix all three.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\ge 0$: training hours for course $i$.",
+                                          "objective":  "$\\max \\sum_i x_i$ (maximize total hours)",
+                                          "constraints":  "$\\sum_i trainer\\_cost_i \\cdot x_i \\le 60000$; $\\sum_i room\\_cost_i \\cdot x_i \\le 20000$; $x_i \\le max\\_hrs_i$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":       [\"Security\", \"Cloud\",  \"DevOps\", \"DataEng\", \"MLOps\"],\n    \"trainer_cost\": [150,         120,      110,      130,       160],\n    \"room_cost\":    [40,           35,       30,       38,        45],\n    \"max_hrs\":      [100,          150,      120,      90,        80]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ITTraining\")\nm.C            = pyo.Set(initialize=data.index.tolist())\nm.trainer_cost = pyo.Param(m.C, initialize=data[\"trainer_cost\"].to_dict())\nm.room_cost    = pyo.Param(m.C, initialize=data[\"room_cost\"].to_dict())\nm.max_hrs      = pyo.Param(m.C, initialize=data[\"max_hrs\"].to_dict())\nm.x = pyo.Var(m.C, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_hours(mm):\n    # BUG 3: should maximize total hours (sum x), not total cost\n    return sum(mm.trainer_cost[i] * mm.x[i] for i in mm.C)\n\n@m.Constraint()\ndef trainer_budget(mm):\n    # BUG 2: uses room_cost instead of trainer_cost\n    return sum(mm.room_cost[i] * mm.x[i] for i in mm.C) \u003c= 60000\n\n@m.Constraint()\ndef room_budget(mm):\n    return sum(mm.room_cost[i] * mm.x[i] for i in mm.C) \u003c= 20000\n\n# BUG 1: decorator passes string \"m.C\" instead of the Pyomo Set object m.C\n@m.Constraint(\"m.C\")\ndef cap(mm, i):\n    return mm.x[i] \u003c= mm.max_hrs[i]\n\nSOLVER.solve(m)\nfor c in m.C:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+                      "tips":  [
+                                   "The @m.Constraint decorator needs the actual set object, not its name as a string.",
+                                   "Trainer budget constraint should multiply by trainer_cost, not room_cost.",
+                                   "The objective should be sum(x[i]) for total hours, not sum(cost*x)."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Bug 1: @m.Constraint(\u0027m.C\u0027) passes a string literal, not the set. Bug 2: trainer_budget uses room_cost param. Bug 3: objective sums trainer_cost*x instead of just x."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Fix 1: @m.Constraint(m.C). Fix 2: mm.trainer_cost[i]. Fix 3: return sum(mm.x[i] for i in mm.C)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Decorator: @m.Constraint(m.C). trainer_budget body: sum(mm.trainer_cost[i]*mm.x[i]...). objective body: sum(mm.x[i] for i in mm.C)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Three changes: remove quotes from @m.Constraint decorator; change room_costâ†’trainer_cost in trainer_budget; change objective to sum(mm.x[i]...)."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":       [\"Security\", \"Cloud\",  \"DevOps\", \"DataEng\", \"MLOps\"],\n    \"trainer_cost\": [150,         120,      110,      130,       160],\n    \"room_cost\":    [40,           35,       30,       38,        45],\n    \"max_hrs\":      [100,          150,      120,      90,        80]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ITTraining\")\nm.C            = pyo.Set(initialize=data.index.tolist())\nm.trainer_cost = pyo.Param(m.C, initialize=data[\"trainer_cost\"].to_dict())\nm.room_cost    = pyo.Param(m.C, initialize=data[\"room_cost\"].to_dict())\nm.max_hrs      = pyo.Param(m.C, initialize=data[\"max_hrs\"].to_dict())\nm.x = pyo.Var(m.C, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_hours(mm):\n    return sum(mm.x[i] for i in mm.C)\n\n@m.Constraint()\ndef trainer_budget(mm):\n    return sum(mm.trainer_cost[i] * mm.x[i] for i in mm.C) \u003c= 60000\n\n@m.Constraint()\ndef room_budget(mm):\n    return sum(mm.room_cost[i] * mm.x[i] for i in mm.C) \u003c= 20000\n\n@m.Constraint(m.C)\ndef cap(mm, i):\n    return mm.x[i] \u003c= mm.max_hrs[i]\n\nSOLVER.solve(m)\nfor c in m.C:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+                      "explanation":  "Bug 1: @m.Constraint() decorators accept Pyomo Set objects or tuples of sets â€” passing a string \u0027m.C\u0027 makes Pyomo iterate over characters of the string, not course names, causing an error. Bug 2: The trainer budget constraint must multiply by trainer_cost; using room_cost creates an incorrect cost check against the trainer budget threshold. Bug 3: The objective is to maximize total training hours (sum of x[i]), not the weighted cost; maximizing weighted cost would push the solver to schedule expensive courses regardless of hours delivered.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, Task 4 - IT Training (debugging variant: wrong decorator arg, wrong param, wrong objective)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t12",
+                      "title":  "Portfolio Allocation: Multi-Asset Class Indexed Model",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "complete-formulation",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "pyo.Set",
+                                       "pyo.Param",
+                                       "DataFrame",
+                                       "portfolio"
+                                   ],
+                      "estimatedMinutes":  28,
+                      "problem":  "A fund manager allocates â‚¬1,000,000 across 6 asset classes. Each asset has an expected return (%), risk score, and allocation bounds (min %, max %). Maximize expected return subject to: total allocation = 100%, risk score average \u003c= 4.0, and per-asset bounds. Data is in a DataFrame.",
+                      "formulation":  {
+                                          "variables":  "$x_i$: fraction of portfolio in asset $i$ (%).",
+                                          "objective":  "$\\max \\sum_i ret_i \\cdot x_i$",
+                                          "constraints":  "$\\sum_i x_i = 100$; $\\frac{\\sum_i risk_i \\cdot x_i}{100} \\le 4.0$; $lb_i \\le x_i \\le ub_i \\;\\forall i$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"asset\":  [\"Equity\", \"Bonds\", \"RealEst\", \"Commodit\", \"Crypto\", \"Cash\"],\n    \"return\": [8.5,       3.2,     6.1,        4.8,         22.0,    1.5],\n    \"risk\":   [6,         2,       4,           5,           9,       1],\n    \"min_pct\":[10,        5,       5,           0,           0,       5],\n    \"max_pct\":[50,        40,      30,          20,          10,      20]\n}).set_index(\"asset\")\n\nm = pyo.ConcreteModel(\"Portfolio\")\n\n# COMPLETE THIS MODEL\n# Hint: bounds constraint is a 3-tuple: (lb, var, ub)\n\nSOLVER.solve(m)\nfor a in m.A:\n    print(f\"{a}: {m.x[a]():.1f}%  return={data.loc[a,\u0027return\u0027]}%\")\nprint(\"Expected return:\", round(pyo.value(m.obj), 3), \"%\")",
+                      "tips":  [
+                                   "The bounds constraint can be written as: return (mm.min_pct[i], mm.x[i], mm.max_pct[i]) which is a Pyomo 3-tuple range constraint.",
+                                   "The risk average constraint: sum(risk[i]*x[i]) \u003c= 4.0 * 100 (multiply both sides by 100 to avoid division).",
+                                   "total allocation uses == 100, not \u003c= 100."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Five components: m.A (Set), m.ret/m.risk/m.min_pct/m.max_pct (Params), m.x (Var), objective (max return), 3 constraints (alloc=100, risk avg\u003c=400, indexed bounds)."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "risk avg: sum(risk*x) \u003c= 4.0*100. bounds: (min_pct[i], x[i], max_pct[i])."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "@m.Constraint(m.A) def bounds(mm,i): return (mm.min_pct[i], mm.x[i], mm.max_pct[i]). @m.Constraint() def risk_avg(mm): return sum(mm.risk[i]*mm.x[i] for i in mm.A) \u003c= 400."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Four constraints total: alloc==100, risk\u003c=400, indexed (lb, x, ub) â€” plus the objective maximize sum(ret*x)."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"asset\":  [\"Equity\", \"Bonds\", \"RealEst\", \"Commodit\", \"Crypto\", \"Cash\"],\n    \"return\": [8.5,       3.2,     6.1,        4.8,         22.0,    1.5],\n    \"risk\":   [6,         2,       4,           5,           9,       1],\n    \"min_pct\":[10,        5,       5,           0,           0,       5],\n    \"max_pct\":[50,        40,      30,          20,          10,      20]\n}).set_index(\"asset\")\n\nm = pyo.ConcreteModel(\"Portfolio\")\nm.A       = pyo.Set(initialize=data.index.tolist())\nm.ret     = pyo.Param(m.A, initialize=data[\"return\"].to_dict())\nm.risk    = pyo.Param(m.A, initialize=data[\"risk\"].to_dict())\nm.min_pct = pyo.Param(m.A, initialize=data[\"min_pct\"].to_dict())\nm.max_pct = pyo.Param(m.A, initialize=data[\"max_pct\"].to_dict())\n\nm.x = pyo.Var(m.A, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef obj(mm):\n    return sum(mm.ret[i] * mm.x[i] for i in mm.A)\n\n@m.Constraint()\ndef alloc(mm):\n    return sum(mm.x[i] for i in mm.A) == 100\n\n@m.Constraint()\ndef risk_avg(mm):\n    return sum(mm.risk[i] * mm.x[i] for i in mm.A) \u003c= 4.0 * 100\n\n@m.Constraint(m.A)\ndef bounds(mm, i):\n    return (mm.min_pct[i], mm.x[i], mm.max_pct[i])\n\nSOLVER.solve(m)\nfor a in m.A:\n    print(f\"{a}: {m.x[a]():.1f}%  return={data.loc[a,\u0027return\u0027]}%\")\nprint(\"Expected return:\", round(pyo.value(m.obj), 3), \"%\")",
+                      "explanation":  "This model introduces two new patterns: (1) the equality constraint for total allocation (== 100); (2) Pyomo\u0027s 3-tuple range constraint (lb, var, ub) which neatly expresses lb \u003c= x \u003c= ub in a single return statement. The risk average is rewritten as sum(risk*x) \u003c= 4.0*100 to avoid division in the constraint (Pyomo handles linear expressions only, not ratios). With Crypto having the highest return (22%) but risk 9 and max 10%, the solver will allocate the max there and then fill the rest based on risk budget.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, advanced task - Portfolio allocation with range constraints and risk budget",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t13",
+                      "title":  "Accessing Shadow Prices in an Indexed Model",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "dual-values",
+                                       "shadow-price",
+                                       "pyo.value",
+                                       "post-solve"
+                                   ],
+                      "estimatedMinutes":  18,
+                      "problem":  "After solving an indexed Pyomo model with a scalar constraint `m.budget`, fill in the blanks to print: (1) the optimal objective value, (2) the shadow price (dual) of the budget constraint, (3) the value of variable x for each element of the set.",
+                      "formulation":  {
+                                          "variables":  "$x_i$: decision variable for each element $i \\in S$.",
+                                          "objective":  "maximize (already solved)",
+                                          "constraints":  "budget constraint m.budget already defined",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\nimport pandas as pd\n\n# Assume model m has already been solved (e-learning example)\n# m.COURSES, m.revenue, m.cost, m.max_hours, m.x defined and solved\n# budget constraint: sum(cost[i]*x[i]) \u003c= 50000\n\n# (1) Print optimal objective value\nprint(\"Optimal revenue: $\", round(___, 2))  # BLANK_1: pyo.value of objective\n\n# (2) Print shadow price of budget constraint\ndual = m.dual[___]  # BLANK_2: which constraint to look up\nprint(\"Budget shadow price: $\", round(dual, 4))\n\n# (3) Print each variable value\nfor c in m.COURSES:\n    print(f\"{c}: {pyo.value(___[c]):.1f} hrs\")  # BLANK_3: the variable component",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Expression for pyo.value of the objective",
+                                         "answer":  "pyo.value(m.total_revenue)",
+                                         "acceptable":  [
+                                                            "pyo.value(m.total_revenue)",
+                                                            "m.total_revenue()",
+                                                            "pyo.value(m.obj)"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Constraint name to look up in m.dual",
+                                         "answer":  "m.budget",
+                                         "acceptable":  [
+                                                            "m.budget"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "Variable component to access by index",
+                                         "answer":  "m.x",
+                                         "acceptable":  [
+                                                            "m.x"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "pyo.value(m.total_revenue) reads the objective value after solve.",
+                                   "m.dual is a Suffix that stores constraint duals â€” access it like a dict with the constraint as key.",
+                                   "m.x[c] gives the Var for course c; pyo.value(m.x[c]) gives its numeric value."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Objective values use pyo.value(). Duals are stored in m.dual[constraint]. Variables are accessed as m.x[element]."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "BLANK_1: pyo.value(m.total_revenue). BLANK_2: m.budget. BLANK_3: m.x."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "m.dual must be declared before solve: m.dual = pyo.Suffix(direction=pyo.Suffix.IMPORT). Then m.dual[m.budget] gives the shadow price."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1=pyo.value(m.total_revenue), BLANK_2=m.budget, BLANK_3=m.x."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\nimport pandas as pd\n\n# (1) Print optimal objective value\nprint(\"Optimal revenue: $\", round(pyo.value(m.total_revenue), 2))\n\n# (2) Print shadow price of budget constraint\ndual = m.dual[m.budget]\nprint(\"Budget shadow price: $\", round(dual, 4))\n\n# (3) Print each variable value\nfor c in m.COURSES:\n    print(f\"{c}: {pyo.value(m.x[c]):.1f} hrs\")",
+                      "explanation":  "Post-solve result extraction in Pyomo follows three patterns: (1) objective: pyo.value(m.objective_name); (2) constraint duals: m.dual[m.constraint_name], where m.dual is a Suffix declared before the solve call with pyo.Suffix(direction=pyo.Suffix.IMPORT); (3) variable values: pyo.value(m.var[index]) or m.var[index](). The dual value (shadow price) of the budget constraint tells you how much the optimal revenue would increase per â‚¬1 of additional budget.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, result-reading pattern - accessing objective, dual, and variable values post-solve",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t14",
+                      "title":  "pyo.Param vs Python Dict in a Pyomo Model",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "theory-quiz",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "pyo.Param",
+                                       "data-storage",
+                                       "model-structure",
+                                       "best-practices"
+                                   ],
+                      "estimatedMinutes":  5,
+                      "problem":  "You need to store revenue data for 5 courses in your Pyomo model. Which of the following is the preferred approach and why?",
+                      "formulation":  {
+                                          "variables":  "N/A",
+                                          "objective":  "N/A",
+                                          "constraints":  "N/A",
+                                          "sense":  "N/A"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "Use pyo.Param(m.COURSES, initialize=data[\u0027revenue\u0027].to_dict()) â€” stores data inside the model with consistent access, enabling sensitivity analysis and dual reporting.",
+                                                   "Use a plain Python dict revenue = data[\u0027revenue\u0027].to_dict() â€” simpler and avoids Pyomo overhead.",
+                                                   "Hard-code revenue values as Python variables revenue_Python=300, revenue_DataSci=500, etc.",
+                                                   "Store them in a global list revenues=[300,500,250,800] and access by index."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "pyo.Param integrates the data into the model object, enabling Pyomo features like sensitivity analysis, model introspection, and consistent pyo.value() access. Plain Python dicts and variables work for small models but break model encapsulation and don\u0027t support Pyomo\u0027s reporting tools."
+                               },
+                      "tips":  [
+                                   "pyo.Param makes data part of the model â€” readable by Pyomo\u0027s reporting and analysis tools.",
+                                   "Sensitivity analysis via m.dual or parametric LP requires data to be in Params, not external dicts."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The question is about model encapsulation. pyo.Param integrates data into the model; a plain dict lives outside it."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Pyomo\u0027s sensitivity analysis and dual extraction work on model components. External dicts are invisible to these tools."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "m.revenue = pyo.Param(m.COURSES, initialize=...) lets you do m.dual, model.pprint(), and re-solve with modified params easily."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Option 1 (pyo.Param) is correct."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. pyo.Param integrates data into the Pyomo model, enabling consistent access, sensitivity analysis, and model introspection.",
+                      "explanation":  "Using pyo.Param to store data inside a Pyomo model is best practice for three reasons: (1) consistency â€” all data and decision variables are accessed the same way via pyo.value(); (2) model portability â€” the model object is self-contained, so it can be passed to functions or serialized without carrying external state; (3) Pyomo tooling â€” features like m.pprint(), sensitivity analysis, and Suffix-based dual extraction all work on model components, not external dicts. Plain dicts are fine for prototyping but become a liability as models grow.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, Introduction section - pyo.Param vs Python dict best practices",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t15",
+                      "title":  "Supply Chain: Indexed Suppliers and Products",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "pyo.Set",
+                                       "pyo.Param",
+                                       "DataFrame",
+                                       "supply-chain"
+                                   ],
+                      "estimatedMinutes":  22,
+                      "problem":  "A retailer sources 4 products from 3 suppliers. Each (supplier, product) pair has a unit cost. Each supplier has a capacity limit and each product has a minimum order quantity. Minimize total procurement cost. Use a DataFrame for (supplier, product) costs and single-indexed DataFrames for capacity and minimum orders.",
+                      "formulation":  {
+                                          "variables":  "$x_{s,p} \\ge 0$: units of product $p$ from supplier $s$.",
+                                          "objective":  "$\\min \\sum_{s,p} cost_{s,p} \\cdot x_{s,p}$",
+                                          "constraints":  "$\\sum_p x_{s,p} \\le cap_s \\;\\forall s$; $\\sum_s x_{s,p} \\ge min\\_order_p \\;\\forall p$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nsuppliers = [\"S1\", \"S2\", \"S3\"]\nproducts  = [\"P1\", \"P2\", \"P3\", \"P4\"]\n\ncost_data = {\n    (\"S1\",\"P1\"): 10, (\"S1\",\"P2\"): 12, (\"S1\",\"P3\"): 9,  (\"S1\",\"P4\"): 15,\n    (\"S2\",\"P1\"): 11, (\"S2\",\"P2\"): 8,  (\"S2\",\"P3\"): 14, (\"S2\",\"P4\"): 10,\n    (\"S3\",\"P1\"): 9,  (\"S3\",\"P2\"): 13, (\"S3\",\"P3\"): 11, (\"S3\",\"P4\"): 12,\n}\ncap_data       = {\"S1\": 500, \"S2\": 600, \"S3\": 450}\nmin_order_data = {\"P1\": 150, \"P2\": 200, \"P3\": 175, \"P4\": 120}\n\nm = pyo.ConcreteModel(\"SupplyChain\")\n\n# COMPLETE THIS MODEL\n# Define S, P, SP (cross-product), cost, cap, min_order params\n# Variable: x[s,p]\n# Objective: minimize total cost\n# Constraints: supplier capacity and product minimum orders\n\nSOLVER.solve(m)\nprint(\"Total cost: $\", round(pyo.value(m.obj), 2))",
+                      "tips":  [
+                                   "Follow the two-index pattern from lab6-t10: m.SP = pyo.Set(initialize=m.S * m.P).",
+                                   "Supplier capacity sums over products for fixed supplier.",
+                                   "Minimum order sums over suppliers for fixed product."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Cross-product set m.SP for the two-index variable. Two indexed constraints: capacity (fix s, sum p) and min_order (fix p, sum s)."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "m.S = pyo.Set(suppliers); m.P = pyo.Set(products); m.SP = pyo.Set(initialize=m.S*m.P); m.cost = pyo.Param(m.SP, initialize=cost_data)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "@m.Constraint(m.S) def cap(mm,s): return sum(mm.x[s,p] for p in mm.P) \u003c= mm.cap[s]. @m.Constraint(m.P) def min_ord(mm,p): return sum(mm.x[s,p] for s in mm.S) \u003e= mm.min_order[p]."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Name objective m.obj. Two constraints @m.Constraint(m.S) and @m.Constraint(m.P) â€” sum over the other index."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nsuppliers = [\"S1\", \"S2\", \"S3\"]\nproducts  = [\"P1\", \"P2\", \"P3\", \"P4\"]\n\ncost_data = {\n    (\"S1\",\"P1\"): 10, (\"S1\",\"P2\"): 12, (\"S1\",\"P3\"): 9,  (\"S1\",\"P4\"): 15,\n    (\"S2\",\"P1\"): 11, (\"S2\",\"P2\"): 8,  (\"S2\",\"P3\"): 14, (\"S2\",\"P4\"): 10,\n    (\"S3\",\"P1\"): 9,  (\"S3\",\"P2\"): 13, (\"S3\",\"P3\"): 11, (\"S3\",\"P4\"): 12,\n}\ncap_data       = {\"S1\": 500, \"S2\": 600, \"S3\": 450}\nmin_order_data = {\"P1\": 150, \"P2\": 200, \"P3\": 175, \"P4\": 120}\n\nm = pyo.ConcreteModel(\"SupplyChain\")\nm.S         = pyo.Set(initialize=suppliers)\nm.P         = pyo.Set(initialize=products)\nm.SP        = pyo.Set(initialize=m.S * m.P)\nm.cost      = pyo.Param(m.SP, initialize=cost_data)\nm.cap       = pyo.Param(m.S,  initialize=cap_data)\nm.min_order = pyo.Param(m.P,  initialize=min_order_data)\n\nm.x = pyo.Var(m.SP, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef obj(mm):\n    return sum(mm.cost[s,p] * mm.x[s,p] for s,p in mm.SP)\n\n@m.Constraint(m.S)\ndef cap_con(mm, s):\n    return sum(mm.x[s,p] for p in mm.P) \u003c= mm.cap[s]\n\n@m.Constraint(m.P)\ndef min_ord(mm, p):\n    return sum(mm.x[s,p] for s in mm.S) \u003e= mm.min_order[p]\n\nSOLVER.solve(m)\nprint(\"Total cost: $\", round(pyo.value(m.obj), 2))",
+                      "explanation":  "This model combines the cross-product set pattern (for two-index variables and params) with two separately indexed constraints â€” one indexed on suppliers, one on products. The capacity constraint fixes a supplier and sums over products; the minimum order constraint fixes a product and sums over suppliers. This is a classic procurement optimization that minimizes cost while guaranteeing supply. Notice how m.cap and m.min_order are single-indexed while m.cost and m.x are double-indexed.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, advanced task - Supplier/product procurement with two cross-indexed constraint families",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t16",
+                      "title":  "Sensitivity Loop: Re-Solving with Different Budget Values",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "pyo.Param",
+                                       "sensitivity",
+                                       "re-solve",
+                                       "parametric"
+                                   ],
+                      "estimatedMinutes":  25,
+                      "problem":  "You want to perform a sensitivity analysis by re-solving the e-learning model for budget values [30000, 40000, 50000, 60000]. Fill in the blanks to update the budget Param and re-solve in a loop, collecting the optimal revenue for each budget level.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\ge 0$: hours per course.",
+                                          "objective":  "$\\max \\sum_i revenue_i \\cdot x_i$",
+                                          "constraints":  "$\\sum_i cost_i \\cdot x_i \\le B$ (B varies in loop).",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":    [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\":   [300,       500,       250,       800],\n    \"cost\":      [120,       200,       100,       350],\n    \"max_hours\": [200,       150,       300,       100]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ELearning\")\nm.COURSES = pyo.Set(initialize=data.index.tolist())\nm.revenue   = pyo.Param(m.COURSES, initialize=data[\"revenue\"].to_dict())\nm.cost      = pyo.Param(m.COURSES, initialize=data[\"cost\"].to_dict())\nm.max_hours = pyo.Param(m.COURSES, initialize=data[\"max_hours\"].to_dict())\nm.budget_val = pyo.Param(initialize=50000, mutable=True)  # mutable so we can change it\n\nm.x = pyo.Var(m.COURSES, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_revenue(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.COURSES)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.COURSES) \u003c= mm.budget_val\n\n@m.Constraint(m.COURSES)\ndef hour_limit(mm, i):\n    return mm.x[i] \u003c= mm.max_hours[i]\n\nresults = {}\nfor B in [30000, 40000, 50000, 60000]:\n    m.budget_val._value = ___  # BLANK_1: set the mutable Param value to B\n    SOLVER.solve(m)\n    results[B] = round(___, 2)  # BLANK_2: read optimal revenue from model\n\nfor B, rev in results.items():\n    print(f\"Budget ${B:,}: optimal revenue = ${rev:,}\")",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Set mutable Param value in the loop",
+                                         "answer":  "B",
+                                         "acceptable":  [
+                                                            "B",
+                                                            "pyo.value(B)",
+                                                            "float(B)"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Read optimal objective value after solve",
+                                         "answer":  "pyo.value(m.total_revenue)",
+                                         "acceptable":  [
+                                                            "pyo.value(m.total_revenue)",
+                                                            "m.total_revenue()",
+                                                            "pyo.value(m.obj)"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "mutable=True allows a Param\u0027s value to be changed between solves.",
+                                   "m.budget_val._value = B sets the internal value; or use m.budget_val.set_value(B).",
+                                   "pyo.value(m.total_revenue) reads the objective after each solve."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "BLANK_1 assigns the new budget value to the mutable Param. BLANK_2 extracts the optimal revenue from the model after solving."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "BLANK_1 = B (the loop variable). BLANK_2 = pyo.value(m.total_revenue)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "m.budget_val._value = B or m.budget_val.set_value(B). pyo.value(m.total_revenue) reads objective."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1 = B; BLANK_2 = pyo.value(m.total_revenue)."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":    [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\":   [300,       500,       250,       800],\n    \"cost\":      [120,       200,       100,       350],\n    \"max_hours\": [200,       150,       300,       100]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ELearning\")\nm.COURSES = pyo.Set(initialize=data.index.tolist())\nm.revenue   = pyo.Param(m.COURSES, initialize=data[\"revenue\"].to_dict())\nm.cost      = pyo.Param(m.COURSES, initialize=data[\"cost\"].to_dict())\nm.max_hours = pyo.Param(m.COURSES, initialize=data[\"max_hours\"].to_dict())\nm.budget_val = pyo.Param(initialize=50000, mutable=True)\n\nm.x = pyo.Var(m.COURSES, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_revenue(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.COURSES)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.COURSES) \u003c= mm.budget_val\n\n@m.Constraint(m.COURSES)\ndef hour_limit(mm, i):\n    return mm.x[i] \u003c= mm.max_hours[i]\n\nresults = {}\nfor B in [30000, 40000, 50000, 60000]:\n    m.budget_val._value = B\n    SOLVER.solve(m)\n    results[B] = round(pyo.value(m.total_revenue), 2)\n\nfor B, rev in results.items():\n    print(f\"Budget ${B:,}: optimal revenue = ${rev:,}\")",
+                      "explanation":  "mutable=True on a pyo.Param allows its value to be changed between solves without rebuilding the entire model â€” this is critical for sensitivity analysis. After each update, the solver re-solves from scratch (or warm-starts). The pattern m.budget_val._value = B directly sets the internal value; the equivalent API call is m.budget_val.set_value(B). Running this loop reveals the marginal value of each additional dollar of budget, which approximates the shadow price of the budget constraint.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, parametric analysis section - mutable Param re-solve loop",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t17",
+                      "title":  "Debug: DataFrame Index Not Set Before Building Model",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "debugging",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "DataFrame",
+                                       "set_index",
+                                       "pyo.Set",
+                                       "debugging"
+                                   ],
+                      "estimatedMinutes":  15,
+                      "problem":  "The model below raises a KeyError when solving because the DataFrame index was not set properly before building the Pyomo components. The code has **two bugs**: (1) `set_index` was called but the result not stored (it doesn\u0027t modify in-place by default), (2) the Var domain uses `pyo.Reals` instead of `pyo.NonNegativeReals` â€” allowing negative hours. Fix both.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\ge 0$: hours per course.",
+                                          "objective":  "$\\max \\sum_i revenue_i \\cdot x_i$",
+                                          "constraints":  "$\\sum_i cost_i \\cdot x_i \\le 50000$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndf = pd.DataFrame({\n    \"course\":  [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\": [300, 500, 250, 800],\n    \"cost\":    [120, 200, 100, 350]\n})\n\n# BUG 1: set_index() returns a new DataFrame; must assign it\ndf.set_index(\"course\")  # missing: df = df.set_index(...)\n\nm = pyo.ConcreteModel()\nm.C = pyo.Set(initialize=df.index.tolist())\nm.revenue = pyo.Param(m.C, initialize=df[\"revenue\"].to_dict())\nm.cost    = pyo.Param(m.C, initialize=df[\"cost\"].to_dict())\n\n# BUG 2: pyo.Reals allows negative values; should be NonNegativeReals\nm.x = pyo.Var(m.C, domain=pyo.Reals)\n\n@m.Objective(sense=pyo.maximize)\ndef obj(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.C)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.C) \u003c= 50000\n\nSOLVER.solve(m)\nfor c in m.C:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+                      "tips":  [
+                                   "pandas set_index() is NOT in-place â€” it returns a new DataFrame.",
+                                   "pyo.Reals allows any real number including negatives; use pyo.NonNegativeReals for hours/quantities.",
+                                   "After bug 1: df = df.set_index(\u0027course\u0027) gives the correct index."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Bug 1: df.set_index() doesn\u0027t modify df â€” assign the result. Bug 2: hours cannot be negative; use pyo.NonNegativeReals."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Fix 1: df = df.set_index(\u0027course\u0027). Fix 2: domain=pyo.NonNegativeReals."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Line 14: df = df.set_index(\u0027course\u0027). Line 21: domain=pyo.NonNegativeReals."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Two lines to change: store the set_index result, and change pyo.Reals to pyo.NonNegativeReals."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndf = pd.DataFrame({\n    \"course\":  [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\": [300, 500, 250, 800],\n    \"cost\":    [120, 200, 100, 350]\n})\n\ndf = df.set_index(\"course\")\n\nm = pyo.ConcreteModel()\nm.C = pyo.Set(initialize=df.index.tolist())\nm.revenue = pyo.Param(m.C, initialize=df[\"revenue\"].to_dict())\nm.cost    = pyo.Param(m.C, initialize=df[\"cost\"].to_dict())\n\nm.x = pyo.Var(m.C, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef obj(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.C)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.C) \u003c= 50000\n\nSOLVER.solve(m)\nfor c in m.C:\n    print(f\"{c}: {m.x[c]():.1f} hrs\")",
+                      "explanation":  "Bug 1: In pandas, most DataFrame operations (including set_index, rename, drop) return a new DataFrame rather than modifying in-place. Calling df.set_index(\u0027course\u0027) without capturing the result leaves df with its original RangeIndex (0,1,2,3). When .to_dict() is called later, the dict has integer keys that don\u0027t match the string course names in pyo.Set, causing a KeyError. Fix: df = df.set_index(\u0027course\u0027). Bug 2: pyo.Reals is the unbounded real domain (-âˆž, +âˆž). For instructor hours, negative values are meaningless and allow the solver to exploit the model incorrectly by finding arbitrarily large \u0027negative\u0027 allocations. pyo.NonNegativeReals enforces x \u003e= 0.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, Task 1 - E-Learning (debugging: set_index not captured + wrong domain)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab6-t18",
+                      "title":  "Choosing Constraint Types for Indexed Problems",
+                      "lab":  "lab6",
+                      "labTitle":  "Pandas DataFrames and Indexed Pyomo Models",
+                      "topic":  "indexed-models",
+                      "type":  "theory-quiz",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "indexed-constraints",
+                                       "scalar-constraints",
+                                       "model-structure",
+                                       "best-practices"
+                                   ],
+                      "estimatedMinutes":  8,
+                      "problem":  "You are modeling a problem with 10 products (set P) and 3 resources (R1, R2, R3). You need: (a) one total-budget constraint, (b) per-product minimum production constraints, (c) per-product-per-resource capacity constraints. Which Pyomo structure is correct for (c)?",
+                      "formulation":  {
+                                          "variables":  "$x_i \\ge 0$ for $i \\in P$.",
+                                          "objective":  "N/A",
+                                          "constraints":  "(a) scalar; (b) indexed on P; (c) indexed on PÃ—R.",
+                                          "sense":  "N/A"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "@m.Constraint(m.P, m.R) def cap(mm, p, r): return mm.usage[p,r]*mm.x[p] \u003c= mm.capacity[r]  â€” indexed on cross-product (p, r) with two arguments to the function.",
+                                                   "@m.Constraint(m.P) def cap(mm, p): return mm.usage[p]*mm.x[p] \u003c= mm.capacity  â€” indexed only on P.",
+                                                   "Three separate @m.Constraint() def cap_R1, cap_R2, cap_R3 â€” one scalar constraint per resource.",
+                                                   "@m.Constraint(m.R) def cap(mm, r): return sum(mm.x[p] for p in mm.P) \u003c= mm.capacity[r]  â€” indexed on R only."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "Per-product-per-resource constraints require indexing over the cross-product (P Ã— R). Pyomo supports this directly: @m.Constraint(m.P, m.R) creates one constraint for each (product, resource) pair, with both p and r as function arguments. The other options either miss the per-product dimension or hard-code the resources."
+                               },
+                      "tips":  [
+                                   "@m.Constraint(S1, S2) creates constraints indexed over the cross-product of S1 and S2.",
+                                   "The function receives one argument per index: def f(mm, i, j) for two sets.",
+                                   "Option D only enforces total capacity per resource, not per-product-per-resource."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Per-product-per-resource means each (product, resource) pair needs its own constraint. Pyomo handles this by passing multiple sets to the decorator."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "One constraint for every (p, r) in PÃ—R. The function signature receives both p and r."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "@m.Constraint(m.P, m.R) def cap(mm, p, r): ... creates |P|Ã—|R| = 10Ã—3 = 30 constraints."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Option 1 is correct â€” pass both sets to the decorator, receive both indices in the function."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. @m.Constraint(m.P, m.R) with function arguments (mm, p, r) creates one constraint for each (product, resource) pair. Pyomo automatically generates the cross-product and calls the function 30 times (10 products Ã— 3 resources).",
+                      "explanation":  "Pyomo\u0027s @m.Constraint decorator accepts any number of sets, creating constraints over their cross-product. @m.Constraint(m.P, m.R) produces |P|Ã—|R| constraints â€” one per (product, resource) pair. The function receives one argument for each set in the decorator (after mm). Option B misses the resource dimension â€” it would only enforce one capacity per product, not per resource. Option C hard-codes the resources, which breaks if resources are added or removed. Option D sums over all products for each resource, which is a different (weaker) constraint that doesn\u0027t enforce per-product limits.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 6, multi-index constraint pattern â€” choosing between scalar, single-index, and cross-product indexed constraints",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  }
+              ]
+}

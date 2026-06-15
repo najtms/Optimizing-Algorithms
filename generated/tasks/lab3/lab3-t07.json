@@ -1,0 +1,58 @@
+{
+  "id": "lab3-t07",
+  "title": "Renewable Energy Mix",
+  "lab": "lab3",
+  "labTitle": "Modeling and Solving Problems With Pyomo",
+  "topic": "linear-optimization",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": [
+    "linear-program",
+    "objective-function",
+    "linear-constraint",
+    "minimization"
+  ],
+  "estimatedMinutes": 18,
+  "problem": "A utility company plans a mix of **Solar** ($s$) and **Wind** ($w$) capacity (in MW). Solar costs €800k/MW to install and Wind costs €1,200k/MW. The grid requires at least **500 MW** total. Solar delivers a 30 % capacity factor on average and Wind 40 %, and the utility needs at least **180 MW** of average output. Wind capacity cannot exceed **300 MW** due to land permits. **Minimize total installation cost.** Write the complete Pyomo model.",
+  "formulation": {
+    "variables": "$s \\ge 0$: Solar MW; $w \\in [0, 300]$: Wind MW.",
+    "objective": "$\\min\\; 800s + 1200w$",
+    "constraints": "$s + w \\ge 500$ (total capacity); $\\; 0.3s + 0.4w \\ge 180$ (average output); $\\; w \\le 300$ (land permits); $\\; s, w \\ge 0$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Energy Mix\")\n\nmodel.s = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.w = pyo.Var(bounds=(0, 300))\n\n@model.Objective(sense=pyo.minimize)\ndef cost(m):\n    return ___               # COMPLETE: total cost in €k\n\n@model.Constraint()\ndef total_capacity(m):\n    return ___               # COMPLETE: >= 500 MW total\n\n@model.Constraint()\ndef avg_output(m):\n    return ___               # COMPLETE: >= 180 MW average output\n\nSOLVER.solve(model)\nprint(\"s =\", model.s(), \"w =\", model.w())\nprint(\"Cost (€k):\", pyo.value(model.cost))",
+  "tips": [
+    "A >= constraint is valid in Pyomo — you do not need to flip it.",
+    "Wind's upper land permit cap is most naturally a bound=(0, 300).",
+    "This is minimization, so sense=pyo.minimize."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "This is a cost minimization with lower bounds on supply requirements. Each constraint is a floor on some quantity."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Cost = 800s + 1200w. Constraints: s + w >= 500; 0.3s + 0.4w >= 180. Wind bound already set via bounds=(0, 300)."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Return 800*m.s + 1200*m.w for cost. total_capacity: return m.s + m.w >= 500; avg_output: return 0.3*m.s + 0.4*m.w >= 180."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "cost: return 800*m.s + 1200*m.w; total_capacity: return m.s + m.w >= 500; avg_output: return 0.3*m.s + 0.4*m.w >= 180."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Energy Mix\")\n\nmodel.s = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.w = pyo.Var(bounds=(0, 300))\n\n@model.Objective(sense=pyo.minimize)\ndef cost(m):\n    return 800 * m.s + 1200 * m.w\n\n@model.Constraint()\ndef total_capacity(m):\n    return m.s + m.w >= 500\n\n@model.Constraint()\ndef avg_output(m):\n    return 0.3 * m.s + 0.4 * m.w >= 180\n\nSOLVER.solve(model)\nprint(\"s =\", model.s(), \"w =\", model.w())\nprint(\"Cost (€k):\", pyo.value(model.cost))",
+  "explanation": "Cost minimization with >= resource requirements is the mirror of the revenue-maximization problems seen earlier. Pyomo accepts >= in constraints natively. Wind is capped by land permits via bounds=(0, 300); capacity and average output are shared lower bounds. The optimizer will favor the cheaper option (Solar at €800k/MW) while meeting both output floors. The capacity factor (30 %/40 %) distinguishes nameplate MW from actual expected output, making output the tighter constraint.",
+  "professor": {
+    "originalLabReference": "Lab 3, Task 2 - Production Planning with Resource Constraints (minimization variant with >= constraints)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

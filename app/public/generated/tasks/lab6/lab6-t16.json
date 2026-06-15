@@ -1,0 +1,55 @@
+{
+  "id": "lab6-t16",
+  "title": "Sensitivity Loop: Re-Solving with Different Budget Values",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "fill-in-blank",
+  "difficulty": "hard",
+  "concepts": ["pyo.Param", "sensitivity", "re-solve", "parametric"],
+  "estimatedMinutes": 25,
+  "problem": "You want to perform a sensitivity analysis by re-solving the e-learning model for budget values [30000, 40000, 50000, 60000]. Fill in the blanks to update the budget Param and re-solve in a loop, collecting the optimal revenue for each budget level.",
+  "formulation": {
+    "variables": "$x_i \\ge 0$: hours per course.",
+    "objective": "$\\max \\sum_i revenue_i \\cdot x_i$",
+    "constraints": "$\\sum_i cost_i \\cdot x_i \\le B$ (B varies in loop).",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":    [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\":   [300,       500,       250,       800],\n    \"cost\":      [120,       200,       100,       350],\n    \"max_hours\": [200,       150,       300,       100]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ELearning\")\nm.COURSES = pyo.Set(initialize=data.index.tolist())\nm.revenue   = pyo.Param(m.COURSES, initialize=data[\"revenue\"].to_dict())\nm.cost      = pyo.Param(m.COURSES, initialize=data[\"cost\"].to_dict())\nm.max_hours = pyo.Param(m.COURSES, initialize=data[\"max_hours\"].to_dict())\nm.budget_val = pyo.Param(initialize=50000, mutable=True)  # mutable so we can change it\n\nm.x = pyo.Var(m.COURSES, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_revenue(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.COURSES)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.COURSES) <= mm.budget_val\n\n@m.Constraint(m.COURSES)\ndef hour_limit(mm, i):\n    return mm.x[i] <= mm.max_hours[i]\n\nresults = {}\nfor B in [30000, 40000, 50000, 60000]:\n    m.budget_val._value = ___  # BLANK_1: set the mutable Param value to B\n    SOLVER.solve(m)\n    results[B] = round(___, 2)  # BLANK_2: read optimal revenue from model\n\nfor B, rev in results.items():\n    print(f\"Budget ${B:,}: optimal revenue = ${rev:,}\")",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Set mutable Param value in the loop",
+      "answer": "B",
+      "acceptable": ["B", "pyo.value(B)", "float(B)"]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Read optimal objective value after solve",
+      "answer": "pyo.value(m.total_revenue)",
+      "acceptable": [
+        "pyo.value(m.total_revenue)",
+        "m.total_revenue()",
+        "pyo.value(m.obj)"
+      ]
+    }
+  ],
+  "tips": [
+    "mutable=True allows a Param's value to be changed between solves.",
+    "m.budget_val._value = B sets the internal value; or use m.budget_val.set_value(B).",
+    "pyo.value(m.total_revenue) reads the objective after each solve."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "BLANK_1 assigns the new budget value to the mutable Param. BLANK_2 extracts the optimal revenue from the model after solving."},
+    {"level": 2, "type": "mathematical", "text": "BLANK_1 = B (the loop variable). BLANK_2 = pyo.value(m.total_revenue)."},
+    {"level": 3, "type": "pyomo", "text": "m.budget_val._value = B or m.budget_val.set_value(B). pyo.value(m.total_revenue) reads objective."},
+    {"level": 4, "type": "almost-complete", "text": "BLANK_1 = B; BLANK_2 = pyo.value(m.total_revenue)."}
+  ],
+  "solution": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"course\":    [\"Python\", \"DataSci\", \"WebDev\", \"AI\"],\n    \"revenue\":   [300,       500,       250,       800],\n    \"cost\":      [120,       200,       100,       350],\n    \"max_hours\": [200,       150,       300,       100]\n}).set_index(\"course\")\n\nm = pyo.ConcreteModel(\"ELearning\")\nm.COURSES = pyo.Set(initialize=data.index.tolist())\nm.revenue   = pyo.Param(m.COURSES, initialize=data[\"revenue\"].to_dict())\nm.cost      = pyo.Param(m.COURSES, initialize=data[\"cost\"].to_dict())\nm.max_hours = pyo.Param(m.COURSES, initialize=data[\"max_hours\"].to_dict())\nm.budget_val = pyo.Param(initialize=50000, mutable=True)\n\nm.x = pyo.Var(m.COURSES, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef total_revenue(mm):\n    return sum(mm.revenue[i] * mm.x[i] for i in mm.COURSES)\n\n@m.Constraint()\ndef budget(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.COURSES) <= mm.budget_val\n\n@m.Constraint(m.COURSES)\ndef hour_limit(mm, i):\n    return mm.x[i] <= mm.max_hours[i]\n\nresults = {}\nfor B in [30000, 40000, 50000, 60000]:\n    m.budget_val._value = B\n    SOLVER.solve(m)\n    results[B] = round(pyo.value(m.total_revenue), 2)\n\nfor B, rev in results.items():\n    print(f\"Budget ${B:,}: optimal revenue = ${rev:,}\")",
+  "explanation": "mutable=True on a pyo.Param allows its value to be changed between solves without rebuilding the entire model — this is critical for sensitivity analysis. After each update, the solver re-solves from scratch (or warm-starts). The pattern m.budget_val._value = B directly sets the internal value; the equivalent API call is m.budget_val.set_value(B). Running this loop reveals the marginal value of each additional dollar of budget, which approximates the shadow price of the budget constraint.",
+  "professor": {
+    "originalLabReference": "Lab 6, parametric analysis section - mutable Param re-solve loop",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

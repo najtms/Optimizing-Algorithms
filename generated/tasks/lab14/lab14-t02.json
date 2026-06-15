@@ -1,0 +1,37 @@
+{
+  "id": "lab14-t02",
+  "title": "Printer Cartridge Inventory: Complete CVXPY Model",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "complete-formulation",
+  "difficulty": "medium",
+  "concepts": ["cvxpy", "quad_over_lin", "EOQ", "CLARABEL"],
+  "estimatedMinutes": 18,
+  "problem": "The same IT department orders printer cartridges (h=2.0, c=150, d=4500). The higher holding cost means smaller optimal batch sizes. Complete the CVXPY model using the same EOQ pattern as Task 1. Expected result: x*≈821 cartridges.",
+  "formulation": {
+    "variables": "$x \\ge 0$: order quantity; $y \\ge 0$: auxiliary.",
+    "objective": "$\\min\\; \\frac{hx}{2} + cdy$",
+    "constraints": "$xy \\ge 1$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import cvxpy as cp\nimport numpy as np\n\nh = 2.0\nc = 150.0\nd = 4500.0\n\n# COMPLETE THIS MODEL\n# Variables: x (order qty), y (auxiliary)\n# Cone constraint: xy >= 1\n# Objective: minimize h*x/2 + c*d*y\n# Solver: CLARABEL\n\nprint(f\"x* = {x.value:.2f} cartridges\")\nprint(f\"Min annual cost = {prob.value:.2f}\")\nprint(f\"Analytical: {np.sqrt(2*c*d/h):.2f}\")",
+  "tips": [
+    "Follow the exact same pattern as Task 1 — only h, c, d differ.",
+    "cp.Variable(nonneg=True) for both x and y.",
+    "prob.solve(solver=cp.CLARABEL)."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Identical structure to Task 1. Variables, cone constraint, objective, and solver are the same — just substitute h=2.0, c=150, d=4500."},
+    {"level": 2, "type": "mathematical", "text": "x = cp.Variable(nonneg=True); y = cp.Variable(nonneg=True); constraints = [cp.quad_over_lin(1.0,x)<=y]; objective = cp.Minimize(h*x/2+c*d*y)."},
+    {"level": 3, "type": "pyomo", "text": "prob = cp.Problem(objective, constraints); prob.solve(solver=cp.CLARABEL)."},
+    {"level": 4, "type": "almost-complete", "text": "Copy Task 1 solution exactly; change h=2.0, c=150.0, d=4500.0."}
+  ],
+  "solution": "import cvxpy as cp\nimport numpy as np\n\nh = 2.0\nc = 150.0\nd = 4500.0\n\nx = cp.Variable(nonneg=True)\ny = cp.Variable(nonneg=True)\n\nconstraints = [cp.quad_over_lin(1.0, x) <= y]\nobjective = cp.Minimize(h * x / 2 + c * d * y)\nprob = cp.Problem(objective, constraints)\nprob.solve(solver=cp.CLARABEL)\n\nprint(f\"x* = {x.value:.2f} cartridges\")\nprint(f\"Min annual cost = {prob.value:.2f}\")\nprint(f\"Analytical: {np.sqrt(2*c*d/h):.2f}\")",
+  "explanation": "Identical model structure to Task 1 with different parameters. The higher holding cost (h=2.0 vs 0.75) increases the cost of storing items, so the optimal order quantity is smaller (x*≈821 vs 3651). Larger batches would pile up inventory, costing more in holding than they save in ordering. The EOQ formula x*=sqrt(2cd/h) confirms this: as h increases, x* decreases by 1/sqrt(h).",
+  "professor": {
+    "originalLabReference": "Lab 14, Task 2 - Printer Cartridge Inventory Optimization",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

@@ -1,0 +1,1629 @@
+﻿{
+    "lab":  "lab7",
+    "labTitle":  "Mixed Integer Linear Programming",
+    "schema":  "../schemas/task.schema.json",
+    "note":  "Phase 2 generated tasks.",
+    "tasks":  [
+                  {
+                      "id":  "lab7-t01",
+                      "title":  "Food Truck Activation (Discontinuous Variable)",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "binary-variable",
+                                       "indicator-constraint",
+                                       "big-m"
+                                   ],
+                      "estimatedMinutes":  14,
+                      "problem":  "A food truck can either **stay closed for the day** (serve 0 meals) or, **if it opens**, it must serve **between 20 and 90 meals** (below 20 is not worth the staffing). Each meal nets â‚¬4. Model the decision so that meals served, $x$, is **either 0 or in [20, 90]**, and maximize net profit. Use a binary \u0027open\u0027 variable $z$.",
+                      "formulation":  {
+                                          "variables":  "$z \\in \\{0,1\\}$ (1 = open); $x \\ge 0$ meals served.",
+                                          "objective":  "$\\max\\; 4x$",
+                                          "constraints":  "$20z \\le x \\le 90z$ (so $x=0$ when $z=0$; $20 \\le x \\le 90$ when $z=1$).",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Food Truck Activation\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.z = pyo.Var(domain=___)            # BLANK_1: open/closed switch\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    return 4 * mm.x\n\n@m.Constraint()\ndef lower(mm):\n    return ___ \u003c= mm.x               # BLANK_2: lower link (20 * z)\n\n@m.Constraint()\ndef upper(mm):\n    return mm.x \u003c= 90 * mm.z\n\nSOLVER.solve(m)",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Domain of the open/closed switch",
+                                         "answer":  "pyo.Binary",
+                                         "acceptable":  [
+                                                            "pyo.Binary",
+                                                            "Binary"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Lower link expression",
+                                         "answer":  "20 * mm.z",
+                                         "acceptable":  [
+                                                            "20 * mm.z",
+                                                            "20*mm.z"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "A binary variable models a yes/no switch.",
+                                   "When z = 0 both links force x to 0; when z = 1 they impose 20 \u003c= x \u003c= 90."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Tie the continuous quantity to an on/off decision: nothing happens unless the switch is on."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "20z \u003c= x \u003c= 90z. At z=0 this gives 0 \u003c= x \u003c= 0; at z=1 it gives 20 \u003c= x \u003c= 90."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Declare z with domain=pyo.Binary and write the lower link as 20 * mm.z \u003c= mm.x."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1 = pyo.Binary, BLANK_2 = 20 * mm.z."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Food Truck Activation\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.z = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    return 4 * mm.x\n\n@m.Constraint()\ndef lower(mm):\n    return 20 * mm.z \u003c= mm.x\n\n@m.Constraint()\ndef upper(mm):\n    return mm.x \u003c= 90 * mm.z\n\nSOLVER.solve(m)",
+                      "explanation":  "A \u0027discontinuous\u0027 (semi-continuous) variable must be exactly zero or fall within an active range. The binary z encodes the open/closed decision, and the two linking constraints 20z \u003c= x \u003c= 90z couple it to x: with z=0 both collapse to x=0, and with z=1 they reproduce the operating band [20, 90]. This on/off linking is the foundational MILP modeling pattern that Big-M, fixed-cost, and either-or constraints all build on.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Task 1 - Server Activation (Discontinuous Variable), l=5, u=12, revenue=30",
+                                        "originalLabSolution":  "def server_activation():\n    m = pyo.ConcreteModel(\"Server Activation (Discontinuous Variable)\")\n    l = 5; u = 12; revenue = 30\n    m.x = pyo.Var(domain=pyo.NonNegativeReals)\n    m.z = pyo.Var(domain=pyo.Binary)\n    @m.Objective(sense=pyo.maximize)\n    def profit(mm): return revenue * mm.x\n    @m.Constraint()\n    def lower(mm): return l * mm.z \u003c= mm.x\n    @m.Constraint()\n    def upper(mm): return mm.x \u003c= u * mm.z\n    return m",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t02",
+                      "title":  "Optional Constraint via Big-M (Pop-up Event)",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "big-m",
+                                       "binary-variable",
+                                       "indicator-constraint"
+                                   ],
+                      "estimatedMinutes":  18,
+                      "problem":  "A company may run a **pop-up event**. If it runs the event ($y=1$), the event must host **at least 60 attendees**; if it does not ($y=0$), there is no minimum. At most **100** attendees fit. Each attendee brings â‚¬15 revenue; running the event costs a fixed **â‚¬500**. Decide whether to run the event and how many attendees $a$ to admit, to **maximize profit**. Use the **Big-M** technique to make the \u0027at least 60\u0027 constraint optional.",
+                      "formulation":  {
+                                          "variables":  "$y \\in \\{0,1\\}$ (run event); $a \\ge 0$ attendees.",
+                                          "objective":  "$\\max\\; 15a - 500y$",
+                                          "constraints":  "Min only if running: $a \\ge 60 - M(1-y)$ with $M=60$; capacity tied to running: $a \\le 100y$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Pop-up Event (Big-M)\")\nM = 60\n\nm.a = pyo.Var(domain=pyo.NonNegativeReals)\nm.y = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    return ___                       # revenue minus fixed cost\n\n@m.Constraint()\ndef min_if_run(mm):\n    return ___                       # a \u003e= 60 only when y = 1 (use M)\n\n@m.Constraint()\ndef capacity(mm):\n    return mm.a \u003c= 100 * mm.y\n\nSOLVER.solve(m)",
+                      "tips":  [
+                                   "Profit = 15a - 500y (the fixed cost is only paid if y = 1).",
+                                   "Big-M relaxes a constraint when the binary is 0: a \u003e= 60 - M(1 - y).",
+                                   "Tying capacity to y (a \u003c= 100y) forces a = 0 when the event is not run."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The minimum-attendance rule should apply only when the event runs. A Big-M term switches it off otherwise."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "a \u003e= 60 - M(1 - y) with M = 60: at y=1 it is a \u003e= 60; at y=0 it is a \u003e= 0 (inactive). Capacity: a \u003c= 100y."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "profit returns 15*mm.a - 500*mm.y; min_if_run returns mm.a \u003e= 60 - M*(1 - mm.y)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "profit: return 15*mm.a - 500*mm.y; min_if_run: return mm.a \u003e= 60 - M*(1 - mm.y)."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Pop-up Event (Big-M)\")\nM = 60\n\nm.a = pyo.Var(domain=pyo.NonNegativeReals)\nm.y = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    return 15 * mm.a - 500 * mm.y\n\n@m.Constraint()\ndef min_if_run(mm):\n    return mm.a \u003e= 60 - M * (1 - mm.y)\n\n@m.Constraint()\ndef capacity(mm):\n    return mm.a \u003c= 100 * mm.y\n\nSOLVER.solve(m)",
+                      "explanation":  "Big-M turns a hard requirement into a conditional one. The term M(1 - y) vanishes when y = 1, leaving the real constraint a \u003e= 60; when y = 0 it subtracts M, making the bound a \u003e= 60 - 60 = 0, which is always satisfied and therefore inactive. Choosing M just large enough (here the attendance minimum, 60) keeps the formulation tight, which helps the branch-and-bound solver. The capacity link a \u003c= 100y simultaneously forces a = 0 whenever the event is not run.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Task 2 - Optional Constraint (Big-M Method), min 50 / max 80 participants, fixed_cost 400",
+                                        "originalLabSolution":  "def workshop_planning():\n    m = pyo.ConcreteModel(\"Optional Constraint (Big-M)\")\n    revenue = 20; fixed_cost = 400; min_p = 50; max_p = 80; M = min_p\n    m.a = pyo.Var(domain=pyo.NonNegativeReals)\n    m.y = pyo.Var(domain=pyo.Binary)\n    @m.Objective(sense=pyo.maximize)\n    def profit(mm): return revenue*mm.a - fixed_cost*mm.y\n    @m.Constraint()\n    def min_if_run(mm): return mm.a \u003e= min_p - M*(1 - mm.y)\n    @m.Constraint()\n    def cap(mm): return mm.a \u003c= max_p*mm.y\n    return m",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t03",
+                      "title":  "Fixed + Variable Cost (3D-Print Batch)",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "fixed-cost",
+                                       "binary-variable",
+                                       "big-m"
+                                   ],
+                      "estimatedMinutes":  16,
+                      "problem":  "A workshop can 3D-print figurines. If it prints **0 figurines**, it pays **nothing**. If it prints **any positive number**, it first pays a **â‚¬100 machine setup**, plus â‚¬3 material per figurine. Each figurine sells for â‚¬8. The printer can make at most **70 per run**. Decide how many to print, $x$, to **maximize profit**, paying the setup cost only when printing.",
+                      "formulation":  {
+                                          "variables":  "$z \\in \\{0,1\\}$ (setup incurred); $x \\ge 0$ figurines.",
+                                          "objective":  "$\\max\\; 8x - 3x - 100z$",
+                                          "constraints":  "Link production to setup: $x \\le 70z$ (so $x\u003e0 \\Rightarrow z=1$).",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Fixed + Variable Cost\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.z = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    return 8 * mm.x - 3 * mm.x - ___ * mm.z     # BLANK_1: setup cost\n\n@m.Constraint()\ndef setup_link(mm):\n    return mm.x \u003c= ___ * mm.z                    # BLANK_2: capacity * z\n\nSOLVER.solve(m)",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Fixed setup cost",
+                                         "answer":  "100",
+                                         "acceptable":  [
+                                                            "100"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Max production (Big-M = capacity)",
+                                         "answer":  "70",
+                                         "acceptable":  [
+                                                            "70"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "The setup cost multiplies the binary z, so it is charged only when z = 1.",
+                                   "x \u003c= 70z forces z = 1 the moment x \u003e 0."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Separate the one-time setup from the per-unit cost; the setup only applies if anything is produced."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Profit = 8x - 3x - 100z, with x \u003c= 70z linking production to the setup decision."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Use 100 * mm.z for the setup term and mm.x \u003c= 70 * mm.z to force the setup whenever x \u003e 0."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1 = 100, BLANK_2 = 70."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Fixed + Variable Cost\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.z = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    return 8 * mm.x - 3 * mm.x - 100 * mm.z\n\n@m.Constraint()\ndef setup_link(mm):\n    return mm.x \u003c= 70 * mm.z\n\nSOLVER.solve(m)",
+                      "explanation":  "Fixed-charge (setup) modeling splits cost into a one-time part and a per-unit part. The binary z carries the â‚¬100 setup, and the link x \u003c= 70z (Big-M = the production capacity) guarantees that producing anything forces z = 1, so the setup is paid exactly when needed. Because the objective is being maximized, the solver will only set z = 1 if the resulting production is profitable enough to cover the â‚¬100 setup.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Task 3 - Fixed Cost + Variable Cost (Setup Cost), sell 7 / unit 3 / setup 120 / max 70",
+                                        "originalLabSolution":  "def poster_production():\n    m = pyo.ConcreteModel(\"Fixed + Variable Cost\")\n    sell_price = 7; unit_cost = 3; setup_cost = 120; max_prod = 70\n    m.x = pyo.Var(domain=pyo.NonNegativeReals)\n    m.z = pyo.Var(domain=pyo.Binary)\n    @m.Objective(sense=pyo.maximize)\n    def profit(mm): return sell_price*mm.x - unit_cost*mm.x - setup_cost*mm.z\n    @m.Constraint()\n    def link(mm): return mm.x \u003c= max_prod*mm.z\n    return m",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t04",
+                      "title":  "Either-Or Delivery Plan",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "either-or-constraint",
+                                       "big-m",
+                                       "binary-variable"
+                                   ],
+                      "estimatedMinutes":  22,
+                      "problem":  "A courier must fulfil an order by **exactly one** of two methods. **Option A (own van):** time 2 h, cost â‚¬0, benefit 8. **Option B (third-party):** time 1 h, cost â‚¬6, benefit 12. The courier has a **time budget of 2 h** and a **money budget of â‚¬6**, but each option only consumes its own resources *when it is the chosen one*. Choose exactly one option to **maximize benefit**. Model the mutually exclusive choice with a binary selector and Big-M.",
+                      "formulation":  {
+                                          "variables":  "$s \\in \\{0,1\\}$: $s=0$ choose A, $s=1$ choose B.",
+                                          "objective":  "$\\max\\; 8(1-s) + 12s$",
+                                          "constraints":  "Time for A active only if chosen: $2(1-s) \\le 2$; cost for B active only if chosen: $6s \\le 6$ (exactly-one captured by $s$).",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Either-Or Delivery\")\n\n# s = 0 -\u003e Option A, s = 1 -\u003e Option B (exactly one)\nm.s = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef benefit(mm):\n    return ___                       # 8 if A chosen, 12 if B chosen\n\n@m.Constraint()\ndef time_budget(mm):\n    return ___ \u003c= 2                  # A\u0027s 2h applies only when A chosen\n\n@m.Constraint()\ndef money_budget(mm):\n    return 6 * mm.s \u003c= 6             # B\u0027s cost applies only when B chosen\n\nSOLVER.solve(m)",
+                      "tips":  [
+                                   "A single binary selector s already enforces \u0027exactly one\u0027 between two options.",
+                                   "Multiply each option\u0027s resource use by its activation: A is active when (1 - s), B when s.",
+                                   "Benefit is a convex combination switched by s."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "With only two mutually exclusive options, one binary suffices: A when s=0, B when s=1."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "benefit = 8(1 - s) + 12s = 8 + 4s; time used = 2(1 - s) \u003c= 2; cost used = 6s \u003c= 6."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "benefit returns 8*(1 - mm.s) + 12*mm.s; time_budget returns 2*(1 - mm.s) \u003c= 2."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "benefit: return 8*(1 - mm.s) + 12*mm.s; time_budget: return 2*(1 - mm.s) \u003c= 2."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Either-Or Delivery\")\n\nm.s = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef benefit(mm):\n    return 8 * (1 - mm.s) + 12 * mm.s\n\n@m.Constraint()\ndef time_budget(mm):\n    return 2 * (1 - mm.s) \u003c= 2\n\n@m.Constraint()\ndef money_budget(mm):\n    return 6 * mm.s \u003c= 6\n\nSOLVER.solve(m)\nprint(\"Chose Option\", \"B\" if m.s() \u003e 0.5 else \"A\")",
+                      "explanation":  "Either-or (mutually exclusive) choices are the canonical use of a binary selector. Here s toggles which option is \u0027on\u0027: A\u0027s resource terms are multiplied by (1 - s) and B\u0027s by s, so each option only consumes its own resources when selected â€” the Big-M idea applied to whole constraint sets. Because B yields strictly more benefit (12 \u003e 8) and still fits both budgets, the solver sets s = 1. With more options you would use one binary per option plus a \u0027sum of binaries = 1\u0027 constraint.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Task 4 - Either-Or Constraint (Study at home vs Library), time/cost/benefit options",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t05",
+                      "title":  "What Does Big-M Actually Do?",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "big-m",
+                                       "binary-variable",
+                                       "indicator-constraint"
+                                   ],
+                      "estimatedMinutes":  6,
+                      "problem":  "In a Big-M formulation such as $a \\ge 60 - M(1 - y)$ with binary $y$, why is it important to choose $M$ **as small as possible** while still valid?",
+                      "formulation":  {
+                                          "variables":  "$y \\in \\{0,1\\}$, $a \\ge 0$.",
+                                          "objective":  "n/a (conceptual).",
+                                          "constraints":  "$a \\ge 60 - M(1 - y)$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "A smaller (but still valid) M gives a tighter LP relaxation, so branch-and-bound converges faster; an oversized M weakens the relaxation and can cause numerical issues.",
+                                                   "A smaller M changes the optimal integer solution to a better one.",
+                                                   "M must be small so the binary variable can become fractional.",
+                                                   "The value of M has no effect; any large number works equally well."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "All sufficiently large M values give the same integer-feasible set, but smaller valid M values produce a tighter LP relaxation. Tighter relaxations mean fewer branch-and-bound nodes and better numerical conditioning."
+                               },
+                      "tips":  [
+                                   "The integer solutions are the same for any valid M; the difference is in the relaxation.",
+                                   "Huge M values cause loose bounds and floating-point trouble."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Think about the LP relaxation that branch-and-bound solves at each node, not the final integer answer."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Any M \u003e= (largest possible slack) is valid; the smallest such M makes the relaxed feasible region tightest."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "In the pop-up example M = 60 (the attendance minimum) is the natural tight value."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "The first option is correct."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1 â€” a smaller valid M tightens the LP relaxation, speeding branch-and-bound and improving numerical stability, without changing the integer-feasible set.",
+                      "explanation":  "Big-M constraints only need M large enough to deactivate the constraint when the binary is off. Every valid M yields the same set of integer solutions, but the solver works on LP relaxations where the binary may be fractional; an unnecessarily large M lets those relaxations drift far from the integer hull, producing weak bounds, more branching, and potential floating-point errors. The modeling discipline is therefore: pick the smallest M you can justify from the data.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7 - Big-M discussion across Tasks 2 and 4",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t06",
+                      "title":  "What Does pyo.Binary Mean?",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "binary-variable",
+                                       "pyo.Binary",
+                                       "domain",
+                                       "MILP"
+                                   ],
+                      "estimatedMinutes":  5,
+                      "problem":  "You declare `m.y = pyo.Var(domain=pyo.Binary)`. Which statement correctly describes this variable?",
+                      "formulation":  {
+                                          "variables":  "$y \\in \\{0, 1\\}$.",
+                                          "objective":  "N/A",
+                                          "constraints":  "N/A",
+                                          "sense":  "N/A"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "y can only take values 0 or 1 â€” it is an integer variable restricted to {0, 1}.",
+                                                   "y is a continuous variable between 0 and 1 (the unit interval).",
+                                                   "y can take any non-negative integer value (0, 1, 2, 3, ...).",
+                                                   "y is a boolean flag that controls Python program flow, not the optimizer."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "pyo.Binary is equivalent to domain=pyo.NonNegativeIntegers with bounds (0, 1). It restricts the variable to exactly two possible values: 0 or 1. This represents a yes/no decision in the optimization model."
+                               },
+                      "tips":  [
+                                   "pyo.Binary is equivalent to integers in {0, 1}, not a continuous [0,1] interval.",
+                                   "Binary variables model yes/no, open/closed, selected/not-selected decisions."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Binary does not mean \u0027between 0 and 1\u0027. It means exactly 0 or exactly 1."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "y âˆˆ {0, 1} â€” only two possible values, both integers."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "pyo.Binary is shorthand for domain=pyo.NonNegativeIntegers with bounds=(0,1)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Option 1 is correct."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. pyo.Binary restricts y to {0, 1} â€” an integer variable with exactly two possible values.",
+                      "explanation":  "pyo.Binary is one of Pyomo\u0027s built-in domain constants. It is equivalent to declaring a NonNegativeIntegers variable with explicit bounds (0, 1). This means the solver is not allowed to assign y = 0.5 or y = 2 â€” only 0 or 1. This makes the problem a Mixed-Integer Linear Program (MILP), which is generally harder to solve than a pure LP because the solver must explore a combinatorial space of binary assignments.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Task 1 - Server Activation (Discontinuous Variable) â€” pyo.Binary domain introduction",
+                                        "originalLabSolution":  "m.y = pyo.Var(domain=pyo.Binary)",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t07",
+                      "title":  "Microchip Production: Integer Variables",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "pyo.NonNegativeIntegers",
+                                       "integer-LP",
+                                       "resource-constraints"
+                                   ],
+                      "estimatedMinutes":  16,
+                      "problem":  "A factory produces two microchip models. Each unit is indivisible (must be integer). Fill in the blanks to declare integer variables and complete the resource constraints from the lab\u0027s Example 1 data.",
+                      "formulation":  {
+                                          "variables":  "$x_1, x_2 \\in \\mathbb{Z}_{\\ge 0}$: units of chip 1 and chip 2.",
+                                          "objective":  "$\\max\\; 12x_1 + 9x_2$",
+                                          "constraints":  "$x_1 \\le 1000$; $x_2 \\le 1500$; $x_1+x_2 \\le 1750$; $4.04x_1 + 2.02x_2 \\le 4800$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Microchip Production\")\n\nm.x1 = pyo.Var(domain=___)  # BLANK_1: must be non-negative integer\nm.x2 = pyo.Var(domain=___)  # BLANK_2: same\n\nm.profit = pyo.Objective(expr=12*m.x1 + 9*m.x2, sense=pyo.maximize)\n\nm.silicon   = pyo.Constraint(expr=m.x1 \u003c= 1000)\nm.germanium = pyo.Constraint(expr=m.x2 \u003c= 1500)\nm.plastic   = pyo.Constraint(expr=m.x1 + m.x2 \u003c= ___) # BLANK_3: total capacity\nm.copper    = pyo.Constraint(expr=4.04*m.x1 + 2.02*m.x2 \u003c= 4800)\n\nSOLVER.solve(m)\nprint(\"x1 =\", int(pyo.value(m.x1)))\nprint(\"x2 =\", int(pyo.value(m.x2)))\nprint(\"Profit =\", float(pyo.value(m.profit)))",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Domain for non-negative integer variable x1",
+                                         "answer":  "pyo.NonNegativeIntegers",
+                                         "acceptable":  [
+                                                            "pyo.NonNegativeIntegers",
+                                                            "NonNegativeIntegers"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Domain for non-negative integer variable x2",
+                                         "answer":  "pyo.NonNegativeIntegers",
+                                         "acceptable":  [
+                                                            "pyo.NonNegativeIntegers",
+                                                            "NonNegativeIntegers"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "RHS for combined plastic constraint",
+                                         "answer":  "1750",
+                                         "acceptable":  [
+                                                            "1750"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "pyo.NonNegativeIntegers is the correct domain for whole-number quantities that must be \u003e= 0.",
+                                   "pyo.NonNegativeReals would allow fractional chips â€” not physically meaningful here.",
+                                   "The plastic constraint limits total production (x1 + x2) to 1750."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Chips are indivisible â€” you can\u0027t produce 0.5 of a chip. Use integer domains."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "BLANK_1 = BLANK_2 = pyo.NonNegativeIntegers. BLANK_3 = 1750 (from Example 1 data)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "pyo.NonNegativeIntegers forces x1, x2 to take whole number values {0, 1, 2, ...}."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "All three blanks: pyo.NonNegativeIntegers, pyo.NonNegativeIntegers, 1750."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Microchip Production\")\n\nm.x1 = pyo.Var(domain=pyo.NonNegativeIntegers)\nm.x2 = pyo.Var(domain=pyo.NonNegativeIntegers)\n\nm.profit = pyo.Objective(expr=12*m.x1 + 9*m.x2, sense=pyo.maximize)\n\nm.silicon   = pyo.Constraint(expr=m.x1 \u003c= 1000)\nm.germanium = pyo.Constraint(expr=m.x2 \u003c= 1500)\nm.plastic   = pyo.Constraint(expr=m.x1 + m.x2 \u003c= 1750)\nm.copper    = pyo.Constraint(expr=4.04*m.x1 + 2.02*m.x2 \u003c= 4800)\n\nSOLVER.solve(m)\nprint(\"x1 =\", int(pyo.value(m.x1)))\nprint(\"x2 =\", int(pyo.value(m.x2)))\nprint(\"Profit =\", float(pyo.value(m.profit)))",
+                      "explanation":  "pyo.NonNegativeIntegers restricts each variable to {0, 1, 2, 3, ...}. This makes the problem a Mixed-Integer Linear Program. The HiGHS solver handles this via branch-and-bound: it first solves the LP relaxation (allowing fractional values), then systematically rounds and branches to find the integer optimal. With the copper constraint at 4800 and mixed coefficients, the LP relaxation optimum might be fractional â€” the integer solution may differ slightly.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Example 1 - Microchip Production Planning (MILP) â€” pyo.NonNegativeIntegers domain",
+                                        "originalLabSolution":  "m.x1 = pyo.Var(domain=pyo.NonNegativeIntegers)\nm.x2 = pyo.Var(domain=pyo.NonNegativeIntegers)\nm.plastic = pyo.Constraint(expr=m.x1 + m.x2 \u003c= 1750)",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t08",
+                      "title":  "Sprint Feature Selection: Knapsack MILP",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "binary-variable",
+                                       "knapsack",
+                                       "pyo.Binary",
+                                       "indexed-MILP"
+                                   ],
+                      "estimatedMinutes":  20,
+                      "problem":  "A product team must choose features for the next sprint. Each feature has a user value score, an implementation cost (story points), and a risk score. Budget: 30 story points. Risk ceiling: average risk score \u003c= 3.5 (equivalently, sum(risk*x) \u003c= 3.5 * total_selected). Maximize total user value. Use pyo.Binary variables.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\in \\{0,1\\}$: 1 if feature $i$ is selected.",
+                                          "objective":  "$\\max \\sum_i value_i \\cdot x_i$",
+                                          "constraints":  "$\\sum_i points_i \\cdot x_i \\le 30$; $\\sum_i risk_i \\cdot x_i \\le 3.5 \\sum_i x_i$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nfeatures = [\"Auth\", \"Search\", \"Dashboard\", \"API\", \"Notify\", \"Export\", \"Analytics\"]\nvalue  = {\"Auth\": 9,  \"Search\": 7,  \"Dashboard\": 10, \"API\": 8,  \"Notify\": 5,  \"Export\": 6,  \"Analytics\": 11}\npoints = {\"Auth\": 8,  \"Search\": 5,  \"Dashboard\": 12, \"API\": 10, \"Notify\": 3,  \"Export\": 4,  \"Analytics\": 13}\nrisk   = {\"Auth\": 2,  \"Search\": 1,  \"Dashboard\": 4,  \"API\": 3,  \"Notify\": 2,  \"Export\": 2,  \"Analytics\": 5}\n\nm = pyo.ConcreteModel(\"SprintPlanning\")\n\n# COMPLETE THIS MODEL\n# Define m.F (Set), m.x (Binary Var), objective, sprint budget constraint, risk constraint\n\nSOLVER.solve(m)\nselected = [f for f in m.F if pyo.value(m.x[f]) \u003e 0.5]\nprint(\"Selected:\", selected)\nprint(\"Total value:\", sum(value[f] for f in selected))\nprint(\"Total points:\", sum(points[f] for f in selected))",
+                      "tips":  [
+                                   "pyo.Binary is the correct domain for select/don\u0027t-select decisions.",
+                                   "The risk constraint can be rewritten as: sum(risk*x - 3.5*x) \u003c= 0.",
+                                   "Read pyo.value(m.x[f]) \u003e 0.5 to check if a binary variable is selected."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "m.F = pyo.Set; m.x = pyo.Var(m.F, domain=pyo.Binary). Objective maximizes sum(value*x). Two constraints: budget and risk average."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Risk constraint: sum(risk[i]*x[i]) \u003c= 3.5*sum(x[i]), i.e., sum((risk[i]-3.5)*x[i]) \u003c= 0."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "m.risk_con = pyo.Constraint(expr=sum((risk[f]-3.5)*m.x[f] for f in m.F) \u003c= 0)"
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Two constraints: sum(points*x)\u003c=30, sum((risk-3.5)*x)\u003c=0. Objective: sum(value*x). Var: pyo.Binary."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nfeatures = [\"Auth\", \"Search\", \"Dashboard\", \"API\", \"Notify\", \"Export\", \"Analytics\"]\nvalue  = {\"Auth\": 9,  \"Search\": 7,  \"Dashboard\": 10, \"API\": 8,  \"Notify\": 5,  \"Export\": 6,  \"Analytics\": 11}\npoints = {\"Auth\": 8,  \"Search\": 5,  \"Dashboard\": 12, \"API\": 10, \"Notify\": 3,  \"Export\": 4,  \"Analytics\": 13}\nrisk   = {\"Auth\": 2,  \"Search\": 1,  \"Dashboard\": 4,  \"API\": 3,  \"Notify\": 2,  \"Export\": 2,  \"Analytics\": 5}\n\nm = pyo.ConcreteModel(\"SprintPlanning\")\nm.F = pyo.Set(initialize=features)\nm.x = pyo.Var(m.F, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(value[f] * m.x[f] for f in m.F),\n    sense=pyo.maximize\n)\n\nm.budget = pyo.Constraint(\n    expr=sum(points[f] * m.x[f] for f in m.F) \u003c= 30\n)\n\nm.risk_con = pyo.Constraint(\n    expr=sum((risk[f] - 3.5) * m.x[f] for f in m.F) \u003c= 0\n)\n\nSOLVER.solve(m)\nselected = [f for f in m.F if pyo.value(m.x[f]) \u003e 0.5]\nprint(\"Selected:\", selected)\nprint(\"Total value:\", sum(value[f] for f in selected))\nprint(\"Total points:\", sum(points[f] for f in selected))",
+                      "explanation":  "The knapsack pattern extends naturally to multiple constraints. Here, besides the story-points budget, there is a risk ceiling expressed as an average: sum(risk*x) / sum(x) \u003c= 3.5. Since dividing by sum(x) is nonlinear, we rearrange to sum((risk-3.5)*x) \u003c= 0, which is linear and valid for MILP. The binary variables x[f] are 1 if the feature is selected, 0 otherwise. Reading results with pyo.value(m.x[f]) \u003e 0.5 handles any tiny floating-point imprecision in the solver\u0027s binary output.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Example 3 + Task 5 - Knapsack Feature Selection (binary indexed model pattern)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t09",
+                      "title":  "Debug: Big-M Link Constraint in Wrong Direction",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "debugging",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "big-m",
+                                       "binary-variable",
+                                       "debugging",
+                                       "link-constraint"
+                                   ],
+                      "estimatedMinutes":  16,
+                      "problem":  "The workshop model below has **two bugs**: (1) the link constraint uses `\u003e=` instead of `\u003c=`, allowing participants even when the workshop is not organized, (2) the objective subtracts revenue instead of adding it. Fix both.",
+                      "formulation":  {
+                                          "variables":  "$x \\ge 0$: participants; $y \\in \\{0,1\\}$: organize decision.",
+                                          "objective":  "$\\max\\; 20x - 400y$",
+                                          "constraints":  "$x \\le 80$; $x \\ge 50y$; $x \\le 80y$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Workshop\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.y = pyo.Var(domain=pyo.Binary)\n\nm.capacity  = pyo.Constraint(expr=m.x \u003c= 80)\nm.min_part  = pyo.Constraint(expr=m.x \u003e= 50 * m.y)\n\n# BUG 1: should be \u003c= 80*y (link x to y), not \u003e= 80*y\nm.link = pyo.Constraint(expr=m.x \u003e= 80 * m.y)\n\n# BUG 2: should be +20*x (revenue), not -20*x\nm.obj = pyo.Objective(\n    expr=-20 * m.x - 400 * m.y,\n    sense=pyo.maximize\n)\n\nSOLVER.solve(m)\nprint(\"x =\", pyo.value(m.x))\nprint(\"y =\", pyo.value(m.y))\nprint(\"Profit =\", 20*pyo.value(m.x) - 400*pyo.value(m.y))",
+                      "tips":  [
+                                   "The link constraint x \u003c= 80*y forces x=0 when y=0. Writing x \u003e= 80*y does the opposite.",
+                                   "The objective is profit = revenue - fixed_cost = 20x - 400y; both signs must be correct."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Bug 1: x \u003e= 80*y forces x to be at least 80 when y=1, but doesn\u0027t force x=0 when y=0. Need \u003c=. Bug 2: -20*x reduces with more participants â€” revenue should be positive."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Fix 1: m.x \u003c= 80*m.y. Fix 2: expr = 20*m.x - 400*m.y."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "m.link: expr=m.x \u003c= 80*m.y. m.obj: expr=20*m.x - 400*m.y."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Change \u003e= to \u003c= in link; change -20 to +20 in objective."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Workshop\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.y = pyo.Var(domain=pyo.Binary)\n\nm.capacity  = pyo.Constraint(expr=m.x \u003c= 80)\nm.min_part  = pyo.Constraint(expr=m.x \u003e= 50 * m.y)\nm.link      = pyo.Constraint(expr=m.x \u003c= 80 * m.y)\n\nm.obj = pyo.Objective(\n    expr=20 * m.x - 400 * m.y,\n    sense=pyo.maximize\n)\n\nSOLVER.solve(m)\nprint(\"x =\", pyo.value(m.x))\nprint(\"y =\", pyo.value(m.y))\nprint(\"Profit =\", 20*pyo.value(m.x) - 400*pyo.value(m.y))",
+                      "explanation":  "Bug 1: The Big-M link constraint x \u003c= M*y forces x=0 when y=0 (0 \u003c= 0) and allows x up to M when y=1. Writing x \u003e= M*y has the opposite effect â€” it forces x \u003e= M when y=1 (forces full capacity) and only requires x \u003e= 0 when y=0, which doesn\u0027t prevent participants from attending a cancelled workshop. Bug 2: Revenue is earned per participant, so it must be positive (+20*x). Writing -20*x makes the objective decrease with more participants, causing the solver to set x=0.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Task 2 - Optional Constraint / Big-M Workshop (link constraint and objective structure)",
+                                        "originalLabSolution":  "m.link = pyo.Constraint(expr=m.x \u003c= 80*m.y)\nm.obj = pyo.Objective(expr=20*m.x - 400*m.y, sense=pyo.maximize)",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t10",
+                      "title":  "Lab Seating Assignment: Binary 2D Model",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "binary-variable",
+                                       "assignment-problem",
+                                       "two-index",
+                                       "pyo.ConstraintList"
+                                   ],
+                      "estimatedMinutes":  28,
+                      "problem":  "Complete the lab seating assignment model (from Example 2). Each student gets exactly one PC and each PC gets at most one student. Fill in: (1) the binary variable declaration, (2) the one-pc-per-student equality constraint body, (3) the one-student-per-pc inequality constraint body.",
+                      "formulation":  {
+                                          "variables":  "$x_{s,p} \\in \\{0,1\\}$: 1 if student $s$ is assigned to PC $p$.",
+                                          "objective":  "$\\min \\sum_{s,p} cost_{s,p} \\cdot x_{s,p}$",
+                                          "constraints":  "$\\sum_p x_{s,p} = 1 \\;\\forall s$; $\\sum_s x_{s,p} \\le 1 \\;\\forall p$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nstudents = [\"S1\",\"S2\",\"S3\",\"S4\",\"S5\",\"S6\"]\npcs      = [\"PC1\",\"PC2\",\"PC3\",\"PC4\",\"PC5\",\"PC6\"]\ncost = {\n    (\"S1\",\"PC1\"):2,(\"S1\",\"PC2\"):3,(\"S1\",\"PC3\"):1,(\"S1\",\"PC4\"):4,(\"S1\",\"PC5\"):6,(\"S1\",\"PC6\"):5,\n    (\"S2\",\"PC1\"):3,(\"S2\",\"PC2\"):2,(\"S2\",\"PC3\"):4,(\"S2\",\"PC4\"):1,(\"S2\",\"PC5\"):5,(\"S2\",\"PC6\"):6,\n    (\"S3\",\"PC1\"):6,(\"S3\",\"PC2\"):6,(\"S3\",\"PC3\"):6,(\"S3\",\"PC4\"):6,(\"S3\",\"PC5\"):1,(\"S3\",\"PC6\"):2,\n    (\"S4\",\"PC1\"):1,(\"S4\",\"PC2\"):3,(\"S4\",\"PC3\"):2,(\"S4\",\"PC4\"):4,(\"S4\",\"PC5\"):5,(\"S4\",\"PC6\"):6,\n    (\"S5\",\"PC1\"):2,(\"S5\",\"PC2\"):1,(\"S5\",\"PC3\"):3,(\"S5\",\"PC4\"):2,(\"S5\",\"PC5\"):4,(\"S5\",\"PC6\"):5,\n    (\"S6\",\"PC1\"):3,(\"S6\",\"PC2\"):2,(\"S6\",\"PC3\"):1,(\"S6\",\"PC4\"):2,(\"S6\",\"PC5\"):3,(\"S6\",\"PC6\"):4,\n}\n\nm = pyo.ConcreteModel(\"LabSeating\")\nm.S = pyo.Set(initialize=students)\nm.P = pyo.Set(initialize=pcs)\n\nm.x = pyo.Var(m.S, m.P, domain=___)   # BLANK_1: binary assignment variable\n\nm.obj = pyo.Objective(\n    expr=sum(cost[s,p]*m.x[s,p] for s in m.S for p in m.P),\n    sense=pyo.minimize\n)\n\n@m.Constraint(m.S)\ndef one_pc(mm, s):\n    return sum(mm.x[s,p] for p in mm.P) == ___  # BLANK_2: exactly one PC per student\n\n@m.Constraint(m.P)\ndef one_student(mm, p):\n    return sum(mm.x[s,p] for s in mm.S) \u003c= ___ # BLANK_3: at most one student per PC\n\nSOLVER.solve(m)\nprint(\"Total dissatisfaction:\", pyo.value(m.obj))\nfor s in m.S:\n    for p in m.P:\n        if pyo.value(m.x[s,p]) \u003e 0.5:\n            print(s, \"-\u003e\", p)",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Domain of the assignment variable",
+                                         "answer":  "pyo.Binary",
+                                         "acceptable":  [
+                                                            "pyo.Binary",
+                                                            "Binary"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "RHS for one-PC-per-student equality",
+                                         "answer":  "1",
+                                         "acceptable":  [
+                                                            "1"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "RHS for at-most-one-student-per-PC",
+                                         "answer":  "1",
+                                         "acceptable":  [
+                                                            "1"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "The assignment variable x[s,p] is binary: 1 if assigned, 0 if not.",
+                                   "Each student must be assigned to exactly ONE PC: sum over P == 1.",
+                                   "Each PC can have AT MOST one student: sum over S \u003c= 1 (not == 1, since some PCs may be empty)."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "BLANK_1: x is a yes/no assignment, so pyo.Binary. BLANK_2: every student needs exactly 1 PC. BLANK_3: PCs can be empty but not shared."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "sum_p x[s,p] = 1 for each s. sum_s x[s,p] \u003c= 1 for each p."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "domain=pyo.Binary; == 1 for one_pc; \u003c= 1 for one_student."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1=pyo.Binary, BLANK_2=1, BLANK_3=1."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nstudents = [\"S1\",\"S2\",\"S3\",\"S4\",\"S5\",\"S6\"]\npcs      = [\"PC1\",\"PC2\",\"PC3\",\"PC4\",\"PC5\",\"PC6\"]\ncost = {\n    (\"S1\",\"PC1\"):2,(\"S1\",\"PC2\"):3,(\"S1\",\"PC3\"):1,(\"S1\",\"PC4\"):4,(\"S1\",\"PC5\"):6,(\"S1\",\"PC6\"):5,\n    (\"S2\",\"PC1\"):3,(\"S2\",\"PC2\"):2,(\"S2\",\"PC3\"):4,(\"S2\",\"PC4\"):1,(\"S2\",\"PC5\"):5,(\"S2\",\"PC6\"):6,\n    (\"S3\",\"PC1\"):6,(\"S3\",\"PC2\"):6,(\"S3\",\"PC3\"):6,(\"S3\",\"PC4\"):6,(\"S3\",\"PC5\"):1,(\"S3\",\"PC6\"):2,\n    (\"S4\",\"PC1\"):1,(\"S4\",\"PC2\"):3,(\"S4\",\"PC3\"):2,(\"S4\",\"PC4\"):4,(\"S4\",\"PC5\"):5,(\"S4\",\"PC6\"):6,\n    (\"S5\",\"PC1\"):2,(\"S5\",\"PC2\"):1,(\"S5\",\"PC3\"):3,(\"S5\",\"PC4\"):2,(\"S5\",\"PC5\"):4,(\"S5\",\"PC6\"):5,\n    (\"S6\",\"PC1\"):3,(\"S6\",\"PC2\"):2,(\"S6\",\"PC3\"):1,(\"S6\",\"PC4\"):2,(\"S6\",\"PC5\"):3,(\"S6\",\"PC6\"):4,\n}\n\nm = pyo.ConcreteModel(\"LabSeating\")\nm.S = pyo.Set(initialize=students)\nm.P = pyo.Set(initialize=pcs)\nm.x = pyo.Var(m.S, m.P, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(cost[s,p]*m.x[s,p] for s in m.S for p in m.P),\n    sense=pyo.minimize\n)\n\n@m.Constraint(m.S)\ndef one_pc(mm, s):\n    return sum(mm.x[s,p] for p in mm.P) == 1\n\n@m.Constraint(m.P)\ndef one_student(mm, p):\n    return sum(mm.x[s,p] for s in mm.S) \u003c= 1\n\nSOLVER.solve(m)\nprint(\"Total dissatisfaction:\", pyo.value(m.obj))\nfor s in m.S:\n    for p in m.P:\n        if pyo.value(m.x[s,p]) \u003e 0.5:\n            print(s, \"-\u003e\", p)",
+                      "explanation":  "The assignment problem is a classic MILP structure: a binary matrix x[s,p] where each row (student) must sum to exactly 1 (must be assigned somewhere) and each column (PC) must sum to at most 1 (can\u0027t be shared). The cost matrix encodes dissatisfaction; the solver minimizes total dissatisfaction. Note that one_student uses \u003c= 1 (not == 1) because there are 6 students and 6 PCs here, but in general some PCs might be left empty.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Example 2 - Lab Seating Assignment (binary 2D assignment model)",
+                                        "originalLabSolution":  "m.x = pyo.Var(m.S, m.P, domain=pyo.Binary)\none_pc: sum(x[s,p] for p in P) == 1\none_student: sum(x[s,p] for s in S) \u003c= 1",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t11",
+                      "title":  "Multi-Facility Fixed Cost: Three Warehouses",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "binary-variable",
+                                       "fixed-cost",
+                                       "big-m",
+                                       "indexed-MILP"
+                                   ],
+                      "estimatedMinutes":  28,
+                      "problem":  "A retailer can open up to 3 warehouses. Each warehouse has a fixed opening cost, a variable cost per unit stored, and a capacity limit. Opening a warehouse requires a binary decision. Total demand to fulfill: 800 units. Minimize total cost (fixed + variable).",
+                      "formulation":  {
+                                          "variables":  "$y_w \\in \\{0,1\\}$: open warehouse $w$; $x_w \\ge 0$: units stored at $w$.",
+                                          "objective":  "$\\min \\sum_w (fixed_w \\cdot y_w + var_w \\cdot x_w)$",
+                                          "constraints":  "$\\sum_w x_w \\ge 800$; $x_w \\le cap_w \\cdot y_w \\;\\forall w$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nwarehouses = [\"WH_North\", \"WH_Central\", \"WH_South\"]\nfixed = {\"WH_North\": 5000, \"WH_Central\": 3500, \"WH_South\": 4200}\nvar   = {\"WH_North\": 8,    \"WH_Central\": 12,   \"WH_South\": 10}\ncap   = {\"WH_North\": 500,  \"WH_Central\": 600,  \"WH_South\": 450}\n\nm = pyo.ConcreteModel(\"Warehouses\")\n\n# COMPLETE THIS MODEL\n# y[w] binary (open/close), x[w] continuous (units)\n# Link: x[w] \u003c= cap[w] * y[w]\n# Demand: sum(x) \u003e= 800\n# Objective: minimize fixed*y + var*x\n\nSOLVER.solve(m)\nfor w in m.W:\n    print(f\"{w}: open={int(pyo.value(m.y[w]))}, units={pyo.value(m.x[w]):.0f}\")\nprint(\"Total cost:\", round(pyo.value(m.obj), 2))",
+                      "tips":  [
+                                   "Two variable types per warehouse: y[w] (binary) and x[w] (continuous).",
+                                   "Link constraint: x[w] \u003c= cap[w]*y[w] forces x[w]=0 when warehouse is closed.",
+                                   "Demand constraint: sum(x[w]) \u003e= 800."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Define m.W (Set), m.y (Binary Var on W), m.x (NonNegativeReals Var on W), three params (fixed, var, cap). Objective sums both cost types. Two constraints: link and demand."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "m.y = pyo.Var(m.W, domain=pyo.Binary). m.x = pyo.Var(m.W, domain=pyo.NonNegativeReals). Link: @m.Constraint(m.W) def link(mm,w): return mm.x[w] \u003c= mm.cap[w]*mm.y[w]."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Objective: sum(mm.fixed[w]*mm.y[w] + mm.var[w]*mm.x[w] for w in mm.W). Demand: sum(mm.x[w] for w in mm.W) \u003e= 800."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Two Var components (y Binary, x NonNegativeReals), two constraint families (indexed link, scalar demand sum)."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nwarehouses = [\"WH_North\", \"WH_Central\", \"WH_South\"]\nfixed = {\"WH_North\": 5000, \"WH_Central\": 3500, \"WH_South\": 4200}\nvar   = {\"WH_North\": 8,    \"WH_Central\": 12,   \"WH_South\": 10}\ncap   = {\"WH_North\": 500,  \"WH_Central\": 600,  \"WH_South\": 450}\n\nm = pyo.ConcreteModel(\"Warehouses\")\nm.W     = pyo.Set(initialize=warehouses)\nm.fixed = pyo.Param(m.W, initialize=fixed)\nm.var   = pyo.Param(m.W, initialize=var)\nm.cap   = pyo.Param(m.W, initialize=cap)\n\nm.y = pyo.Var(m.W, domain=pyo.Binary)\nm.x = pyo.Var(m.W, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef obj(mm):\n    return sum(mm.fixed[w]*mm.y[w] + mm.var[w]*mm.x[w] for w in mm.W)\n\n@m.Constraint()\ndef demand(mm):\n    return sum(mm.x[w] for w in mm.W) \u003e= 800\n\n@m.Constraint(m.W)\ndef link(mm, w):\n    return mm.x[w] \u003c= mm.cap[w] * mm.y[w]\n\nSOLVER.solve(m)\nfor w in m.W:\n    print(f\"{w}: open={int(pyo.value(m.y[w]))}, units={pyo.value(m.x[w]):.0f}\")\nprint(\"Total cost:\", round(pyo.value(m.obj), 2))",
+                      "explanation":  "This is a classic facility location model. Two variable types per warehouse â€” binary y[w] for the open/close decision and continuous x[w] for the stored quantity â€” are linked by x[w] \u003c= cap[w]*y[w]. When y[w]=0, the capacity link collapses to x[w] \u003c= 0, forcing closure. The solver trades off the fixed opening cost against the variable cost per unit to find the cheapest combination that meets demand. In this instance, WH_Central and WH_South likely open because their combined capacity (600+450=1050) covers 800 units and their fixed+variable costs are lower.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Tasks 1-3 - fixed-cost activation pattern generalized to multi-facility (indexed binary + continuous)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t12",
+                      "title":  "Why Use Big-M for Optional Constraints?",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "big-m",
+                                       "optional-constraint",
+                                       "binary-variable",
+                                       "MILP-modeling"
+                                   ],
+                      "estimatedMinutes":  7,
+                      "problem":  "A constraint should only be active when a binary variable y = 1. You want: if y=1 then x \u003e= 50, else no lower bound on x. Which formulation correctly implements this optional lower bound?",
+                      "formulation":  {
+                                          "variables":  "$x \\ge 0$; $y \\in \\{0,1\\}$.",
+                                          "objective":  "N/A",
+                                          "constraints":  "Optional: x \u003e= 50 when y=1.",
+                                          "sense":  "N/A"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "x \u003e= 50 * y â€” when y=0 this becomes x \u003e= 0 (no restriction); when y=1 it becomes x \u003e= 50.",
+                                                   "x \u003e= 50 â€” always applies regardless of y, so the constraint is never optional.",
+                                                   "if y == 1: m.con = pyo.Constraint(expr=m.x \u003e= 50) â€” uses Python if-statement to add the constraint conditionally.",
+                                                   "x \u003e= 50 * (1 - y) â€” when y=1 this becomes x \u003e= 0 (no restriction); when y=0 it becomes x \u003e= 50."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "x \u003e= 50*y gives x \u003e= 0 when y=0 (inactive) and x \u003e= 50 when y=1 (active). This is the standard Big-M linearization for an optional constraint with a lower bound. Option C is invalid because Python if-statements execute at model-build time, not at solve time â€” y has no value during construction."
+                               },
+                      "tips":  [
+                                   "Multiply the RHS by the binary variable to make the bound conditional.",
+                                   "Python if-statements don\u0027t know y\u0027s value at model-build time â€” they can\u0027t express solve-time logic."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The trick is to scale the RHS by y. When y=0, the RHS becomes 0 (no real restriction). When y=1, the RHS becomes 50."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "x \u003e= 50*y: at y=0 gives x\u003e=0 (always true); at y=1 gives x\u003e=50."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "m.min_active = pyo.Constraint(expr=m.x \u003e= 50*m.y)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Option 1 is correct: x \u003e= 50*y."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. x \u003e= 50*y implements the optional lower bound â€” the constraint is inactive (x \u003e= 0) when y=0 and active (x \u003e= 50) when y=1.",
+                      "explanation":  "The Big-M technique for optional constraints works by multiplying the bound by the binary variable. For a lower bound \u0027if active, x \u003e= L\u0027: write x \u003e= L*y. For an upper bound \u0027if active, x \u003c= U\u0027: write x \u003c= U*y. Option C (Python if-statement) fails because the if-statement evaluates during model construction â€” at that point y is a Pyomo Var object with no numeric value, so the condition is always true or always false regardless of the optimization. Only linear inequalities over decision variables can encode solve-time logic in MILP.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Task 2 - Workshop Big-M (optional constraint pattern explanation)",
+                                        "originalLabSolution":  "m.min_active = pyo.Constraint(expr=m.x \u003e= 50*m.y)",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t13",
+                      "title":  "Either-Or: Two Production Modes",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "either-or",
+                                       "binary-variable",
+                                       "production-modes",
+                                       "big-m"
+                                   ],
+                      "estimatedMinutes":  18,
+                      "problem":  "A factory can run in one of two modes. Mode A (standard): produce 10â€“60 units/day at â‚¬5/unit cost. Mode B (intensive): produce 40â€“100 units/day at â‚¬8/unit cost. Revenue is â‚¬15/unit regardless. Use y=0 for Mode A, y=1 for Mode B. Fill in the three blanks to encode the mode-dependent production bounds.",
+                      "formulation":  {
+                                          "variables":  "$x \\ge 0$: units produced; $y \\in \\{0,1\\}$: mode (0=A, 1=B).",
+                                          "objective":  "$\\max\\; 15x - (5(1-y) + 8y)x = \\max\\; 15x - 5x + 3xy$",
+                                          "constraints":  "$10(1-y) + 40y \\le x \\le 60(1-y) + 100y$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"ProductionMode\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.y = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    # Revenue 15/unit minus mode-dependent cost\n    # Mode A cost=5, Mode B cost=8\n    cost = 5*(1 - mm.y) + 8*mm.y\n    return (15 - cost) * mm.x\n\n@m.Constraint()\ndef lower_bound(mm):\n    # x \u003e= 10 in Mode A (y=0), x \u003e= 40 in Mode B (y=1)\n    return ___ \u003c= mm.x  # BLANK_1: 10*(1-y) + 40*y\n\n@m.Constraint()\ndef upper_bound(mm):\n    # x \u003c= 60 in Mode A, x \u003c= 100 in Mode B\n    return mm.x \u003c= ___  # BLANK_2: 60*(1-y) + 100*y\n\n# Force x=0 if somehow neither mode chosen (redundant safety)\n@m.Constraint()\ndef active(mm):\n    return mm.y \u003c= ___  # BLANK_3: 1 (y is already binary, but show it explicitly)\n\nSOLVER.solve(m)\nmode = \"B\" if pyo.value(m.y) \u003e 0.5 else \"A\"\nprint(f\"Mode {mode}: {pyo.value(m.x):.1f} units, profit={pyo.value(m.profit):.2f}\")",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Lower bound expression (mode-dependent)",
+                                         "answer":  "10*(1 - mm.y) + 40*mm.y",
+                                         "acceptable":  [
+                                                            "10*(1 - mm.y) + 40*mm.y",
+                                                            "10*(1-mm.y) + 40*mm.y",
+                                                            "10 - 10*mm.y + 40*mm.y",
+                                                            "10 + 30*mm.y"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Upper bound expression (mode-dependent)",
+                                         "answer":  "60*(1 - mm.y) + 100*mm.y",
+                                         "acceptable":  [
+                                                            "60*(1 - mm.y) + 100*mm.y",
+                                                            "60*(1-mm.y) + 100*mm.y",
+                                                            "60 + 40*mm.y"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "Upper bound on binary y (explicit show)",
+                                         "answer":  "1",
+                                         "acceptable":  [
+                                                            "1"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "Pattern: value_A*(1-y) + value_B*y selects value_A when y=0, value_B when y=1.",
+                                   "Lower bound: 10*(1-y)+40*y. Upper bound: 60*(1-y)+100*y.",
+                                   "This is the either-or technique from Task 4 (student evening choice)."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Use the convex combination trick: value = A*(1-y) + B*y selects A or B based on y."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Lower: 10*(1-y)+40*y. Upper: 60*(1-y)+100*y. Simplify: 10+30*y and 60+40*y."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "BLANK_1 = 10*(1-mm.y)+40*mm.y. BLANK_2 = 60*(1-mm.y)+100*mm.y. BLANK_3 = 1."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "10+30*mm.y, 60+40*mm.y, 1."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"ProductionMode\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.y = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    cost = 5*(1 - mm.y) + 8*mm.y\n    return (15 - cost) * mm.x\n\n@m.Constraint()\ndef lower_bound(mm):\n    return 10*(1 - mm.y) + 40*mm.y \u003c= mm.x\n\n@m.Constraint()\ndef upper_bound(mm):\n    return mm.x \u003c= 60*(1 - mm.y) + 100*mm.y\n\n@m.Constraint()\ndef active(mm):\n    return mm.y \u003c= 1\n\nSOLVER.solve(m)\nmode = \"B\" if pyo.value(m.y) \u003e 0.5 else \"A\"\nprint(f\"Mode {mode}: {pyo.value(m.x):.1f} units, profit={pyo.value(m.profit):.2f}\")",
+                      "explanation":  "The either-or technique encodes two-mode problems with a single binary variable. The pattern value_A*(1-y) + value_B*y is a weighted combination where y=0 picks value_A and y=1 picks value_B. Here: lower bound is 10*(1-y)+40*y and upper bound is 60*(1-y)+100*y. Mode B has a higher cost per unit (â‚¬8 vs â‚¬5) but also a higher ceiling (100 vs 60), so the solver must decide whether the extra units in Mode B justify the higher cost. With revenue at â‚¬15/unit, Mode B\u0027s net margin is â‚¬7 vs â‚¬10 for Mode A, but Mode B allows 100 units vs 60, so total profit in Mode B (7Ã—100=700) beats Mode A (10Ã—60=600).",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Task 4 - Either-Or Constraint (evening choice pattern generalized to production modes)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t14",
+                      "title":  "Debug: Knapsack with Three Bugs",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "debugging",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "binary-variable",
+                                       "knapsack",
+                                       "debugging",
+                                       "pyo.Binary"
+                                   ],
+                      "estimatedMinutes":  22,
+                      "problem":  "The server upgrade knapsack model has **three bugs**: (1) domain is `pyo.NonNegativeReals` instead of `pyo.Binary`, (2) objective sense is `pyo.minimize` instead of `pyo.maximize`, (3) the budget constraint is missing the `hours` weighting (sums x directly instead of hours*x). Fix all three.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\in \\{0,1\\}$.",
+                                          "objective":  "$\\max \\sum_i score_i \\cdot x_i$",
+                                          "constraints":  "$\\sum_i hours_i \\cdot x_i \\le 20$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nupgrades = [\"U1\", \"U2\", \"U3\", \"U4\", \"U5\", \"U6\"]\nscore = {\"U1\": 8, \"U2\": 10, \"U3\": 15, \"U4\": 7, \"U5\": 12, \"U6\": 9}\nhours = {\"U1\": 5, \"U2\": 7,  \"U3\": 12, \"U4\": 4, \"U5\": 8,  \"U6\": 6}\nbudget = 20\n\nm = pyo.ConcreteModel(\"Knapsack\")\nm.I = pyo.Set(initialize=upgrades)\n\n# BUG 1: should be pyo.Binary, not pyo.NonNegativeReals\nm.x = pyo.Var(m.I, domain=pyo.NonNegativeReals)\n\n# BUG 2: should be maximize, not minimize\nm.obj = pyo.Objective(\n    expr=sum(score[i] * m.x[i] for i in m.I),\n    sense=pyo.minimize\n)\n\n# BUG 3: should sum hours[i]*x[i], not just x[i]\nm.budget_con = pyo.Constraint(\n    expr=sum(m.x[i] for i in m.I) \u003c= budget\n)\n\nSOLVER.solve(m)\nselected = [i for i in m.I if pyo.value(m.x[i]) \u003e 0.5]\nprint(\"Selected:\", selected)\nprint(\"Total score:\", sum(score[i] for i in selected))",
+                      "tips":  [
+                                   "Binary knapsack needs pyo.Binary domain â€” NonNegativeReals allows fractional selection.",
+                                   "We want to MAXIMIZE value in a knapsack problem.",
+                                   "Budget constraint must weight by hours[i]: sum(hours[i]*x[i]) \u003c= budget."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Three bugs: wrong variable type (should be binary), wrong optimization direction (should maximize), wrong constraint (should weight by hours)."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "x in {0,1}. max sum(score*x). sum(hours*x) \u003c= 20."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "domain=pyo.Binary; sense=pyo.maximize; sum(hours[i]*m.x[i] for i in m.I) \u003c= budget."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Line 16: pyo.Binary. Line 20: pyo.maximize. Line 25: hours[i]*m.x[i]."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nupgrades = [\"U1\", \"U2\", \"U3\", \"U4\", \"U5\", \"U6\"]\nscore = {\"U1\": 8, \"U2\": 10, \"U3\": 15, \"U4\": 7, \"U5\": 12, \"U6\": 9}\nhours = {\"U1\": 5, \"U2\": 7,  \"U3\": 12, \"U4\": 4, \"U5\": 8,  \"U6\": 6}\nbudget = 20\n\nm = pyo.ConcreteModel(\"Knapsack\")\nm.I = pyo.Set(initialize=upgrades)\nm.x = pyo.Var(m.I, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(score[i] * m.x[i] for i in m.I),\n    sense=pyo.maximize\n)\n\nm.budget_con = pyo.Constraint(\n    expr=sum(hours[i] * m.x[i] for i in m.I) \u003c= budget\n)\n\nSOLVER.solve(m)\nselected = [i for i in m.I if pyo.value(m.x[i]) \u003e 0.5]\nprint(\"Selected:\", selected)\nprint(\"Total score:\", sum(score[i] for i in selected))",
+                      "explanation":  "Bug 1: NonNegativeReals allows the solver to set x[i]=0.6, selecting a fraction of an upgrade â€” meaningless for an implementation decision. pyo.Binary restricts to {0,1}. Bug 2: Minimizing a sum of non-negative values would drive all x[i] to 0 (don\u0027t select anything), giving score=0 â€” the opposite of what we want. Bug 3: Without the hours[i] weight, the budget constraint becomes \u0027select at most 20 upgrades\u0027, not \u0027use at most 20 implementation hours\u0027. With weights, it correctly limits the total effort.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Task 5 + Example 3 - Knapsack Feature/Server Selection (debugging variant)",
+                                        "originalLabSolution":  "m.x = pyo.Var(m.I, domain=pyo.Binary)\nm.obj = pyo.Objective(expr=sum(score[i]*m.x[i]...), sense=pyo.maximize)\nm.budget_con = pyo.Constraint(expr=sum(hours[i]*m.x[i]...) \u003c= budget)",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t15",
+                      "title":  "Project Selection with Precedence Constraint",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "binary-variable",
+                                       "precedence",
+                                       "knapsack",
+                                       "logical-constraint"
+                                   ],
+                      "estimatedMinutes":  22,
+                      "problem":  "A team selects from 5 R\u0026D projects. Each project has a value and a cost. Budget: $200K. Constraint: Project P5 (AI Platform) can only be selected if P3 (Data Pipeline) is also selected (dependency). Maximize total value subject to budget and dependency.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\in \\{0,1\\}$: select project $i$.",
+                                          "objective":  "$\\max \\sum_i value_i \\cdot x_i$",
+                                          "constraints":  "$\\sum_i cost_i \\cdot x_i \\le 200$; $x_{P5} \\le x_{P3}$ (dependency).",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nprojects = [\"P1\", \"P2\", \"P3\", \"P4\", \"P5\"]\nvalue = {\"P1\": 40, \"P2\": 60, \"P3\": 90, \"P4\": 30, \"P5\": 120}\ncost  = {\"P1\": 50, \"P2\": 70, \"P3\": 100,\"P4\": 40, \"P5\": 130}\n\nm = pyo.ConcreteModel(\"ProjectSelection\")\n\n# COMPLETE THIS MODEL\n# Binary x[i], budget constraint, dependency: x[P5] \u003c= x[P3], maximize value\n\nSOLVER.solve(m)\nselected = [p for p in m.P if pyo.value(m.x[p]) \u003e 0.5]\nprint(\"Selected:\", selected)\nprint(\"Total value:\", sum(value[p] for p in selected))\nprint(\"Total cost:\",  sum(cost[p]  for p in selected))",
+                      "tips":  [
+                                   "The dependency constraint is simply: m.x[\u0027P5\u0027] \u003c= m.x[\u0027P3\u0027] â€” selecting P5 requires P3.",
+                                   "This is a single linear inequality between two binary variables.",
+                                   "Budget and dependency are the only two constraints."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Binary knapsack with one extra precedence constraint: x[P5] \u003c= x[P3]. If P5 is selected (=1), then P3 must be selected (=1); if P3=0 then x[P5]=0."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "m.P = pyo.Set; m.x = pyo.Var(m.P, domain=pyo.Binary). Objective: sum(value*x). Budget: sum(cost*x)\u003c=200. Dependency: m.x[\u0027P5\u0027] \u003c= m.x[\u0027P3\u0027]."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "m.dep = pyo.Constraint(expr=m.x[\u0027P5\u0027] \u003c= m.x[\u0027P3\u0027])."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Three components: objective (maximize value), budget constraint, and dependency m.x[\u0027P5\u0027]\u003c=m.x[\u0027P3\u0027]."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nprojects = [\"P1\", \"P2\", \"P3\", \"P4\", \"P5\"]\nvalue = {\"P1\": 40, \"P2\": 60, \"P3\": 90, \"P4\": 30, \"P5\": 120}\ncost  = {\"P1\": 50, \"P2\": 70, \"P3\": 100,\"P4\": 40, \"P5\": 130}\n\nm = pyo.ConcreteModel(\"ProjectSelection\")\nm.P = pyo.Set(initialize=projects)\nm.x = pyo.Var(m.P, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(value[p] * m.x[p] for p in m.P),\n    sense=pyo.maximize\n)\n\nm.budget = pyo.Constraint(\n    expr=sum(cost[p] * m.x[p] for p in m.P) \u003c= 200\n)\n\nm.dep = pyo.Constraint(expr=m.x[\"P5\"] \u003c= m.x[\"P3\"])\n\nSOLVER.solve(m)\nselected = [p for p in m.P if pyo.value(m.x[p]) \u003e 0.5]\nprint(\"Selected:\", selected)\nprint(\"Total value:\", sum(value[p] for p in selected))\nprint(\"Total cost:\",  sum(cost[p]  for p in selected))",
+                      "explanation":  "Precedence (dependency) constraints between binary variables are expressed as simple inequalities: x[child] \u003c= x[parent]. When x[P5]=1 (P5 selected), the constraint forces x[P3] \u003e= 1, so P3 must also be selected. When x[P3]=0, the constraint forces x[P5] \u003c= 0, so P5 cannot be selected. This pattern is used in project scheduling, software feature rollout (feature B requires feature A), and supply chain (product requires component). The optimal solution here likely selects P3+P5 (value=210, cost=230 â€” over budget) or P2+P3 (value=150, cost=170) depending on the budget. With budget=200: P1+P2 (value=100, cost=120), P1+P3 (value=130, cost=150), P2+P3 (value=150, cost=170) all fit; P3+P4 (value=120, cost=140). Best is P2+P3+P4 (value=180, cost=210) â€” over. P1+P2+P4 (value=130, cost=160) fits. P2+P3 (150) vs P1+P2+P4 (130) â€” P2+P3 wins at 150.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Task 5 - Knapsack pattern extended with binary dependency constraint",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t16",
+                      "title":  "Integer vs Continuous: Why Rounding Fails",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "integer-LP",
+                                       "LP-relaxation",
+                                       "rounding",
+                                       "branch-and-bound"
+                                   ],
+                      "estimatedMinutes":  6,
+                      "problem":  "You solve the LP relaxation of an integer program and get x1=2.7, x2=1.3. You round to x1=3, x2=1. Why might this rounded solution be wrong?",
+                      "formulation":  {
+                                          "variables":  "$x_1, x_2 \\in \\mathbb{Z}_{\\ge 0}$.",
+                                          "objective":  "max ...",
+                                          "constraints":  "resource constraints",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "Rounding x1 up to 3 may violate a constraint (e.g., if x1 + x2 \u003c= 4, then 3+1=4 is OK, but 3+2=5 would not be). The rounded solution may be infeasible or suboptimal â€” the true integer optimum may require a completely different allocation.",
+                                                   "Rounding always gives the correct integer optimum; it\u0027s just a faster shortcut than branch-and-bound.",
+                                                   "Rounding always makes the solution infeasible because integer values are never inside the feasible LP region.",
+                                                   "The LP relaxation and integer program always have the same optimal solution, so rounding is unnecessary."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "Rounding can violate constraints (if the rounded value exceeds the feasible region) or miss the true integer optimum (the best integer solution may be at a different vertex than the LP optimal). Branch-and-bound is used precisely because rounding is unreliable."
+                               },
+                      "tips":  [
+                                   "Rounding UP a variable that\u0027s already near its constraint bound can make the solution infeasible.",
+                                   "Rounding DOWN may give a feasible but suboptimal solution.",
+                                   "The true integer optimum may be far from the LP relaxation optimum."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Think about what happens when you round up: does the constraint still hold? And is there a better integer solution the LP didn\u0027t point you toward?"
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "LP optimum is at a vertex of the continuous feasible region. The integer optimum may be at a completely different point."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "HiGHS uses branch-and-bound internally for integer programs â€” it doesn\u0027t just round the LP solution."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Option 1 is correct."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. Rounding can produce infeasible or suboptimal integer solutions. The true integer optimum requires proper enumeration (branch-and-bound).",
+                      "explanation":  "The LP relaxation is solved by treating all integer variables as continuous. Its optimum is at a vertex of the LP feasible polytope. Rounding to the nearest integer may: (1) violate a constraint (infeasible), (2) give a feasible but suboptimal integer solution, or (3) miss the actual optimum entirely. For example, if two constraints are near-binding at the LP optimum, rounding up either variable can violate one. Branch-and-bound avoids this by systematically branching on fractional variables and bounding the search space.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Example 1 - Microchip Production (pyo.NonNegativeIntegers vs pyo.NonNegativeReals, why integer matters)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t17",
+                      "title":  "Lab Seating with Adjacency Constraints",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "binary-variable",
+                                       "assignment-problem",
+                                       "pyo.ConstraintList",
+                                       "adjacency"
+                                   ],
+                      "estimatedMinutes":  28,
+                      "problem":  "Extend the lab seating model with two special rules. Fill in the blanks to add: (1) S3 must be assigned to PC5 or PC6 only, (2) S1 and S2 must NOT be assigned to adjacent PCs. Adjacent pairs: (PC1,PC2), (PC3,PC4), (PC5,PC6). Use pyo.ConstraintList for the adjacency rules.",
+                      "formulation":  {
+                                          "variables":  "$x_{s,p} \\in \\{0,1\\}$.",
+                                          "objective":  "$\\min$ dissatisfaction (already set up).",
+                                          "constraints":  "S3 rule: $x_{S3,PC5}+x_{S3,PC6}=1$. Adjacency: $x_{S1,p}+x_{S2,q}\\le1$ for each adjacent pair $(p,q)$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nstudents = [\"S1\",\"S2\",\"S3\",\"S4\",\"S5\",\"S6\"]\npcs      = [\"PC1\",\"PC2\",\"PC3\",\"PC4\",\"PC5\",\"PC6\"]\ncost = {\n    (\"S1\",\"PC1\"):2,(\"S1\",\"PC2\"):3,(\"S1\",\"PC3\"):1,(\"S1\",\"PC4\"):4,(\"S1\",\"PC5\"):6,(\"S1\",\"PC6\"):5,\n    (\"S2\",\"PC1\"):3,(\"S2\",\"PC2\"):2,(\"S2\",\"PC3\"):4,(\"S2\",\"PC4\"):1,(\"S2\",\"PC5\"):5,(\"S2\",\"PC6\"):6,\n    (\"S3\",\"PC1\"):6,(\"S3\",\"PC2\"):6,(\"S3\",\"PC3\"):6,(\"S3\",\"PC4\"):6,(\"S3\",\"PC5\"):1,(\"S3\",\"PC6\"):2,\n    (\"S4\",\"PC1\"):1,(\"S4\",\"PC2\"):3,(\"S4\",\"PC3\"):2,(\"S4\",\"PC4\"):4,(\"S4\",\"PC5\"):5,(\"S4\",\"PC6\"):6,\n    (\"S5\",\"PC1\"):2,(\"S5\",\"PC2\"):1,(\"S5\",\"PC3\"):3,(\"S5\",\"PC4\"):2,(\"S5\",\"PC5\"):4,(\"S5\",\"PC6\"):5,\n    (\"S6\",\"PC1\"):3,(\"S6\",\"PC2\"):2,(\"S6\",\"PC3\"):1,(\"S6\",\"PC4\"):2,(\"S6\",\"PC5\"):3,(\"S6\",\"PC6\"):4,\n}\n\nm = pyo.ConcreteModel(\"LabSeating\")\nm.S = pyo.Set(initialize=students)\nm.P = pyo.Set(initialize=pcs)\nm.x = pyo.Var(m.S, m.P, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(cost[s,p]*m.x[s,p] for s in m.S for p in m.P),\n    sense=pyo.minimize\n)\n\n@m.Constraint(m.S)\ndef one_pc(mm, s):\n    return sum(mm.x[s,p] for p in mm.P) == 1\n\n@m.Constraint(m.P)\ndef one_student(mm, p):\n    return sum(mm.x[s,p] for s in mm.S) \u003c= 1\n\n# Special rule: S3 must sit at PC5 or PC6\nm.s3_rule = pyo.Constraint(\n    expr=___ == 1  # BLANK_1: sum of S3\u0027s allowed PC assignments\n)\n\n# Adjacency: S1 and S2 must not be at adjacent PCs\nadjacent = [(\"PC1\",\"PC2\"), (\"PC3\",\"PC4\"), (\"PC5\",\"PC6\")]\nm.adj = pyo.ConstraintList()\nfor (p, q) in adjacent:\n    m.adj.add(___)  # BLANK_2: S1 at p AND S2 at q forbidden\n    m.adj.add(___)  # BLANK_3: S1 at q AND S2 at p forbidden\n\nSOLVER.solve(m)\nprint(\"Assignments:\")\nfor s in m.S:\n    for p in m.P:\n        if pyo.value(m.x[s,p]) \u003e 0.5:\n            print(f\"  {s} -\u003e {p}\")",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "S3 must be at PC5 or PC6 (sum of those two binary vars)",
+                                         "answer":  "m.x[\"S3\",\"PC5\"] + m.x[\"S3\",\"PC6\"]",
+                                         "acceptable":  [
+                                                            "m.x[\"S3\",\"PC5\"] + m.x[\"S3\",\"PC6\"]",
+                                                            "m.x[\u0027S3\u0027,\u0027PC5\u0027] + m.x[\u0027S3\u0027,\u0027PC6\u0027]"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Forbid S1 at p and S2 at q simultaneously",
+                                         "answer":  "m.x[\"S1\",p] + m.x[\"S2\",q] \u003c= 1",
+                                         "acceptable":  [
+                                                            "m.x[\"S1\",p] + m.x[\"S2\",q] \u003c= 1",
+                                                            "m.x[\u0027S1\u0027,p] + m.x[\u0027S2\u0027,q] \u003c= 1"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "Forbid S1 at q and S2 at p simultaneously",
+                                         "answer":  "m.x[\"S1\",q] + m.x[\"S2\",p] \u003c= 1",
+                                         "acceptable":  [
+                                                            "m.x[\"S1\",q] + m.x[\"S2\",p] \u003c= 1",
+                                                            "m.x[\u0027S1\u0027,q] + m.x[\u0027S2\u0027,p] \u003c= 1"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "S3 rule: sum of x[S3,PC5] + x[S3,PC6] == 1 forces S3 to exactly one of these two PCs.",
+                                   "Adjacency rule: x[S1,p] + x[S2,q] \u003c= 1 says S1 and S2 can\u0027t both be at adjacent pair (p,q).",
+                                   "Two ConstraintList adds per adjacent pair: one for each direction."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "S3 must be at PC5 or PC6 â€” that\u0027s x[\u0027S3\u0027,\u0027PC5\u0027]+x[\u0027S3\u0027,\u0027PC6\u0027]==1. Adjacency forbids both S1 at p AND S2 at q simultaneously."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "BLANK_1: m.x[\u0027S3\u0027,\u0027PC5\u0027]+m.x[\u0027S3\u0027,\u0027PC6\u0027]. BLANK_2: m.x[\u0027S1\u0027,p]+m.x[\u0027S2\u0027,q]\u003c=1. BLANK_3: m.x[\u0027S1\u0027,q]+m.x[\u0027S2\u0027,p]\u003c=1."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "m.adj.add(m.x[\u0027S1\u0027,p]+m.x[\u0027S2\u0027,q]\u003c=1) for each direction of each adjacent pair."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1=m.x[\u0027S3\u0027,\u0027PC5\u0027]+m.x[\u0027S3\u0027,\u0027PC6\u0027]; BLANK_2=m.x[\u0027S1\u0027,p]+m.x[\u0027S2\u0027,q]\u003c=1; BLANK_3=m.x[\u0027S1\u0027,q]+m.x[\u0027S2\u0027,p]\u003c=1."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nstudents = [\"S1\",\"S2\",\"S3\",\"S4\",\"S5\",\"S6\"]\npcs      = [\"PC1\",\"PC2\",\"PC3\",\"PC4\",\"PC5\",\"PC6\"]\ncost = {\n    (\"S1\",\"PC1\"):2,(\"S1\",\"PC2\"):3,(\"S1\",\"PC3\"):1,(\"S1\",\"PC4\"):4,(\"S1\",\"PC5\"):6,(\"S1\",\"PC6\"):5,\n    (\"S2\",\"PC1\"):3,(\"S2\",\"PC2\"):2,(\"S2\",\"PC3\"):4,(\"S2\",\"PC4\"):1,(\"S2\",\"PC5\"):5,(\"S2\",\"PC6\"):6,\n    (\"S3\",\"PC1\"):6,(\"S3\",\"PC2\"):6,(\"S3\",\"PC3\"):6,(\"S3\",\"PC4\"):6,(\"S3\",\"PC5\"):1,(\"S3\",\"PC6\"):2,\n    (\"S4\",\"PC1\"):1,(\"S4\",\"PC2\"):3,(\"S4\",\"PC3\"):2,(\"S4\",\"PC4\"):4,(\"S4\",\"PC5\"):5,(\"S4\",\"PC6\"):6,\n    (\"S5\",\"PC1\"):2,(\"S5\",\"PC2\"):1,(\"S5\",\"PC3\"):3,(\"S5\",\"PC4\"):2,(\"S5\",\"PC5\"):4,(\"S5\",\"PC6\"):5,\n    (\"S6\",\"PC1\"):3,(\"S6\",\"PC2\"):2,(\"S6\",\"PC3\"):1,(\"S6\",\"PC4\"):2,(\"S6\",\"PC5\"):3,(\"S6\",\"PC6\"):4,\n}\n\nm = pyo.ConcreteModel(\"LabSeating\")\nm.S = pyo.Set(initialize=students)\nm.P = pyo.Set(initialize=pcs)\nm.x = pyo.Var(m.S, m.P, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(cost[s,p]*m.x[s,p] for s in m.S for p in m.P),\n    sense=pyo.minimize\n)\n\n@m.Constraint(m.S)\ndef one_pc(mm, s):\n    return sum(mm.x[s,p] for p in mm.P) == 1\n\n@m.Constraint(m.P)\ndef one_student(mm, p):\n    return sum(mm.x[s,p] for s in mm.S) \u003c= 1\n\nm.s3_rule = pyo.Constraint(\n    expr=m.x[\"S3\",\"PC5\"] + m.x[\"S3\",\"PC6\"] == 1\n)\n\nadjacent = [(\"PC1\",\"PC2\"), (\"PC3\",\"PC4\"), (\"PC5\",\"PC6\")]\nm.adj = pyo.ConstraintList()\nfor (p, q) in adjacent:\n    m.adj.add(m.x[\"S1\",p] + m.x[\"S2\",q] \u003c= 1)\n    m.adj.add(m.x[\"S1\",q] + m.x[\"S2\",p] \u003c= 1)\n\nSOLVER.solve(m)\nprint(\"Assignments:\")\nfor s in m.S:\n    for p in m.P:\n        if pyo.value(m.x[s,p]) \u003e 0.5:\n            print(f\"  {s} -\u003e {p}\")",
+                      "explanation":  "Two MILP constraint patterns appear here. The S3 rule (x[S3,PC5]+x[S3,PC6]==1) forces S3 into exactly one of two specific PCs by combining with the global one_pc constraint. The adjacency rules use the key MILP technique for mutual exclusion: if two binary variables y1 and y2 cannot both be 1, write y1+y2\u003c=1. For each adjacent pair (p,q) and each direction, this prevents S1 and S2 from simultaneously occupying the adjacent seats. pyo.ConstraintList allows adding these constraints programmatically in a loop.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Example 2 - Lab Seating Assignment (s3_rule and adjacency ConstraintList)",
+                                        "originalLabSolution":  "m.s3_rule = pyo.Constraint(expr=m.x[\u0027S3\u0027,\u0027PC5\u0027]+m.x[\u0027S3\u0027,\u0027PC6\u0027]==1)\nm.adj.add(m.x[\u0027S1\u0027,p]+m.x[\u0027S2\u0027,q]\u003c=1)",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t18",
+                      "title":  "Multi-Product Setup Costs: Indexed Binary + Continuous",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "binary-variable",
+                                       "fixed-cost",
+                                       "indexed-MILP",
+                                       "setup-cost"
+                                   ],
+                      "estimatedMinutes":  30,
+                      "problem":  "A manufacturer can produce 4 products. Each has a fixed setup cost (if produced at all), a variable profit per unit, and a max capacity. Decide which products to produce and how many units to maximize net profit (variable profit minus setup costs). Use indexed binary (y) and continuous (x) variables.",
+                      "formulation":  {
+                                          "variables":  "$y_i \\in \\{0,1\\}$: produce product $i$; $x_i \\ge 0$: units of $i$.",
+                                          "objective":  "$\\max \\sum_i (profit_i \\cdot x_i - setup_i \\cdot y_i)$",
+                                          "constraints":  "$x_i \\le cap_i \\cdot y_i \\;\\forall i$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nproducts = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\"]\nprofit = {\"Alpha\": 12, \"Beta\": 18, \"Gamma\": 9,  \"Delta\": 22}\nsetup  = {\"Alpha\": 400,\"Beta\": 600,\"Gamma\": 250,\"Delta\": 900}\ncap    = {\"Alpha\": 80, \"Beta\": 60, \"Gamma\": 120,\"Delta\": 50}\n\nm = pyo.ConcreteModel(\"MultiSetup\")\n\n# COMPLETE THIS MODEL\n# y[i] binary, x[i] continuous\n# Link: x[i] \u003c= cap[i]*y[i]\n# Objective: sum(profit[i]*x[i] - setup[i]*y[i])\n\nSOLVER.solve(m)\nfor p in m.P:\n    if pyo.value(m.y[p]) \u003e 0.5:\n        print(f\"{p}: {pyo.value(m.x[p]):.0f} units (setup cost ${setup[p]})\")\nprint(\"Net profit: $\", round(pyo.value(m.obj), 2))",
+                      "tips":  [
+                                   "Both y and x must be indexed on the same set m.P.",
+                                   "Link: x[i] \u003c= cap[i]*y[i] forces x[i]=0 when product is not produced.",
+                                   "Objective subtracts setup costs from variable profit â€” setup is a sunk cost when y=1."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "m.P = pyo.Set. m.y = pyo.Var(m.P, domain=pyo.Binary). m.x = pyo.Var(m.P, domain=pyo.NonNegativeReals). One indexed link constraint. Objective has two terms per product."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Link: @m.Constraint(m.P) def link(mm,i): return mm.x[i] \u003c= mm.cap[i]*mm.y[i]. Obj: sum(mm.profit[i]*mm.x[i] - mm.setup[i]*mm.y[i])."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Three Params (profit, setup, cap); two Vars (y Binary, x NonNegativeReals); one @m.Constraint(m.P); one objective."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Follow the warehouse pattern from lab7-t11: Params + indexed Binary y + continuous x + link constraint."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nproducts = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\"]\nprofit = {\"Alpha\": 12, \"Beta\": 18, \"Gamma\": 9,  \"Delta\": 22}\nsetup  = {\"Alpha\": 400,\"Beta\": 600,\"Gamma\": 250,\"Delta\": 900}\ncap    = {\"Alpha\": 80, \"Beta\": 60, \"Gamma\": 120,\"Delta\": 50}\n\nm = pyo.ConcreteModel(\"MultiSetup\")\nm.P      = pyo.Set(initialize=products)\nm.profit = pyo.Param(m.P, initialize=profit)\nm.setup  = pyo.Param(m.P, initialize=setup)\nm.cap    = pyo.Param(m.P, initialize=cap)\n\nm.y = pyo.Var(m.P, domain=pyo.Binary)\nm.x = pyo.Var(m.P, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.maximize)\ndef obj(mm):\n    return sum(mm.profit[i]*mm.x[i] - mm.setup[i]*mm.y[i] for i in mm.P)\n\n@m.Constraint(m.P)\ndef link(mm, i):\n    return mm.x[i] \u003c= mm.cap[i] * mm.y[i]\n\nSOLVER.solve(m)\nfor p in m.P:\n    if pyo.value(m.y[p]) \u003e 0.5:\n        print(f\"{p}: {pyo.value(m.x[p]):.0f} units (setup cost ${setup[p]})\")\nprint(\"Net profit: $\", round(pyo.value(m.obj), 2))",
+                      "explanation":  "This is the canonical fixed-cost MILP structure. For each product, the binary y[i] controls whether the setup is paid and whether production is allowed. The link x[i] \u003c= cap[i]*y[i] ensures no production without paying setup. The objective subtracts setup costs from variable profit. Products with high profit/setup ratios and high capacity will be selected first. Delta ($22/unit, 50 units max = $1100 variable, -$900 setup = $200 net) versus Gamma ($9/unit, 120 units = $1080 variable, -$250 setup = $830 net) â€” the solver picks optimally by solving the MILP.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Task 3 - Fixed + Variable Cost pattern generalized to indexed multi-product MILP",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t19",
+                      "title":  "Debug: Assignment Model with Wrong Equality",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "debugging",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "binary-variable",
+                                       "assignment-problem",
+                                       "debugging",
+                                       "equality-vs-inequality"
+                                   ],
+                      "estimatedMinutes":  16,
+                      "problem":  "The assignment model has **two bugs**: (1) the one-pc-per-student constraint uses `\u003c=` instead of `==` (students may be assigned to 0 PCs), (2) the one-student-per-pc constraint uses `==` instead of `\u003c=` (forces every PC to have exactly one student, which is impossible if there are fewer students than PCs). Fix both.",
+                      "formulation":  {
+                                          "variables":  "$x_{s,p} \\in \\{0,1\\}$.",
+                                          "objective":  "minimize dissatisfaction",
+                                          "constraints":  "$\\sum_p x_{s,p} = 1 \\;\\forall s$; $\\sum_s x_{s,p} \\le 1 \\;\\forall p$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nstudents = [\"S1\",\"S2\",\"S3\"]\npcs = [\"PC1\",\"PC2\",\"PC3\",\"PC4\"]  # 4 PCs, only 3 students\ncost = {\n    (\"S1\",\"PC1\"):3,(\"S1\",\"PC2\"):1,(\"S1\",\"PC3\"):4,(\"S1\",\"PC4\"):2,\n    (\"S2\",\"PC1\"):2,(\"S2\",\"PC2\"):4,(\"S2\",\"PC3\"):1,(\"S2\",\"PC4\"):3,\n    (\"S3\",\"PC1\"):4,(\"S3\",\"PC2\"):2,(\"S3\",\"PC3\"):3,(\"S3\",\"PC4\"):1,\n}\n\nm = pyo.ConcreteModel(\"Assignment\")\nm.S = pyo.Set(initialize=students)\nm.P = pyo.Set(initialize=pcs)\nm.x = pyo.Var(m.S, m.P, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(cost[s,p]*m.x[s,p] for s in m.S for p in m.P),\n    sense=pyo.minimize\n)\n\n@m.Constraint(m.S)\ndef one_pc(mm, s):\n    # BUG 1: \u003c= allows a student to be assigned to 0 PCs\n    return sum(mm.x[s,p] for p in mm.P) \u003c= 1\n\n@m.Constraint(m.P)\ndef one_student(mm, p):\n    # BUG 2: == forces every PC to have exactly 1 student (infeasible: 3 students, 4 PCs)\n    return sum(mm.x[s,p] for s in mm.S) == 1\n\nSOLVER.solve(m)\nfor s in m.S:\n    for p in m.P:\n        if pyo.value(m.x[s,p]) \u003e 0.5:\n            print(f\"{s} -\u003e {p}\")",
+                      "tips":  [
+                                   "one_pc must be == 1: every student must be assigned to exactly one PC.",
+                                   "one_student must be \u003c= 1: each PC has at most one student (can be empty if students \u003c PCs).",
+                                   "When |students| \u003c |PCs|, using == on the PC constraint makes the problem infeasible."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Bug 1: \u003c= 1 allows the solver to assign students to 0 PCs (cost=0, always feasible). Bug 2: == 1 on PC side forces all 4 PCs to be filled with 3 students â€” impossible."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Fix 1: one_pc == 1. Fix 2: one_student \u003c= 1."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "one_pc: return sum(...) == 1. one_student: return sum(...) \u003c= 1."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Line 25: == 1. Line 31: \u003c= 1."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nstudents = [\"S1\",\"S2\",\"S3\"]\npcs = [\"PC1\",\"PC2\",\"PC3\",\"PC4\"]\ncost = {\n    (\"S1\",\"PC1\"):3,(\"S1\",\"PC2\"):1,(\"S1\",\"PC3\"):4,(\"S1\",\"PC4\"):2,\n    (\"S2\",\"PC1\"):2,(\"S2\",\"PC2\"):4,(\"S2\",\"PC3\"):1,(\"S2\",\"PC4\"):3,\n    (\"S3\",\"PC1\"):4,(\"S3\",\"PC2\"):2,(\"S3\",\"PC3\"):3,(\"S3\",\"PC4\"):1,\n}\n\nm = pyo.ConcreteModel(\"Assignment\")\nm.S = pyo.Set(initialize=students)\nm.P = pyo.Set(initialize=pcs)\nm.x = pyo.Var(m.S, m.P, domain=pyo.Binary)\n\nm.obj = pyo.Objective(\n    expr=sum(cost[s,p]*m.x[s,p] for s in m.S for p in m.P),\n    sense=pyo.minimize\n)\n\n@m.Constraint(m.S)\ndef one_pc(mm, s):\n    return sum(mm.x[s,p] for p in mm.P) == 1\n\n@m.Constraint(m.P)\ndef one_student(mm, p):\n    return sum(mm.x[s,p] for s in mm.S) \u003c= 1\n\nSOLVER.solve(m)\nfor s in m.S:\n    for p in m.P:\n        if pyo.value(m.x[s,p]) \u003e 0.5:\n            print(f\"{s} -\u003e {p}\")",
+                      "explanation":  "Bug 1: The student-side constraint must be == 1 (each student is assigned to exactly one PC). Using \u003c= 1 allows assigning 0 PCs, which the minimizer exploits by setting all x=0 (cost=0). Bug 2: The PC-side constraint must be \u003c= 1 because some PCs may remain empty when there are fewer students than PCs. Using == 1 on the PC side requires 4 assignments for 4 PCs, but only 3 students are available â€” making the problem infeasible (solver returns \u0027infeasible\u0027 status). The asymmetry (== for students, \u003c= for PCs) reflects: every student MUST sit somewhere, but not every PC MUST be used.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Example 2 - Lab Seating Assignment (one_pc == 1 vs one_student \u003c= 1 â€” equality direction)",
+                                        "originalLabSolution":  "one_pc: == 1; one_student: \u003c= 1",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t20",
+                      "title":  "Choosing the Big-M Value: Too Small vs Too Large",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "big-m",
+                                       "MILP-modeling",
+                                       "LP-relaxation",
+                                       "numerical-stability"
+                                   ],
+                      "estimatedMinutes":  8,
+                      "problem":  "You model a constraint `g(x) \u003c= M*(1-y)` where M is a Big-M constant. The true maximum feasible value of g(x) is 500. You choose M=100. What goes wrong?",
+                      "formulation":  {
+                                          "variables":  "$y \\in \\{0,1\\}$; $g(x)$: some linear expression with max value 500.",
+                                          "objective":  "N/A",
+                                          "constraints":  "$g(x) \\le M(1-y)$.",
+                                          "sense":  "N/A"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "M=100 cuts off feasible solutions: when y=0, the constraint becomes g(x)\u003c=100, but feasible g(x) can reach 500 â€” so valid solutions are incorrectly excluded.",
+                                                   "M=100 makes the LP relaxation tighter, which speeds up branch-and-bound with no downside.",
+                                                   "M=100 is too large, creating numerical instability in the solver.",
+                                                   "The Big-M value does not affect feasibility â€” it only affects the objective value."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "When y=0, the Big-M constraint becomes g(x) \u003c= M. If M is smaller than the true maximum of g(x), feasible solutions where y=0 and g(x)\u003eM are incorrectly excluded. M must be at least as large as the maximum possible value of g(x) to avoid cutting off feasible solutions."
+                               },
+                      "tips":  [
+                                   "Big-M must be large enough to be non-binding when y=0: M \u003e= max possible g(x).",
+                                   "Too small M: cuts off feasible solutions (infeasibility or wrong optimum).",
+                                   "Too large M: weakens LP relaxation (solver is slower but still correct)."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "When y=0, the constraint is g(x) \u003c= M. If the true max of g(x) exceeds M, some feasible points are cut off."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Need M \u003e= max{g(x) : x feasible}. Here max=500, M=100 â€” constraint is binding even when y=0, excluding g(x) in (100,500]."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "A correct M for this problem would be M=500 or slightly larger. Choosing M=1000 is safe but weaker LP relaxation."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Option 1: M too small cuts off feasible solutions."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. M=100 is too small â€” it incorrectly restricts g(x) to at most 100 even when y=0, excluding feasible solutions where g(x) is between 100 and 500.",
+                      "explanation":  "The Big-M technique relies on M being large enough to make the constraint non-binding when the binary switch is off. For g(x) \u003c= M*(1-y): when y=1, the RHS is 0, enforcing g(x)\u003c=0 (the intended restriction); when y=0, the RHS is M, which should be large enough to not bind â€” requiring M \u003e= max feasible g(x). Choosing M too small (here 100 \u003c 500) cuts off valid solutions. Choosing M too large (say 10^6) is always safe but weakens the LP relaxation, making branch-and-bound slower. The ideal M is the tightest valid upper bound on g(x).",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Tasks 1-3 - Big-M constraint pattern (M value selection and consequences)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t21",
+                      "title":  "Fixed-Charge Transportation: Binary Route Activation",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "binary-variable",
+                                       "fixed-cost",
+                                       "transportation",
+                                       "two-index-MILP"
+                                   ],
+                      "estimatedMinutes":  28,
+                      "problem":  "A fixed-charge transportation model ships from 2 warehouses to 3 customers. Each route (w,c) has a fixed activation cost (if any units are sent) and a variable cost per unit. Fill in the three blanks to declare the binary activation variable, the link constraint, and the objective.",
+                      "formulation":  {
+                                          "variables":  "$y_{w,c} \\in \\{0,1\\}$: activate route; $x_{w,c} \\ge 0$: units shipped.",
+                                          "objective":  "$\\min \\sum_{w,c} (fixed_{w,c} \\cdot y_{w,c} + var_{w,c} \\cdot x_{w,c})$",
+                                          "constraints":  "$x_{w,c} \\le M \\cdot y_{w,c}$; $\\sum_w x_{w,c} \\ge demand_c$; $\\sum_c x_{w,c} \\le supply_w$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nwarehouses = [\"W1\", \"W2\"]\ncustomers  = [\"C1\", \"C2\", \"C3\"]\nsupply  = {\"W1\": 300, \"W2\": 400}\ndemand  = {\"C1\": 150, \"C2\": 200, \"C3\": 250}\nfixed   = {(\"W1\",\"C1\"): 200, (\"W1\",\"C2\"): 150, (\"W1\",\"C3\"): 180,\n           (\"W2\",\"C1\"): 160, (\"W2\",\"C2\"): 190, (\"W2\",\"C3\"): 140}\nvar     = {(\"W1\",\"C1\"): 4,   (\"W1\",\"C2\"): 6,   (\"W1\",\"C3\"): 5,\n           (\"W2\",\"C1\"): 5,   (\"W2\",\"C2\"): 3,   (\"W2\",\"C3\"): 4}\nM = 400  # Big-M: max units on any route\n\nm = pyo.ConcreteModel(\"FixedChargeTransport\")\nm.W  = pyo.Set(initialize=warehouses)\nm.C  = pyo.Set(initialize=customers)\nm.WC = pyo.Set(initialize=m.W * m.C)\n\nm.x = pyo.Var(m.WC, domain=pyo.NonNegativeReals)\nm.y = pyo.Var(___, domain=pyo.Binary)  # BLANK_1: index on same cross-product set\n\n@m.Objective(sense=pyo.minimize)\ndef obj(mm):\n    return ___  # BLANK_2: sum of fixed*y + var*x over all routes\n\n@m.Constraint(m.WC)\ndef link(mm, w, c):\n    return mm.x[w,c] \u003c= M * ___  # BLANK_3: activate route (w,c)\n\n@m.Constraint(m.C)\ndef demand_con(mm, c):\n    return sum(mm.x[w,c] for w in mm.W) \u003e= demand[c]\n\n@m.Constraint(m.W)\ndef supply_con(mm, w):\n    return sum(mm.x[w,c] for c in mm.C) \u003c= supply[w]\n\nSOLVER.solve(m)\nprint(\"Total cost:\", round(pyo.value(m.obj), 2))\nfor w,c in m.WC:\n    if pyo.value(m.x[w,c]) \u003e 0.01:\n        print(f\"  {w}-\u003e{c}: {pyo.value(m.x[w,c]):.0f} units\")",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Index set for binary route-activation variable y",
+                                         "answer":  "m.WC",
+                                         "acceptable":  [
+                                                            "m.WC",
+                                                            "m.W, m.C"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Objective: sum of fixed activation + variable shipping costs",
+                                         "answer":  "sum(fixed[w,c]*mm.y[w,c] + var[w,c]*mm.x[w,c] for w,c in mm.WC)",
+                                         "acceptable":  [
+                                                            "sum(fixed[w,c]*mm.y[w,c] + var[w,c]*mm.x[w,c] for w,c in mm.WC)",
+                                                            "sum(fixed[w,c]*mm.y[w,c] + var[w,c]*mm.x[w,c] for (w,c) in mm.WC)"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "Binary route activation variable in link constraint",
+                                         "answer":  "mm.y[w,c]",
+                                         "acceptable":  [
+                                                            "mm.y[w,c]",
+                                                            "mm.y[w, c]"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "y is indexed on the same cross-product set m.WC as x.",
+                                   "The link constraint x[w,c] \u003c= M*y[w,c] forces x=0 when the route is not activated.",
+                                   "The objective adds fixed route cost (paid once if route is open) plus variable shipping cost."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "BLANK_1: y needs the same WC set as x. BLANK_2: two-part cost â€” fixed*y per route + var*x per unit. BLANK_3: the binary variable for that specific route."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "BLANK_1=m.WC. BLANK_2=sum(fixed[w,c]*mm.y[w,c]+var[w,c]*mm.x[w,c] for w,c in mm.WC). BLANK_3=mm.y[w,c]."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "m.y = pyo.Var(m.WC, domain=pyo.Binary). Link: mm.x[w,c] \u003c= M*mm.y[w,c]."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1=m.WC; BLANK_2=sum(fixed[w,c]*mm.y[w,c]+var[w,c]*mm.x[w,c] for w,c in mm.WC); BLANK_3=mm.y[w,c]."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nwarehouses = [\"W1\", \"W2\"]\ncustomers  = [\"C1\", \"C2\", \"C3\"]\nsupply  = {\"W1\": 300, \"W2\": 400}\ndemand  = {\"C1\": 150, \"C2\": 200, \"C3\": 250}\nfixed   = {(\"W1\",\"C1\"): 200, (\"W1\",\"C2\"): 150, (\"W1\",\"C3\"): 180,\n           (\"W2\",\"C1\"): 160, (\"W2\",\"C2\"): 190, (\"W2\",\"C3\"): 140}\nvar     = {(\"W1\",\"C1\"): 4,   (\"W1\",\"C2\"): 6,   (\"W1\",\"C3\"): 5,\n           (\"W2\",\"C1\"): 5,   (\"W2\",\"C2\"): 3,   (\"W2\",\"C3\"): 4}\nM = 400\n\nm = pyo.ConcreteModel(\"FixedChargeTransport\")\nm.W  = pyo.Set(initialize=warehouses)\nm.C  = pyo.Set(initialize=customers)\nm.WC = pyo.Set(initialize=m.W * m.C)\n\nm.x = pyo.Var(m.WC, domain=pyo.NonNegativeReals)\nm.y = pyo.Var(m.WC, domain=pyo.Binary)\n\n@m.Objective(sense=pyo.minimize)\ndef obj(mm):\n    return sum(fixed[w,c]*mm.y[w,c] + var[w,c]*mm.x[w,c] for w,c in mm.WC)\n\n@m.Constraint(m.WC)\ndef link(mm, w, c):\n    return mm.x[w,c] \u003c= M * mm.y[w,c]\n\n@m.Constraint(m.C)\ndef demand_con(mm, c):\n    return sum(mm.x[w,c] for w in mm.W) \u003e= demand[c]\n\n@m.Constraint(m.W)\ndef supply_con(mm, w):\n    return sum(mm.x[w,c] for c in mm.C) \u003c= supply[w]\n\nSOLVER.solve(m)\nprint(\"Total cost:\", round(pyo.value(m.obj), 2))\nfor w,c in m.WC:\n    if pyo.value(m.x[w,c]) \u003e 0.01:\n        print(f\"  {w}-\u003e{c}: {pyo.value(m.x[w,c]):.0f} units\")",
+                      "explanation":  "Fixed-charge transportation combines the two-index LP structure (Lab 6) with fixed-cost binary activation (Lab 7). Each route has a binary y[w,c] (pay fixed cost to open it) and continuous x[w,c] (ship units). The link x[w,c] \u003c= M*y[w,c] closes the route when y=0. M should be at least the maximum possible flow on any route â€” here 400 (max supply). The solver decides which routes to open, trading off the fixed activation fee against the per-unit shipping savings.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, fixed-cost activation pattern (Tasks 1-3) combined with Lab 6 transportation structure",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t22",
+                      "title":  "Diet Problem with Integer Servings",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "pyo.NonNegativeIntegers",
+                                       "integer-LP",
+                                       "diet-problem"
+                                   ],
+                      "estimatedMinutes":  20,
+                      "problem":  "A student plans meals from 5 food items. Each serving is indivisible (whole units only). Minimize total cost while meeting daily nutritional minimums: protein \u003e= 50g, carbs \u003e= 200g, calories \u003e= 2000. Data given as dicts.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\in \\mathbb{Z}_{\\ge 0}$: servings of food $i$.",
+                                          "objective":  "$\\min \\sum_i cost_i \\cdot x_i$",
+                                          "constraints":  "$\\sum_i protein_i \\cdot x_i \\ge 50$; $\\sum_i carbs_i \\cdot x_i \\ge 200$; $\\sum_i cal_i \\cdot x_i \\ge 2000$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nfoods = [\"Rice\", \"Chicken\", \"Eggs\", \"Beans\", \"Bread\"]\ncost    = {\"Rice\": 0.5,  \"Chicken\": 2.0, \"Eggs\": 0.3, \"Beans\": 0.8, \"Bread\": 0.4}\nprotein = {\"Rice\": 3,    \"Chicken\": 25,  \"Eggs\": 6,   \"Beans\": 8,   \"Bread\": 4}\ncarbs   = {\"Rice\": 45,   \"Chicken\": 0,   \"Eggs\": 1,   \"Beans\": 20,  \"Bread\": 30}\ncal     = {\"Rice\": 200,  \"Chicken\": 165, \"Eggs\": 78,  \"Beans\": 130, \"Bread\": 120}\n\nm = pyo.ConcreteModel(\"DietProblem\")\n\n# COMPLETE THIS MODEL\n# Integer servings, minimize cost, meet protein/carbs/calorie minimums\n\nSOLVER.solve(m)\nfor f in m.F:\n    v = int(pyo.value(m.x[f]))\n    if v \u003e 0:\n        print(f\"{f}: {v} serving(s), cost=${cost[f]*v:.2f}\")\nprint(\"Total cost: $\", round(pyo.value(m.obj), 2))",
+                      "tips":  [
+                                   "Use pyo.NonNegativeIntegers for indivisible servings.",
+                                   "Three \u003e= constraints: one per nutrient.",
+                                   "Access pyo.value(m.x[f]) and int() it for clean integer output."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Integer diet: m.F = Set, m.x = Var(m.F, pyo.NonNegativeIntegers), minimize cost, three nutrient lower bounds."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Protein: sum(protein[f]*x[f]) \u003e= 50. Carbs: sum(carbs*x) \u003e= 200. Cal: sum(cal*x) \u003e= 2000."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "@m.Constraint() def prot(mm): return sum(protein[f]*mm.x[f] for f in mm.F) \u003e= 50."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Three @m.Constraint() functions for protein, carbs, calories with \u003e= bounds. domain=pyo.NonNegativeIntegers."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nfoods = [\"Rice\", \"Chicken\", \"Eggs\", \"Beans\", \"Bread\"]\ncost    = {\"Rice\": 0.5,  \"Chicken\": 2.0, \"Eggs\": 0.3, \"Beans\": 0.8, \"Bread\": 0.4}\nprotein = {\"Rice\": 3,    \"Chicken\": 25,  \"Eggs\": 6,   \"Beans\": 8,   \"Bread\": 4}\ncarbs   = {\"Rice\": 45,   \"Chicken\": 0,   \"Eggs\": 1,   \"Beans\": 20,  \"Bread\": 30}\ncal     = {\"Rice\": 200,  \"Chicken\": 165, \"Eggs\": 78,  \"Beans\": 130, \"Bread\": 120}\n\nm = pyo.ConcreteModel(\"DietProblem\")\nm.F = pyo.Set(initialize=foods)\nm.x = pyo.Var(m.F, domain=pyo.NonNegativeIntegers)\n\n@m.Objective(sense=pyo.minimize)\ndef obj(mm):\n    return sum(cost[f] * mm.x[f] for f in mm.F)\n\n@m.Constraint()\ndef prot(mm):\n    return sum(protein[f] * mm.x[f] for f in mm.F) \u003e= 50\n\n@m.Constraint()\ndef carbs_con(mm):\n    return sum(carbs[f] * mm.x[f] for f in mm.F) \u003e= 200\n\n@m.Constraint()\ndef cal_con(mm):\n    return sum(cal[f] * mm.x[f] for f in mm.F) \u003e= 2000\n\nSOLVER.solve(m)\nfor f in m.F:\n    v = int(pyo.value(m.x[f]))\n    if v \u003e 0:\n        print(f\"{f}: {v} serving(s), cost=${cost[f]*v:.2f}\")\nprint(\"Total cost: $\", round(pyo.value(m.obj), 2))",
+                      "explanation":  "The diet problem is a classic LP that becomes an ILP when servings must be whole numbers. With pyo.NonNegativeIntegers, the solver cannot split servings (e.g., 1.7 eggs). The three \u003e= constraints enforce nutritional minimums simultaneously â€” the solver may need to over-satisfy one nutrient to hit another. Rice is cheap (â‚¬0.50) and high-carb/calorie, so the solution likely uses many Rice servings, supplemented by Eggs (cheap protein at â‚¬0.30/6g) and possibly Chicken for the protein minimum.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Example 1 - Microchip Production (pyo.NonNegativeIntegers pattern generalized to diet problem)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t23",
+                      "title":  "Debug: Either-Or with Wrong Complement Expression",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "debugging",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "either-or",
+                                       "binary-variable",
+                                       "debugging",
+                                       "complement"
+                                   ],
+                      "estimatedMinutes":  15,
+                      "problem":  "An either-or model chooses between Option A (y=0) and Option B (y=1). It has **two bugs**: (1) the time constraint uses `y` instead of `(1-y)` for Option A\u0027s time, (2) the objective uses `+` to combine benefit terms instead of selecting between them. Fix both.",
+                      "formulation":  {
+                                          "variables":  "$y \\in \\{0,1\\}$: 0=Option A, 1=Option B.",
+                                          "objective":  "$\\max\\; 8(1-y) + (-6)y = \\max\\; 8 - 14y$",
+                                          "constraints":  "$2(1-y) + 4y \\le 4$ (time limit).",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"EveningChoice\")\n\ntime_A, cost_A, benefit_A = 2, 0, 8\ntime_B, cost_B, benefit_B = 4, 20, 14\ntime_limit = 4\n\nm.y = pyo.Var(domain=pyo.Binary)\n\n# BUG 1: should be time_A*(1-y) + time_B*y\n#         but written as time_A*y + time_B*y (both use y)\nm.time_con = pyo.Constraint(\n    expr=time_A * m.y + time_B * m.y \u003c= time_limit\n)\n\n# BUG 2: should be (benefit_A-cost_A)*(1-y) + (benefit_B-cost_B)*y\n#         but written with + instead of selecting via (1-y) and y\nm.obj = pyo.Objective(\n    expr=(benefit_A - cost_A) + (benefit_B - cost_B),\n    sense=pyo.maximize\n)\n\nSOLVER.solve(m)\nchosen = \"B\" if pyo.value(m.y) \u003e 0.5 else \"A\"\nprint(f\"Choice: Option {chosen}, net value={pyo.value(m.obj):.1f}\")",
+                      "tips":  [
+                                   "Option A\u0027s time uses (1-y): when y=0, contributes time_A; when y=1, contributes 0.",
+                                   "Objective must weight each option\u0027s net value by its indicator: A_net*(1-y) + B_net*y.",
+                                   "The constant expression `(benefit_A-cost_A) + (benefit_B-cost_B)` has no y â€” it\u0027s always the same value regardless of the binary choice."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Bug 1: time_A*y + time_B*y = (time_A+time_B)*y â€” doesn\u0027t represent Option A when y=0. Need time_A*(1-y)+time_B*y. Bug 2: constant expression has no y at all â€” can\u0027t optimize a constant."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Fix 1: time_A*(1-m.y)+time_B*m.y \u003c= time_limit. Fix 2: (8-0)*(1-m.y)+(14-20)*m.y."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "time_con: time_A*(1-m.y)+time_B*m.y \u003c= time_limit. obj: (benefit_A-cost_A)*(1-m.y)+(benefit_B-cost_B)*m.y."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "time_A*(1-m.y)+time_B*m.y; (benefit_A-cost_A)*(1-m.y)+(benefit_B-cost_B)*m.y."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"EveningChoice\")\n\ntime_A, cost_A, benefit_A = 2, 0, 8\ntime_B, cost_B, benefit_B = 4, 20, 14\ntime_limit = 4\n\nm.y = pyo.Var(domain=pyo.Binary)\n\nm.time_con = pyo.Constraint(\n    expr=time_A * (1 - m.y) + time_B * m.y \u003c= time_limit\n)\n\nm.obj = pyo.Objective(\n    expr=(benefit_A - cost_A) * (1 - m.y) + (benefit_B - cost_B) * m.y,\n    sense=pyo.maximize\n)\n\nSOLVER.solve(m)\nchosen = \"B\" if pyo.value(m.y) \u003e 0.5 else \"A\"\nprint(f\"Choice: Option {chosen}, net value={pyo.value(m.obj):.1f}\")",
+                      "explanation":  "Bug 1: time_A*y + time_B*y = (time_A+time_B)*y which is 0 when y=0 (no time cost for either option?!) and 6 when y=1 (sum of both times). The correct form time_A*(1-y)+time_B*y gives time_A when y=0 (Option A) and time_B when y=1 (Option B). Bug 2: A constant expression `8 + (-6) = 2` is the same regardless of y â€” the optimizer has nothing to optimize and may return any y value. The correct form (8)*(1-y)+(-6)*y lets the optimizer choose y=0 (net value 8) or y=1 (net value -6), and will correctly choose y=0.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Task 4 - Either-Or Constraint (debugging the complement and weighted objective patterns)",
+                                        "originalLabSolution":  "time_A*(1-m.y)+time_B*m.y \u003c= time_limit\n(benefit_A-cost_A)*(1-m.y)+(benefit_B-cost_B)*m.y",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab7-t24",
+                      "title":  "NonNegativeIntegers vs Binary: When to Use Which",
+                      "lab":  "lab7",
+                      "labTitle":  "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+                      "topic":  "mixed-integer-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "pyo.NonNegativeIntegers",
+                                       "pyo.Binary",
+                                       "domain-selection",
+                                       "MILP"
+                                   ],
+                      "estimatedMinutes":  6,
+                      "problem":  "You are modeling two decisions: (A) how many boxes to ship (0, 1, 2, ... up to 50), (B) whether to open a warehouse (yes or no). Which Pyomo domains should you use?",
+                      "formulation":  {
+                                          "variables":  "boxes shipped; warehouse open/closed.",
+                                          "objective":  "N/A",
+                                          "constraints":  "N/A",
+                                          "sense":  "N/A"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "A: pyo.NonNegativeIntegers with bounds=(0,50); B: pyo.Binary â€” boxes need a counted integer, warehouse needs a yes/no switch.",
+                                                   "A: pyo.Binary; B: pyo.NonNegativeIntegers â€” use binary for countable quantities and integers for switches.",
+                                                   "Both: pyo.Binary â€” all MILP variables should be binary.",
+                                                   "Both: pyo.NonNegativeIntegers â€” integers can represent both counts and yes/no (0 or 1)."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "pyo.NonNegativeIntegers is for countable quantities (0,1,2,...). pyo.Binary is for yes/no decisions restricted to {0,1}. While NonNegativeIntegers with bounds (0,1) is technically equivalent to Binary, pyo.Binary is the idiomatic choice for switch decisions. Mixing them up (option B) would allow boxes to be only 0 or 1 (not 2, 3, ...) and warehouse to be any non-negative integer."
+                               },
+                      "tips":  [
+                                   "Use pyo.Binary for decisions that are yes/no, open/closed, selected/not-selected.",
+                                   "Use pyo.NonNegativeIntegers for quantities that must be whole numbers but can exceed 1.",
+                                   "Add bounds=(0, max_value) to cap NonNegativeIntegers variables."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Boxes: can be 0, 1, 2, ..., 50 â†’ integer count. Warehouse: only 0 or 1 â†’ binary switch."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "x_boxes âˆˆ Z, 0 \u003c= x_boxes \u003c= 50. y_warehouse âˆˆ {0, 1}."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "m.boxes = pyo.Var(bounds=(0,50), domain=pyo.NonNegativeIntegers). m.open = pyo.Var(domain=pyo.Binary)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "Option 1 is correct."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. pyo.NonNegativeIntegers for box counts (can be 0..50); pyo.Binary for the warehouse open/close switch (only 0 or 1).",
+                      "explanation":  "The choice of integer domain reflects the semantics of the decision. pyo.Binary is specifically for variables that encode a choice between two states â€” it\u0027s self-documenting and slightly more efficient for the solver. pyo.NonNegativeIntegers handles any non-negative whole number. Option D (both NonNegativeIntegers) is technically correct but non-idiomatic â€” binary decisions should use pyo.Binary for clarity. Option C (both Binary) is wrong because boxes can take values 2, 3, ..., 50, which Binary prohibits. In Pyomo: m.boxes = pyo.Var(bounds=(0,50), domain=pyo.NonNegativeIntegers); m.open = pyo.Var(domain=pyo.Binary).",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 7, Examples 1-3 â€” domain selection: pyo.NonNegativeIntegers (microchips) vs pyo.Binary (activation/assignment)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  }
+              ]
+}

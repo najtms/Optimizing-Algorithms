@@ -1,0 +1,86 @@
+{
+  "id": "lab3-t10",
+  "title": "Indexed Production Model with Sets",
+  "lab": "lab3",
+  "labTitle": "Modeling and Solving Problems With Pyomo",
+  "topic": "linear-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "hard",
+  "concepts": [
+    "pyomo-sets",
+    "indexed-variable",
+    "pyomo-param",
+    "linear-constraint"
+  ],
+  "estimatedMinutes": 25,
+  "problem": "A factory makes three products **{A, B, C}** on a single machine. Per-unit profit: A=€12, B=€18, C=€10. Machine hours per unit: A=2, B=4, C=1. Available machine hours: **200**. Market caps (max units per product): A=40, B=30, C=80. Use Pyomo **Sets and Params** to build an indexed model and maximize total profit.",
+  "formulation": {
+    "variables": "$x_i \\ge 0,\\; i \\in \\{A, B, C\\}$, integer.",
+    "objective": "$\\max\\; \\sum_{i} \\text{profit}_i \\cdot x_i$",
+    "constraints": "$\\sum_{i} \\text{hours}_i \\cdot x_i \\le 200$; $\\; x_i \\le \\text{cap}_i \\; \\forall i$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Factory Products\")\n\nPRODUCTS = [\"A\", \"B\", \"C\"]\nPROFIT  = {\"A\": 12, \"B\": 18, \"C\": 10}\nHOURS   = {\"A\": 2,  \"B\": 4,  \"C\": 1}\nCAP     = {\"A\": 40, \"B\": 30, \"C\": 80}\n\nmodel.I      = pyo.Set(initialize=PRODUCTS)\nmodel.profit = pyo.Param(model.I, initialize=___)  # BLANK_1: which dict?\nmodel.hours  = pyo.Param(model.I, initialize=HOURS)\nmodel.cap    = pyo.Param(model.I, initialize=CAP)\n\nmodel.x = pyo.Var(model.I, domain=pyo.NonNegativeIntegers)\n\n@model.Objective(sense=pyo.maximize)\ndef total_profit(m):\n    return sum(m.profit[i] * m.x[i] for i in ___)  # BLANK_2: which set?\n\n@model.Constraint()\ndef machine(m):\n    return sum(m.hours[i] * m.x[i] for i in m.I) <= 200\n\n@model.Constraint(model.I)\ndef market_cap(m, i):\n    return m.x[i] <= ___   # BLANK_3: per-product cap param\n\nSOLVER.solve(model)\nfor i in model.I:\n    print(i, model.x[i]())",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Initializer dict for the profit Param",
+      "answer": "PROFIT",
+      "acceptable": [
+        "PROFIT"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Set to iterate over in the objective sum",
+      "answer": "m.I",
+      "acceptable": [
+        "m.I",
+        "model.I"
+      ]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "Per-product market cap parameter",
+      "answer": "m.cap[i]",
+      "acceptable": [
+        "m.cap[i]",
+        "model.cap[i]"
+      ]
+    }
+  ],
+  "tips": [
+    "pyo.Param(model.I, initialize=dict) maps each index to its value from the dictionary.",
+    "Indexed constraints use @model.Constraint(model.I) and receive the index i as a second argument.",
+    "sum(...) over m.I is the Pythonic way to write the mathematical Sigma notation."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "The model uses a Set so the same code scales to any number of products. Three things need filling: the profit Param initializer, the sum's iterator, and the per-product bound lookup."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Objective: Σ profit[i]*x[i] over I. Machine: Σ hours[i]*x[i] <= 200. Cap: x[i] <= cap[i] for each i."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "pyo.Param(model.I, initialize=PROFIT) maps keys A/B/C to values. The sum iterates over m.I. The indexed constraint parameter is m.cap[i]."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "BLANK_1 = PROFIT, BLANK_2 = m.I, BLANK_3 = m.cap[i]."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Factory Products\")\n\nPRODUCTS = [\"A\", \"B\", \"C\"]\nPROFIT  = {\"A\": 12, \"B\": 18, \"C\": 10}\nHOURS   = {\"A\": 2,  \"B\": 4,  \"C\": 1}\nCAP     = {\"A\": 40, \"B\": 30, \"C\": 80}\n\nmodel.I      = pyo.Set(initialize=PRODUCTS)\nmodel.profit = pyo.Param(model.I, initialize=PROFIT)\nmodel.hours  = pyo.Param(model.I, initialize=HOURS)\nmodel.cap    = pyo.Param(model.I, initialize=CAP)\n\nmodel.x = pyo.Var(model.I, domain=pyo.NonNegativeIntegers)\n\n@model.Objective(sense=pyo.maximize)\ndef total_profit(m):\n    return sum(m.profit[i] * m.x[i] for i in m.I)\n\n@model.Constraint()\ndef machine(m):\n    return sum(m.hours[i] * m.x[i] for i in m.I) <= 200\n\n@model.Constraint(model.I)\ndef market_cap(m, i):\n    return m.x[i] <= m.cap[i]\n\nSOLVER.solve(model)\nfor i in model.I:\n    print(i, model.x[i]())",
+  "explanation": "Indexed sets and parameters let a single model structure scale to any number of products. pyo.Set stores the product names; pyo.Param(model.I, initialize=dict) maps each product to its data value. pyo.Var(model.I, ...) creates one variable per product. The indexed constraint @model.Constraint(model.I) is automatically replicated for each product index i, and m.cap[i] retrieves the correct bound for each. The Python generator sum(...) translates directly to the mathematical Sigma notation. This pattern — Set, Param, Var all indexed together — is the backbone of large-scale Pyomo models.",
+  "professor": {
+    "originalLabReference": "Lab 3, Example 2 - Multi-product allocation using pyo.Set and pyo.Param (indexed models section of the lab notebook)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

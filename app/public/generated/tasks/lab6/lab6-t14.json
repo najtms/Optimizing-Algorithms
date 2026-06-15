@@ -1,0 +1,46 @@
+{
+  "id": "lab6-t14",
+  "title": "pyo.Param vs Python Dict in a Pyomo Model",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "theory-quiz",
+  "difficulty": "easy",
+  "concepts": ["pyo.Param", "data-storage", "model-structure", "best-practices"],
+  "estimatedMinutes": 5,
+  "problem": "You need to store revenue data for 5 courses in your Pyomo model. Which of the following is the preferred approach and why?",
+  "formulation": {
+    "variables": "N/A",
+    "objective": "N/A",
+    "constraints": "N/A",
+    "sense": "N/A"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "Use pyo.Param(m.COURSES, initialize=data['revenue'].to_dict()) — stores data inside the model with consistent access, enabling sensitivity analysis and dual reporting.",
+      "Use a plain Python dict revenue = data['revenue'].to_dict() — simpler and avoids Pyomo overhead.",
+      "Hard-code revenue values as Python variables revenue_Python=300, revenue_DataSci=500, etc.",
+      "Store them in a global list revenues=[300,500,250,800] and access by index."
+    ],
+    "answer": 0,
+    "rationale": "pyo.Param integrates the data into the model object, enabling Pyomo features like sensitivity analysis, model introspection, and consistent pyo.value() access. Plain Python dicts and variables work for small models but break model encapsulation and don't support Pyomo's reporting tools."
+  },
+  "tips": [
+    "pyo.Param makes data part of the model — readable by Pyomo's reporting and analysis tools.",
+    "Sensitivity analysis via m.dual or parametric LP requires data to be in Params, not external dicts."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "The question is about model encapsulation. pyo.Param integrates data into the model; a plain dict lives outside it."},
+    {"level": 2, "type": "mathematical", "text": "Pyomo's sensitivity analysis and dual extraction work on model components. External dicts are invisible to these tools."},
+    {"level": 3, "type": "pyomo", "text": "m.revenue = pyo.Param(m.COURSES, initialize=...) lets you do m.dual, model.pprint(), and re-solve with modified params easily."},
+    {"level": 4, "type": "almost-complete", "text": "Option 1 (pyo.Param) is correct."}
+  ],
+  "solution": "Correct answer: option 1. pyo.Param integrates data into the Pyomo model, enabling consistent access, sensitivity analysis, and model introspection.",
+  "explanation": "Using pyo.Param to store data inside a Pyomo model is best practice for three reasons: (1) consistency — all data and decision variables are accessed the same way via pyo.value(); (2) model portability — the model object is self-contained, so it can be passed to functions or serialized without carrying external state; (3) Pyomo tooling — features like m.pprint(), sensitivity analysis, and Suffix-based dual extraction all work on model components, not external dicts. Plain dicts are fine for prototyping but become a liability as models grow.",
+  "professor": {
+    "originalLabReference": "Lab 6, Introduction section - pyo.Param vs Python dict best practices",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

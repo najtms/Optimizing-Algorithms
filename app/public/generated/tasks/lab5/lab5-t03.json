@@ -1,0 +1,91 @@
+{
+  "id": "lab5-t03",
+  "title": "Mobile App A/B Testing: Dual Constraints",
+  "lab": "lab5",
+  "labTitle": "Linear Duality, Linear Optimization Solution Methods",
+  "topic": "duality",
+  "type": "fill-in-blank",
+  "difficulty": "medium",
+  "concepts": ["dual-problem", "dual-constraints", "primal-dual", "linear-duality"],
+  "estimatedMinutes": 15,
+  "problem": "Primal: $\\max\\; 30x_1 + 20x_2$ (Action A/B units) subject to $4x_1 + 2x_2 \\le 120$ (dev-hours) and $200x_1 + 300x_2 \\le 9000$ (budget), $x_1, x_2 \\ge 0$.\n\nDual: $\\min\\; 120\\lambda_1 + 9000\\lambda_2$ subject to $A^T\\lambda \\ge c$, $\\lambda_1, \\lambda_2 \\ge 0$. Fill in the dual constraint expressions.",
+  "formulation": {
+    "variables": "$\\lambda_1 \\ge 0$ (dev-hours); $\\lambda_2 \\ge 0$ (budget).",
+    "objective": "$\\min\\; 120\\lambda_1 + 9000\\lambda_2$",
+    "constraints": "$4\\lambda_1 + 200\\lambda_2 \\ge 30$ (for $x_1$); $\\; 2\\lambda_1 + 300\\lambda_2 \\ge 20$ (for $x_2$).",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"App AB Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)   # dev-hours dual\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)   # budget dual\n\nm.obj = pyo.Objective(expr=120*m.l1 + 9000*m.l2, sense=pyo.minimize)\n\n# Dual constraint for x1: coefficients of x1 in each primal constraint are (4, 200)\n# Primal obj coefficient of x1 is 30\nm.c1 = pyo.Constraint(expr=___ * m.l1 + ___ * m.l2 >= ___)   # BLANK_1, _2, _3\n\n# Dual constraint for x2: coefficients of x2 in primal are (2, 300); obj coeff = 20\nm.c2 = pyo.Constraint(expr=___ * m.l1 + ___ * m.l2 >= ___)   # BLANK_4, _5, _6\n\nSOLVER.solve(m)\nprint(pyo.value(m.l1), pyo.value(m.l2), pyo.value(m.obj))",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Coefficient of l1 in c1 (x1's coefficient in dev-hours constraint)",
+      "answer": "4",
+      "acceptable": ["4", "4.0"]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Coefficient of l2 in c1 (x1's coefficient in budget constraint)",
+      "answer": "200",
+      "acceptable": ["200", "200.0"]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "RHS of c1 (primal objective coefficient of x1)",
+      "answer": "30",
+      "acceptable": ["30", "30.0"]
+    },
+    {
+      "id": "BLANK_4",
+      "label": "Coefficient of l1 in c2 (x2's coefficient in dev-hours constraint)",
+      "answer": "2",
+      "acceptable": ["2", "2.0"]
+    },
+    {
+      "id": "BLANK_5",
+      "label": "Coefficient of l2 in c2 (x2's coefficient in budget constraint)",
+      "answer": "300",
+      "acceptable": ["300", "300.0"]
+    },
+    {
+      "id": "BLANK_6",
+      "label": "RHS of c2 (primal objective coefficient of x2)",
+      "answer": "20",
+      "acceptable": ["20", "20.0"]
+    }
+  ],
+  "tips": [
+    "Each dual constraint corresponds to one primal variable.",
+    "The coefficients of lambda in a dual constraint come from that variable's column in the primal A matrix.",
+    "The RHS of each dual constraint is the primal objective coefficient for that variable."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "For x1: look at x1's column in A. It appears with coefficient 4 in dev-hours and 200 in budget. The dual constraint is 4*l1 + 200*l2 >= 30."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "A^T column for x1 = (4, 200); A^T column for x2 = (2, 300). c = (30, 20)."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "c1: 4*m.l1 + 200*m.l2 >= 30; c2: 2*m.l1 + 300*m.l2 >= 20."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "BLANK_1=4, BLANK_2=200, BLANK_3=30, BLANK_4=2, BLANK_5=300, BLANK_6=20."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"App AB Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)\n\nm.obj = pyo.Objective(expr=120*m.l1 + 9000*m.l2, sense=pyo.minimize)\n\nm.c1 = pyo.Constraint(expr=4*m.l1 + 200*m.l2 >= 30)\nm.c2 = pyo.Constraint(expr=2*m.l1 + 300*m.l2 >= 20)\n\nSOLVER.solve(m)\nprint(pyo.value(m.l1), pyo.value(m.l2), pyo.value(m.obj))",
+  "explanation": "Each dual constraint corresponds to one primal decision variable. The dual constraint for x_j states that the weighted sum of dual variables (weighted by x_j's coefficients in each primal constraint) must be >= the primal objective coefficient of x_j. Formally, for x1: (A column 1)^T * lambda >= c_1, giving 4*l1 + 200*l2 >= 30. The dual variable l1 represents the marginal value of one extra developer-hour, and l2 the marginal value of one extra budget dollar.",
+  "professor": {
+    "originalLabReference": "Lab 5, Task 3 - Mobile App A/B Testing Budget (dual constraints derivation)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

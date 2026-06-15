@@ -1,0 +1,76 @@
+{
+  "id": "lab7-t01",
+  "title": "Food Truck Activation (Discontinuous Variable)",
+  "lab": "lab7",
+  "labTitle": "Mixed Integer Linear Optimization Formulation, Modeling Techniques",
+  "topic": "mixed-integer-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "easy",
+  "concepts": [
+    "binary-variable",
+    "indicator-constraint",
+    "big-m"
+  ],
+  "estimatedMinutes": 14,
+  "problem": "A food truck can either **stay closed for the day** (serve 0 meals) or, **if it opens**, it must serve **between 20 and 90 meals** (below 20 is not worth the staffing). Each meal nets €4. Model the decision so that meals served, $x$, is **either 0 or in [20, 90]**, and maximize net profit. Use a binary 'open' variable $z$.",
+  "formulation": {
+    "variables": "$z \\in \\{0,1\\}$ (1 = open); $x \\ge 0$ meals served.",
+    "objective": "$\\max\\; 4x$",
+    "constraints": "$20z \\le x \\le 90z$ (so $x=0$ when $z=0$; $20 \\le x \\le 90$ when $z=1$).",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Food Truck Activation\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.z = pyo.Var(domain=___)            # BLANK_1: open/closed switch\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    return 4 * mm.x\n\n@m.Constraint()\ndef lower(mm):\n    return ___ <= mm.x               # BLANK_2: lower link (20 * z)\n\n@m.Constraint()\ndef upper(mm):\n    return mm.x <= 90 * mm.z\n\nSOLVER.solve(m)",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Domain of the open/closed switch",
+      "answer": "pyo.Binary",
+      "acceptable": [
+        "pyo.Binary",
+        "Binary"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Lower link expression",
+      "answer": "20 * mm.z",
+      "acceptable": [
+        "20 * mm.z",
+        "20*mm.z"
+      ]
+    }
+  ],
+  "tips": [
+    "A binary variable models a yes/no switch.",
+    "When z = 0 both links force x to 0; when z = 1 they impose 20 <= x <= 90."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Tie the continuous quantity to an on/off decision: nothing happens unless the switch is on."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "20z <= x <= 90z. At z=0 this gives 0 <= x <= 0; at z=1 it gives 20 <= x <= 90."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Declare z with domain=pyo.Binary and write the lower link as 20 * mm.z <= mm.x."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "BLANK_1 = pyo.Binary, BLANK_2 = 20 * mm.z."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Food Truck Activation\")\n\nm.x = pyo.Var(domain=pyo.NonNegativeReals)\nm.z = pyo.Var(domain=pyo.Binary)\n\n@m.Objective(sense=pyo.maximize)\ndef profit(mm):\n    return 4 * mm.x\n\n@m.Constraint()\ndef lower(mm):\n    return 20 * mm.z <= mm.x\n\n@m.Constraint()\ndef upper(mm):\n    return mm.x <= 90 * mm.z\n\nSOLVER.solve(m)",
+  "explanation": "A 'discontinuous' (semi-continuous) variable must be exactly zero or fall within an active range. The binary z encodes the open/closed decision, and the two linking constraints 20z <= x <= 90z couple it to x: with z=0 both collapse to x=0, and with z=1 they reproduce the operating band [20, 90]. This on/off linking is the foundational MILP modeling pattern that Big-M, fixed-cost, and either-or constraints all build on.",
+  "professor": {
+    "originalLabReference": "Lab 7, Task 1 - Server Activation (Discontinuous Variable), l=5, u=12, revenue=30",
+    "originalLabSolution": "def server_activation():\n    m = pyo.ConcreteModel(\"Server Activation (Discontinuous Variable)\")\n    l = 5; u = 12; revenue = 30\n    m.x = pyo.Var(domain=pyo.NonNegativeReals)\n    m.z = pyo.Var(domain=pyo.Binary)\n    @m.Objective(sense=pyo.maximize)\n    def profit(mm): return revenue * mm.x\n    @m.Constraint()\n    def lower(mm): return l * mm.z <= mm.x\n    @m.Constraint()\n    def upper(mm): return mm.x <= u * mm.z\n    return m",
+    "hasOriginalSolution": true
+  }
+}

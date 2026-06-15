@@ -1,0 +1,47 @@
+{
+  "id": "lab6-t18",
+  "title": "Choosing Constraint Types for Indexed Problems",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "theory-quiz",
+  "difficulty": "hard",
+  "concepts": ["indexed-constraints", "scalar-constraints", "model-structure", "best-practices"],
+  "estimatedMinutes": 8,
+  "problem": "You are modeling a problem with 10 products (set P) and 3 resources (R1, R2, R3). You need: (a) one total-budget constraint, (b) per-product minimum production constraints, (c) per-product-per-resource capacity constraints. Which Pyomo structure is correct for (c)?",
+  "formulation": {
+    "variables": "$x_i \\ge 0$ for $i \\in P$.",
+    "objective": "N/A",
+    "constraints": "(a) scalar; (b) indexed on P; (c) indexed on P×R.",
+    "sense": "N/A"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "@m.Constraint(m.P, m.R) def cap(mm, p, r): return mm.usage[p,r]*mm.x[p] <= mm.capacity[r]  — indexed on cross-product (p, r) with two arguments to the function.",
+      "@m.Constraint(m.P) def cap(mm, p): return mm.usage[p]*mm.x[p] <= mm.capacity  — indexed only on P.",
+      "Three separate @m.Constraint() def cap_R1, cap_R2, cap_R3 — one scalar constraint per resource.",
+      "@m.Constraint(m.R) def cap(mm, r): return sum(mm.x[p] for p in mm.P) <= mm.capacity[r]  — indexed on R only."
+    ],
+    "answer": 0,
+    "rationale": "Per-product-per-resource constraints require indexing over the cross-product (P × R). Pyomo supports this directly: @m.Constraint(m.P, m.R) creates one constraint for each (product, resource) pair, with both p and r as function arguments. The other options either miss the per-product dimension or hard-code the resources."
+  },
+  "tips": [
+    "@m.Constraint(S1, S2) creates constraints indexed over the cross-product of S1 and S2.",
+    "The function receives one argument per index: def f(mm, i, j) for two sets.",
+    "Option D only enforces total capacity per resource, not per-product-per-resource."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Per-product-per-resource means each (product, resource) pair needs its own constraint. Pyomo handles this by passing multiple sets to the decorator."},
+    {"level": 2, "type": "mathematical", "text": "One constraint for every (p, r) in P×R. The function signature receives both p and r."},
+    {"level": 3, "type": "pyomo", "text": "@m.Constraint(m.P, m.R) def cap(mm, p, r): ... creates |P|×|R| = 10×3 = 30 constraints."},
+    {"level": 4, "type": "almost-complete", "text": "Option 1 is correct — pass both sets to the decorator, receive both indices in the function."}
+  ],
+  "solution": "Correct answer: option 1. @m.Constraint(m.P, m.R) with function arguments (mm, p, r) creates one constraint for each (product, resource) pair. Pyomo automatically generates the cross-product and calls the function 30 times (10 products × 3 resources).",
+  "explanation": "Pyomo's @m.Constraint decorator accepts any number of sets, creating constraints over their cross-product. @m.Constraint(m.P, m.R) produces |P|×|R| constraints — one per (product, resource) pair. The function receives one argument for each set in the decorator (after mm). Option B misses the resource dimension — it would only enforce one capacity per product, not per resource. Option C hard-codes the resources, which breaks if resources are added or removed. Option D sums over all products for each resource, which is a different (weaker) constraint that doesn't enforce per-product limits.",
+  "professor": {
+    "originalLabReference": "Lab 6, multi-index constraint pattern — choosing between scalar, single-index, and cross-product indexed constraints",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

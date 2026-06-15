@@ -1,0 +1,76 @@
+{
+  "id": "lab3-t06",
+  "title": "City Bike Rental Fleet Mix",
+  "lab": "lab3",
+  "labTitle": "Modeling and Solving Problems With Pyomo",
+  "topic": "linear-optimization",
+  "type": "fill-in-blank",
+  "difficulty": "medium",
+  "concepts": [
+    "decision-variable",
+    "linear-constraint",
+    "objective-function",
+    "pyomo-expression"
+  ],
+  "estimatedMinutes": 15,
+  "problem": "A city bike-share operator deploys **Regular** and **Electric** bikes. Each Regular bike earns €3/day and requires 0.5 maintenance-hours/day; each Electric earns €7/day and requires 1.5 maintenance-hours/day. The fleet budget allows at most **200 bikes** and the maintenance team can handle **180 hours/day**. A minimum of **30 Electric** bikes must be in the fleet (city contract). Maximize daily revenue.",
+  "formulation": {
+    "variables": "$x_R \\ge 0$: Regular bikes; $x_E \\ge 30$: Electric bikes.",
+    "objective": "$\\max\\; 3x_R + 7x_E$",
+    "constraints": "$x_R + x_E \\le 200$ (fleet); $\\; 0.5x_R + 1.5x_E \\le 180$ (maintenance); $\\; x_E \\ge 30$ (contract); $\\; x_R, x_E \\ge 0$ integer.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"City Bike Fleet\")\n\n# Electric has a minimum of 30 — encode via bounds\nmodel.x_R = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_E = pyo.Var(bounds=___, domain=pyo.Integers)  # BLANK_1: (lower, upper)\n\n@model.Objective(sense=pyo.maximize)\ndef revenue(m):\n    return 3 * m.x_R + 7 * m.x_E\n\n@model.Constraint()\ndef fleet(m):\n    return m.x_R + m.x_E <= 200\n\n@model.Constraint()\ndef maintenance(m):\n    return ___ + 1.5 * m.x_E <= 180   # BLANK_2: Regular maintenance term\n\nSOLVER.solve(model)\nprint(\"Revenue:\", pyo.value(model.revenue))",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Bounds tuple for Electric bikes (min 30, no upper cap)",
+      "answer": "(30, None)",
+      "acceptable": [
+        "(30, None)"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Regular bikes maintenance term",
+      "answer": "0.5 * m.x_R",
+      "acceptable": [
+        "0.5 * m.x_R",
+        "0.5*m.x_R"
+      ]
+    }
+  ],
+  "tips": [
+    "A lower bound (minimum) on a variable is cleanly expressed in bounds=(lower, upper).",
+    "None as the second element means no upper bound."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "The city contract sets a floor on Electric bikes. Should this be a separate constraint or a lower bound on x_E?"
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "x_E >= 30 is equivalent to setting the lower bound in bounds=(30, None). Maintenance: 0.5x_R + 1.5x_E <= 180."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "bounds=(30, None) enforces the minimum; the maintenance expression is 0.5 * m.x_R + 1.5 * m.x_E."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "BLANK_1 = (30, None), BLANK_2 = 0.5 * m.x_R."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"City Bike Fleet\")\n\nmodel.x_R = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_E = pyo.Var(bounds=(30, None), domain=pyo.Integers)\n\n@model.Objective(sense=pyo.maximize)\ndef revenue(m):\n    return 3 * m.x_R + 7 * m.x_E\n\n@model.Constraint()\ndef fleet(m):\n    return m.x_R + m.x_E <= 200\n\n@model.Constraint()\ndef maintenance(m):\n    return 0.5 * m.x_R + 1.5 * m.x_E <= 180\n\nSOLVER.solve(model)\nprint(\"Revenue:\", pyo.value(model.revenue))",
+  "explanation": "A lower bound in bounds=(30, None) is the right tool for x_E >= 30 — it keeps the variable's feasible range clean without adding a separate constraint. The maintenance constraint couples both variables through their time rates. Electric bikes earn more but consume three times the maintenance per bike, so the optimal fleet balances both constraints. Integer domains ensure whole-bike counts.",
+  "professor": {
+    "originalLabReference": "Lab 3, Task 1 - Cafeteria Meal Planning (similar structure: two products, budget + capacity + integer domain)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

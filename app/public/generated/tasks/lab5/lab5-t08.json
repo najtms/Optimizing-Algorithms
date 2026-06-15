@@ -1,0 +1,62 @@
+{
+  "id": "lab5-t08",
+  "title": "Weak Duality and Bounds",
+  "lab": "lab5",
+  "labTitle": "Linear Duality, Linear Optimization Solution Methods",
+  "topic": "duality",
+  "type": "theory-quiz",
+  "difficulty": "medium",
+  "concepts": ["weak-duality", "primal-dual", "linear-duality", "bounds"],
+  "estimatedMinutes": 7,
+  "problem": "A maximization primal LP has a feasible solution with objective value **15,000**. Its dual (minimization) has a feasible solution with objective value **18,000**. What does **Weak Duality** tell you about these values, and what can you conclude about the primal optimal?",
+  "formulation": {
+    "variables": "primal feasible point gives 15,000; dual feasible point gives 18,000.",
+    "objective": "primal max Z ≤ dual min W",
+    "constraints": "(any LP pair)",
+    "sense": "maximize"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "The primal optimal Z* is between 15,000 and 18,000 (inclusive): weak duality guarantees Z* ≤ 18,000.",
+      "The primal optimal must equal exactly 18,000 by strong duality.",
+      "The primal optimal is at least 18,000 because the dual provides a lower bound.",
+      "Weak duality only applies when both problems are unbounded."
+    ],
+    "answer": 0,
+    "rationale": "Weak duality states that for any primal feasible solution with value Z and any dual feasible solution with value W (for a max/min pair), Z <= W. So the primal optimal Z* <= 18,000 (dual value), and Z* >= 15,000 (any primal feasible value). The true optimal is in [15000, 18000]."
+  },
+  "tips": [
+    "Weak duality: any feasible dual value is an upper bound on the primal optimal (for max primal).",
+    "A primal feasible value is a lower bound on the primal optimal."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "Weak duality says every dual feasible solution gives an upper bound on the primal maximum. Every primal feasible solution is a lower bound."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "Z_primal_feasible <= Z*_primal <= W_dual_feasible. So 15000 <= Z* <= 18000."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "Keep searching for better primal solutions (higher Z) or tighter dual solutions (lower W) until Z = W, confirming optimality."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "The answer is option 1: Z* is between 15,000 and 18,000."
+    }
+  ],
+  "solution": "Correct answer: option 1. Weak duality guarantees Z* <= 18,000 (the dual feasible value is an upper bound on the primal). Combined with Z* >= 15,000 (the primal feasible value), the optimal lies in [15,000, 18,000].",
+  "explanation": "Weak duality is the foundational inequality of LP duality: for any feasible primal solution x and any feasible dual solution lambda, c^Tx <= b^T*lambda (for a max/min pair). This means every dual feasible solution provides a valid upper bound on the primal optimal, and every primal feasible solution provides a lower bound. The duality gap (W - Z) narrows as you approach optimality, and reaches zero at the optimum (by strong duality, when both optima exist). This is how branch-and-bound algorithms bound integer programs.",
+  "professor": {
+    "originalLabReference": "Lab 5, Example 1 - BIM dual (the dual gives an upper bound = 17700 on primal optimal)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

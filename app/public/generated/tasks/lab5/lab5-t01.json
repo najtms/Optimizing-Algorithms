@@ -1,0 +1,72 @@
+{
+  "id": "lab5-t01",
+  "title": "Advertising Campaign: Constructing the Dual",
+  "lab": "lab5",
+  "labTitle": "Linear Duality, Linear Optimization Solution Methods",
+  "topic": "duality",
+  "type": "fill-in-blank",
+  "difficulty": "easy",
+  "concepts": ["dual-problem", "dual-variables", "primal-dual", "linear-duality"],
+  "estimatedMinutes": 12,
+  "problem": "A company minimizes advertising cost: $\\min\\; 500x_1 + 900x_2$ subject to $1000x_1 + 2000x_2 \\ge 40000$ (reach) and $3x_1 + 4x_2 \\ge 90$ (engagement), $x_1, x_2 \\ge 0$.\n\nThe dual of a **minimization** LP with $\\ge$ constraints is a **maximization** LP: introduce $\\lambda_1 \\ge 0$ for reach and $\\lambda_2 \\ge 0$ for engagement. The dual objective is $\\max\\; 40000\\lambda_1 + 90\\lambda_2$ and dual constraints ensure $A^T\\lambda \\le c$. Complete the Pyomo dual model.",
+  "formulation": {
+    "variables": "$\\lambda_1, \\lambda_2 \\ge 0$.",
+    "objective": "$\\max\\; 40000\\lambda_1 + 90\\lambda_2$",
+    "constraints": "$1000\\lambda_1 + 3\\lambda_2 \\le 500$; $\\; 2000\\lambda_1 + 4\\lambda_2 \\le 900$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Advertising Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)   # dual var for reach\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)   # dual var for engagement\n\nm.obj = pyo.Objective(\n    expr=___ * m.l1 + ___ * m.l2,   # BLANK_1, BLANK_2: dual objective coefficients (RHS of primal)\n    sense=pyo.maximize\n)\n\n# Dual constraint for x1: 1000*l1 + 3*l2 <= 500\nm.c1 = pyo.Constraint(expr=1000*m.l1 + 3*m.l2 <= ___) # BLANK_3: cost of x1 in primal\nm.c2 = pyo.Constraint(expr=2000*m.l1 + 4*m.l2 <= 900)\n\nSOLVER.solve(m)\nprint(\"l1 =\", pyo.value(m.l1), \"l2 =\", pyo.value(m.l2))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Coefficient of l1 in dual objective (RHS of reach constraint)",
+      "answer": "40000",
+      "acceptable": ["40000", "40000.0"]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Coefficient of l2 in dual objective (RHS of engagement constraint)",
+      "answer": "90",
+      "acceptable": ["90", "90.0"]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "RHS of first dual constraint (cost coefficient of x1 in primal)",
+      "answer": "500",
+      "acceptable": ["500", "500.0"]
+    }
+  ],
+  "tips": [
+    "Dual objective coefficients = RHS of primal constraints (b vector).",
+    "Dual constraint RHS = objective coefficients of the primal (c vector)."
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "conceptual",
+      "text": "For min c^Tx, Ax >= b, x >= 0, the dual is max b^T*lambda, A^T*lambda <= c, lambda >= 0. Match b and c from the primal."
+    },
+    {
+      "level": 2,
+      "type": "mathematical",
+      "text": "b = (40000, 90) → dual objective: 40000*l1 + 90*l2. c = (500, 900) → dual constraint RHS: 500 and 900."
+    },
+    {
+      "level": 3,
+      "type": "pyomo",
+      "text": "expr = 40000*m.l1 + 90*m.l2 for objective; c1 RHS is 500 (cost of one x1 package)."
+    },
+    {
+      "level": 4,
+      "type": "almost-complete",
+      "text": "BLANK_1 = 40000, BLANK_2 = 90, BLANK_3 = 500."
+    }
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nm = pyo.ConcreteModel(\"Advertising Dual\")\n\nm.l1 = pyo.Var(domain=pyo.NonNegativeReals)\nm.l2 = pyo.Var(domain=pyo.NonNegativeReals)\n\nm.obj = pyo.Objective(\n    expr=40000*m.l1 + 90*m.l2,\n    sense=pyo.maximize\n)\n\nm.c1 = pyo.Constraint(expr=1000*m.l1 + 3*m.l2 <= 500)\nm.c2 = pyo.Constraint(expr=2000*m.l1 + 4*m.l2 <= 900)\n\nSOLVER.solve(m)\nprint(\"l1 =\", pyo.value(m.l1), \"l2 =\", pyo.value(m.l2))\nprint(\"Dual obj =\", pyo.value(m.obj))",
+  "explanation": "The dual of min c^Tx, Ax >= b, x >= 0 is max b^T*lambda, A^T*lambda <= c, lambda >= 0. The dual objective coefficients are the primal RHS values (b = [40000, 90]); the dual constraint RHS values are the primal objective coefficients (c = [500, 900]). By strong duality, the dual optimal value equals the primal optimal value. Each dual variable lambda_i represents the marginal cost reduction per unit increase in requirement i.",
+  "professor": {
+    "originalLabReference": "Lab 5, Task 1 - Advertising Campaign Planning (construct dual of minimization LP)",
+    "originalLabSolution": "m.obj = pyo.Objective(expr=40000*m.l1 + 90*m.l2, sense=pyo.maximize)\nm.c1 = pyo.Constraint(expr=1000*m.l1 + 3*m.l2 <= 500)\nm.c2 = pyo.Constraint(expr=2000*m.l1 + 4*m.l2 <= 900)",
+    "hasOriginalSolution": true
+  }
+}

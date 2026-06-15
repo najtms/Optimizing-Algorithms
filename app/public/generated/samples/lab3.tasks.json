@@ -1,0 +1,830 @@
+﻿{
+    "lab":  "lab3",
+    "labTitle":  "Modeling and Solving Problems With Pyomo",
+    "schema":  "../schemas/task.schema.json",
+    "note":  "Phase 2 generated tasks.",
+    "tasks":  [
+                  {
+                      "id":  "lab3-t01",
+                      "title":  "Bakery Daily Production",
+                      "lab":  "lab3",
+                      "labTitle":  "Modeling and Solving Problems With Pyomo",
+                      "topic":  "modeling-basics",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "concrete-model",
+                                       "decision-variable",
+                                       "objective-function",
+                                       "linear-constraint"
+                                   ],
+                      "estimatedMinutes":  10,
+                      "problem":  "A neighborhood bakery prepares **croissants** and **muffins** each morning. Every croissant earns â‚¬4 profit and every muffin earns â‚¬3 profit. A croissant costs â‚¬1.50 in ingredients and a muffin costs â‚¬1.00. The bakery has a daily ingredient budget of **â‚¬90** and the oven can bake at most **50 items per day**. How many croissants and muffins should it bake to **maximize daily profit**?",
+                      "formulation":  {
+                                          "variables":  "$x_c \\ge 0$: number of croissants; $x_m \\ge 0$: number of muffins (whole units).",
+                                          "objective":  "$\\max\\; 4x_c + 3x_m$",
+                                          "constraints":  "$1.5x_c + 1.0x_m \\le 90$ (ingredient budget); $\\; x_c + x_m \\le 50$ (oven capacity); $\\; x_c, x_m \\ge 0$ integer.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Bakery Production\")\n\n# Decision variables: whole numbers of each item\nmodel.x_c = pyo.Var(domain=___)   # BLANK_1\nmodel.x_m = pyo.Var(domain=pyo.NonNegativeIntegers)\n\n@model.Objective(sense=___)        # BLANK_2\ndef profit(m):\n    return 4 * m.x_c + 3 * m.x_m\n\n@model.Constraint()\ndef budget(m):\n    return 1.5 * m.x_c + 1.0 * m.x_m \u003c= ___   # BLANK_3\n\n@model.Constraint()\ndef oven(m):\n    return m.x_c + m.x_m \u003c= 50\n\nSOLVER.solve(model)\nprint(model.x_c(), model.x_m(), pyo.value(model.profit))",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Domain for a whole-unit non-negative variable",
+                                         "answer":  "pyo.NonNegativeIntegers",
+                                         "acceptable":  [
+                                                            "pyo.NonNegativeIntegers",
+                                                            "NonNegativeIntegers"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Optimization sense",
+                                         "answer":  "pyo.maximize",
+                                         "acceptable":  [
+                                                            "pyo.maximize",
+                                                            "maximize"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "Daily ingredient budget",
+                                         "answer":  "90",
+                                         "acceptable":  [
+                                                            "90",
+                                                            "90.0"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "Profit is earned, so we are maximizing.",
+                                   "Items cannot be fractional, so the domain is integer."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "We want as much profit as possible, and we cannot bake half a croissant. What does that say about the sense and the variable domain?"
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "The objective is 4x_c + 3x_m maximized; the budget constraint compares total ingredient cost to the â‚¬90 limit."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Use pyo.NonNegativeIntegers for whole units and sense=pyo.maximize on the Objective decorator."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1 = pyo.NonNegativeIntegers, BLANK_2 = pyo.maximize, BLANK_3 = 90."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Bakery Production\")\n\nmodel.x_c = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_m = pyo.Var(domain=pyo.NonNegativeIntegers)\n\n@model.Objective(sense=pyo.maximize)\ndef profit(m):\n    return 4 * m.x_c + 3 * m.x_m\n\n@model.Constraint()\ndef budget(m):\n    return 1.5 * m.x_c + 1.0 * m.x_m \u003c= 90\n\n@model.Constraint()\ndef oven(m):\n    return m.x_c + m.x_m \u003c= 50\n\nSOLVER.solve(model)\nprint(model.x_c(), model.x_m(), pyo.value(model.profit))",
+                      "explanation":  "The decision variables x_c and x_m are the quantities the bakery controls; they are non-negative integers because you cannot bake a negative or fractional item. The objective sums the per-item profit. The budget constraint caps ingredient spending at â‚¬90, and the oven constraint caps total items at 50. The solver searches all feasible (x_c, x_m) and returns the combination with the highest profit. Muffins use fewer ingredients per unit, so the binding resource determines the mix.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 3, Task 1 - Cafeteria Meal Planning (sandwiches \u0026 salads, budget 60, capacity 20)",
+                                        "originalLabSolution":  "model = pyo.ConcreteModel(\"Cafeteria Meal Planning\")\nmodel.x_S = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_L = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.total_profit = 5 * model.x_S + 7 * model.x_L\nmodel.total_cost = 2 * model.x_S + 3 * model.x_L\n@model.Objective(sense=pyo.maximize)\ndef maximize_profit(m):\n    return m.total_profit\n@model.Constraint()\ndef budget_constraint(m):\n    return m.total_cost \u003c= 60\n@model.Constraint()\ndef capacity_constraint(m):\n    return m.x_S + m.x_L \u003c= 20",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab3-t02",
+                      "title":  "Web Hosting Plan Mix",
+                      "lab":  "lab3",
+                      "labTitle":  "Modeling and Solving Problems With Pyomo",
+                      "topic":  "linear-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "decision-variable",
+                                       "linear-constraint",
+                                       "bounds",
+                                       "pyomo-expression"
+                                   ],
+                      "estimatedMinutes":  12,
+                      "problem":  "A hosting startup runs two subscription tiers on a **single server**: **Basic** and **Pro**. Each Basic account consumes 1 CPU core and 2 GB RAM and earns â‚¬20/month. Each Pro account consumes 3 CPU cores and 5 GB RAM and earns â‚¬50/month. The server has **60 CPU cores** and **100 GB RAM**. How many accounts of each tier should be hosted to **maximize monthly revenue**?",
+                      "formulation":  {
+                                          "variables":  "$x_B \\ge 0$: Basic accounts; $x_P \\ge 0$: Pro accounts.",
+                                          "objective":  "$\\max\\; 20x_B + 50x_P$",
+                                          "constraints":  "$x_B + 3x_P \\le 60$ (CPU); $\\; 2x_B + 5x_P \\le 100$ (RAM); $\\; x_B, x_P \\ge 0$ integer.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Hosting Plan Mix\")\n\nmodel.x_B = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_P = pyo.Var(domain=pyo.NonNegativeIntegers)\n\n# Reusable expressions\nmodel.cpu = ___                        # BLANK_1: total CPU cores used\nmodel.ram = 2 * model.x_B + 5 * model.x_P\nmodel.revenue = 20 * model.x_B + 50 * model.x_P\n\n@model.Objective(sense=pyo.maximize)\ndef obj(m):\n    return m.revenue\n\n@model.Constraint()\ndef cpu_limit(m):\n    return m.cpu \u003c= ___                # BLANK_2\n\n@model.Constraint()\ndef ram_limit(m):\n    return ___ \u003c= 100                  # BLANK_3\n\nSOLVER.solve(model)",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "CPU usage expression",
+                                         "answer":  "1 * model.x_B + 3 * model.x_P",
+                                         "acceptable":  [
+                                                            "1 * model.x_B + 3 * model.x_P",
+                                                            "model.x_B + 3 * model.x_P",
+                                                            "model.x_B + 3*model.x_P"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "CPU capacity",
+                                         "answer":  "60",
+                                         "acceptable":  [
+                                                            "60"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "RAM usage expression",
+                                         "answer":  "m.ram",
+                                         "acceptable":  [
+                                                            "m.ram",
+                                                            "2 * m.x_B + 5 * m.x_P",
+                                                            "2*m.x_B + 5*m.x_P"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "Expressions (cpu, ram, revenue) are formulas, not constraints â€” they only enforce limits when used inside a Constraint.",
+                                   "Each Pro account is more profitable but consumes more of both resources."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Two scarce resources (CPU and RAM) each cap how many accounts fit. Which quantities go on the left-hand side of each limit?"
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "CPU usage = 1*x_B + 3*x_P must be \u003c= 60; RAM usage = 2*x_B + 5*x_P must be \u003c= 100."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Define model.cpu as the CPU expression, then return m.cpu \u003c= 60 in the constraint."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1 = 1 * model.x_B + 3 * model.x_P, BLANK_2 = 60, BLANK_3 = m.ram."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Hosting Plan Mix\")\n\nmodel.x_B = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_P = pyo.Var(domain=pyo.NonNegativeIntegers)\n\nmodel.cpu = 1 * model.x_B + 3 * model.x_P\nmodel.ram = 2 * model.x_B + 5 * model.x_P\nmodel.revenue = 20 * model.x_B + 50 * model.x_P\n\n@model.Objective(sense=pyo.maximize)\ndef obj(m):\n    return m.revenue\n\n@model.Constraint()\ndef cpu_limit(m):\n    return m.cpu \u003c= 60\n\n@model.Constraint()\ndef ram_limit(m):\n    return m.ram \u003c= 100\n\nSOLVER.solve(model)",
+                      "explanation":  "This mirrors the Cloud Server Allocation example: two activities compete for two shared, capacity-limited resources. Expressions for cpu, ram, and revenue keep the model readable and are reused in the objective and constraints. The optimal mix is decided by which resource binds first; the solver maximizes revenue while respecting both the CPU and RAM ceilings.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 3, Example 1 - Cloud Server Allocation (Type A/B VMs, CPU\u003c=40, RAM\u003c=80)",
+                                        "originalLabSolution":  "model = pyo.ConcreteModel(\"Cloud server allocation\")\nmodel.x_A = pyo.Var(bounds=(0, None))\nmodel.x_B = pyo.Var(bounds=(0, None))\nmodel.cpu_usage = 2 * model.x_A + 4 * model.x_B\nmodel.ram_usage = 4 * model.x_A + 8 * model.x_B\nmodel.profit = 30 * model.x_A + 70 * model.x_B\n@model.Objective(sense=pyo.maximize)\ndef maximize_profit(m):\n    return m.profit\n@model.Constraint()\ndef cpu_limit(m):\n    return 2*m.x_A + 4*m.x_B \u003c= 40\n@model.Constraint()\ndef ram_limit(m):\n    return 4*m.x_A + 8*m.x_B \u003c= 80",
+                                        "hasOriginalSolution":  true
+                                    }
+                  },
+                  {
+                      "id":  "lab3-t03",
+                      "title":  "Coffee Roastery Production Planning",
+                      "lab":  "lab3",
+                      "labTitle":  "Modeling and Solving Problems With Pyomo",
+                      "topic":  "linear-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "linear-program",
+                                       "objective-function",
+                                       "linear-constraint",
+                                       "modeling-techniques"
+                                   ],
+                      "estimatedMinutes":  18,
+                      "problem":  "A coffee roastery sells two blends, **House** and **Reserve**. Each kg of House sells for â‚¬18 and each kg of Reserve for â‚¬30. Roasting one kg of House needs 0.5 roaster-hours; Reserve needs 1 roaster-hour. The roaster runs at most **80 hours/week**. Both blends draw on the same green-bean stock: House uses 1.2 kg green beans per kg roasted, Reserve uses 1.0 kg; **600 kg** of green beans are available weekly. Market demand for Reserve is at most **120 kg/week**. **Maximize weekly revenue.** Write the objective and the three constraints.",
+                      "formulation":  {
+                                          "variables":  "$h \\ge 0$: kg of House roasted; $r \\ge 0$: kg of Reserve roasted.",
+                                          "objective":  "Complete this: $\\max\\; \\_\\_\\_$",
+                                          "constraints":  "Roaster: $\\_\\_\\_ \\le 80$; Green beans: $\\_\\_\\_ \\le 600$; Demand: $r \\le \\_\\_\\_$; $h, r \\ge 0$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Coffee Roastery\")\n\nmodel.h = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.r = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.maximize)\ndef revenue(m):\n    return ___                      # complete the objective\n\n@model.Constraint()\ndef roaster_hours(m):\n    return ___                      # roaster time \u003c= 80\n\n@model.Constraint()\ndef green_beans(m):\n    return ___                      # green beans \u003c= 600\n\n@model.Constraint()\ndef reserve_demand(m):\n    return ___                      # reserve demand cap\n\nSOLVER.solve(model)",
+                      "tips":  [
+                                   "Revenue per kg differs from resource use per kg â€” keep the coefficients straight.",
+                                   "Only Reserve has a demand cap; House is uncapped by demand."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Identify what each kg of each blend earns and what each kg consumes of the two shared resources."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Revenue = 18h + 30r. Roaster: 0.5h + 1r \u003c= 80. Beans: 1.2h + 1.0r \u003c= 600. Demand: r \u003c= 120."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Return 18*m.h + 30*m.r for the objective; each constraint returns the linear expression with its \u003c= bound."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "revenue: return 18*m.h + 30*m.r; roaster: return 0.5*m.h + 1*m.r \u003c= 80; beans: return 1.2*m.h + 1.0*m.r \u003c= 600; demand: return m.r \u003c= 120."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Coffee Roastery\")\n\nmodel.h = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.r = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.maximize)\ndef revenue(m):\n    return 18 * m.h + 30 * m.r\n\n@model.Constraint()\ndef roaster_hours(m):\n    return 0.5 * m.h + 1.0 * m.r \u003c= 80\n\n@model.Constraint()\ndef green_beans(m):\n    return 1.2 * m.h + 1.0 * m.r \u003c= 600\n\n@model.Constraint()\ndef reserve_demand(m):\n    return m.r \u003c= 120\n\nSOLVER.solve(model)",
+                      "explanation":  "This is a classic two-product LP. The objective values each blend by its selling price. The roaster-hours and green-bean constraints couple the two products through shared resources, while the demand constraint caps Reserve alone. Because the variables are continuous (kg can be fractional), this is a pure LP; the optimum lies at a vertex where two constraints are tight.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 3, Task 2 - Production Planning with Resource Constraints (Products U \u0026 V, labor A/B, raw material)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab3-t04",
+                      "title":  "Debug: Solar Installer Profit Model",
+                      "lab":  "lab3",
+                      "labTitle":  "Modeling and Solving Problems With Pyomo",
+                      "topic":  "modeling-basics",
+                      "type":  "debugging",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "objective-function",
+                                       "linear-constraint",
+                                       "solver-interface"
+                                   ],
+                      "estimatedMinutes":  15,
+                      "problem":  "A solar installer fits **rooftop** and **carport** systems. Each rooftop install yields â‚¬1,200 profit and uses 3 crew-days; each carport yields â‚¬1,500 and uses 5 crew-days. The crew has **40 crew-days** this month, and at most **10 installs** total can be scheduled. The code below is supposed to **maximize profit** but returns a wrong/empty answer. **Find and fix the three bugs.**",
+                      "formulation":  {
+                                          "variables":  "$x_r \\ge 0$ rooftop installs; $x_c \\ge 0$ carport installs (integers).",
+                                          "objective":  "$\\max\\; 1200x_r + 1500x_c$",
+                                          "constraints":  "$3x_r + 5x_c \\le 40$ (crew-days); $\\; x_r + x_c \\le 10$ (schedule).",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Solar Installer\")\n\nmodel.x_r = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_c = pyo.Var(domain=pyo.NonNegativeIntegers)\n\n# BUG 1: wrong optimization sense\n@model.Objective(sense=pyo.minimize)\ndef profit(m):\n    return 1200 * m.x_r + 1500 * m.x_c\n\n# BUG 2: inequality points the wrong way\n@model.Constraint()\ndef crew(m):\n    return 3 * m.x_r + 5 * m.x_c \u003e= 40\n\n# BUG 3: missing \u0027return\u0027 makes the rule produce None\n@model.Constraint()\ndef schedule(m):\n    m.x_r + m.x_c \u003c= 10\n\nSOLVER.solve(model)\nprint(pyo.value(model.profit))",
+                      "tips":  [
+                                   "Profit should be made as large as possible.",
+                                   "A resource limit is an upper bound (\u003c=).",
+                                   "A constraint rule must return an expression."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Three things are off: the direction of optimization, the direction of a resource limit, and a rule that returns nothing."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "We maximize profit; crew-days are limited so 3x_r + 5x_c \u003c= 40; the schedule rule must express x_r + x_c \u003c= 10."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Change sense=pyo.minimize to sense=pyo.maximize, flip \u003e= to \u003c=, and add the missing return in schedule()."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "sense=pyo.maximize; return 3*m.x_r + 5*m.x_c \u003c= 40; return m.x_r + m.x_c \u003c= 10."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Solar Installer\")\n\nmodel.x_r = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_c = pyo.Var(domain=pyo.NonNegativeIntegers)\n\n@model.Objective(sense=pyo.maximize)\ndef profit(m):\n    return 1200 * m.x_r + 1500 * m.x_c\n\n@model.Constraint()\ndef crew(m):\n    return 3 * m.x_r + 5 * m.x_c \u003c= 40\n\n@model.Constraint()\ndef schedule(m):\n    return m.x_r + m.x_c \u003c= 10\n\nSOLVER.solve(model)\nprint(pyo.value(model.profit))",
+                      "explanation":  "Bug 1: maximizing profit requires sense=pyo.maximize; minimizing drives both variables to zero. Bug 2: crew-days are a budget, so usage must be at most 40 (\u003c=), not at least 40. Bug 3: a Pyomo constraint rule must return its relational expression; without return the rule yields None and the constraint is not built. After all three fixes the model maximizes profit within the crew-day and scheduling limits.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 3, Task 3 - Application Deployment Planning (debugging variant; original was a correct formulation task)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab3-t05",
+                      "title":  "Why Is the Model Unbounded?",
+                      "lab":  "lab3",
+                      "labTitle":  "Modeling and Solving Problems With Pyomo",
+                      "topic":  "modeling-basics",
+                      "type":  "theory-quiz",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "objective-function",
+                                       "linear-constraint",
+                                       "concrete-model"
+                                   ],
+                      "estimatedMinutes":  6,
+                      "problem":  "A student builds a Pyomo model that **maximizes** revenue `30*x_A + 70*x_B` with `x_A, x_B \u003e= 0`, but defines **no other constraints**. When solved, HiGHS reports the problem is **unbounded**. What is the single best explanation?",
+                      "formulation":  {
+                                          "variables":  "$x_A, x_B \\ge 0$.",
+                                          "objective":  "$\\max\\; 30x_A + 70x_B$",
+                                          "constraints":  "(none defined)",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "With no capacity/resource constraints, the variables can grow without limit, so the objective has no finite maximum.",
+                                                   "HiGHS cannot solve maximization problems and must be switched to minimization.",
+                                                   "The model is missing an objective function.",
+                                                   "Non-negativity bounds always make a maximization problem unbounded."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "An objective with only non-negativity and no upper-limiting constraints lets x_A, x_B (and thus revenue) increase indefinitely. The fix is to add the resource constraints (e.g. CPU and RAM limits) that bound the feasible region."
+                               },
+                      "tips":  [
+                                   "\u0027Unbounded\u0027 is different from \u0027infeasible\u0027.",
+                                   "Ask what stops the variables from growing."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "What in a model prevents a maximization objective from increasing forever?"
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Without an upper-bounding constraint, sup(30x_A + 70x_B) over x\u003e=0 is +infinity."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Adding @model.Constraint() rules for the resource limits bounds the feasible region."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "The answer is the first option: no constraints means unbounded growth."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. The objective is unbounded because there are no constraints limiting x_A and x_B; adding the resource (e.g. CPU/RAM) constraints makes the feasible region bounded and yields a finite optimum.",
+                      "explanation":  "An optimization model has three parts: variables, an objective, and constraints. This model has variables and an objective but no limiting constraints, so the solver can push revenue to infinity. \u0027Unbounded\u0027 signals a modeling omission â€” usually a forgotten capacity or budget constraint â€” not a solver error. (Contrast with \u0027infeasible\u0027, which means the constraints contradict each other.)",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 3, Example 1 - Cloud Server Allocation (the notebook stresses that without constraints the solver would increase x_A, x_B infinitely)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab3-t06",
+                      "title":  "City Bike Rental Fleet Mix",
+                      "lab":  "lab3",
+                      "labTitle":  "Modeling and Solving Problems With Pyomo",
+                      "topic":  "linear-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "decision-variable",
+                                       "linear-constraint",
+                                       "objective-function",
+                                       "pyomo-expression"
+                                   ],
+                      "estimatedMinutes":  15,
+                      "problem":  "A city bike-share operator deploys **Regular** and **Electric** bikes. Each Regular bike earns â‚¬3/day and requires 0.5 maintenance-hours/day; each Electric earns â‚¬7/day and requires 1.5 maintenance-hours/day. The fleet budget allows at most **200 bikes** and the maintenance team can handle **180 hours/day**. A minimum of **30 Electric** bikes must be in the fleet (city contract). Maximize daily revenue.",
+                      "formulation":  {
+                                          "variables":  "$x_R \\ge 0$: Regular bikes; $x_E \\ge 30$: Electric bikes.",
+                                          "objective":  "$\\max\\; 3x_R + 7x_E$",
+                                          "constraints":  "$x_R + x_E \\le 200$ (fleet); $\\; 0.5x_R + 1.5x_E \\le 180$ (maintenance); $\\; x_E \\ge 30$ (contract); $\\; x_R, x_E \\ge 0$ integer.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"City Bike Fleet\")\n\n# Electric has a minimum of 30 â€” encode via bounds\nmodel.x_R = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_E = pyo.Var(bounds=___, domain=pyo.Integers)  # BLANK_1: (lower, upper)\n\n@model.Objective(sense=pyo.maximize)\ndef revenue(m):\n    return 3 * m.x_R + 7 * m.x_E\n\n@model.Constraint()\ndef fleet(m):\n    return m.x_R + m.x_E \u003c= 200\n\n@model.Constraint()\ndef maintenance(m):\n    return ___ + 1.5 * m.x_E \u003c= 180   # BLANK_2: Regular maintenance term\n\nSOLVER.solve(model)\nprint(\"Revenue:\", pyo.value(model.revenue))",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Bounds tuple for Electric bikes (min 30, no upper cap)",
+                                         "answer":  "(30, None)",
+                                         "acceptable":  [
+                                                            "(30, None)"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Regular bikes maintenance term",
+                                         "answer":  "0.5 * m.x_R",
+                                         "acceptable":  [
+                                                            "0.5 * m.x_R",
+                                                            "0.5*m.x_R"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "A lower bound (minimum) on a variable is cleanly expressed in bounds=(lower, upper).",
+                                   "None as the second element means no upper bound."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The city contract sets a floor on Electric bikes. Should this be a separate constraint or a lower bound on x_E?"
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "x_E \u003e= 30 is equivalent to setting the lower bound in bounds=(30, None). Maintenance: 0.5x_R + 1.5x_E \u003c= 180."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "bounds=(30, None) enforces the minimum; the maintenance expression is 0.5 * m.x_R + 1.5 * m.x_E."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1 = (30, None), BLANK_2 = 0.5 * m.x_R."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"City Bike Fleet\")\n\nmodel.x_R = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.x_E = pyo.Var(bounds=(30, None), domain=pyo.Integers)\n\n@model.Objective(sense=pyo.maximize)\ndef revenue(m):\n    return 3 * m.x_R + 7 * m.x_E\n\n@model.Constraint()\ndef fleet(m):\n    return m.x_R + m.x_E \u003c= 200\n\n@model.Constraint()\ndef maintenance(m):\n    return 0.5 * m.x_R + 1.5 * m.x_E \u003c= 180\n\nSOLVER.solve(model)\nprint(\"Revenue:\", pyo.value(model.revenue))",
+                      "explanation":  "A lower bound in bounds=(30, None) is the right tool for x_E \u003e= 30 â€” it keeps the variable\u0027s feasible range clean without adding a separate constraint. The maintenance constraint couples both variables through their time rates. Electric bikes earn more but consume three times the maintenance per bike, so the optimal fleet balances both constraints. Integer domains ensure whole-bike counts.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 3, Task 1 - Cafeteria Meal Planning (similar structure: two products, budget + capacity + integer domain)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab3-t07",
+                      "title":  "Renewable Energy Mix",
+                      "lab":  "lab3",
+                      "labTitle":  "Modeling and Solving Problems With Pyomo",
+                      "topic":  "linear-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "linear-program",
+                                       "objective-function",
+                                       "linear-constraint",
+                                       "minimization"
+                                   ],
+                      "estimatedMinutes":  18,
+                      "problem":  "A utility company plans a mix of **Solar** ($s$) and **Wind** ($w$) capacity (in MW). Solar costs â‚¬800k/MW to install and Wind costs â‚¬1,200k/MW. The grid requires at least **500 MW** total. Solar delivers a 30 % capacity factor on average and Wind 40 %, and the utility needs at least **180 MW** of average output. Wind capacity cannot exceed **300 MW** due to land permits. **Minimize total installation cost.** Write the complete Pyomo model.",
+                      "formulation":  {
+                                          "variables":  "$s \\ge 0$: Solar MW; $w \\in [0, 300]$: Wind MW.",
+                                          "objective":  "$\\min\\; 800s + 1200w$",
+                                          "constraints":  "$s + w \\ge 500$ (total capacity); $\\; 0.3s + 0.4w \\ge 180$ (average output); $\\; w \\le 300$ (land permits); $\\; s, w \\ge 0$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Energy Mix\")\n\nmodel.s = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.w = pyo.Var(bounds=(0, 300))\n\n@model.Objective(sense=pyo.minimize)\ndef cost(m):\n    return ___               # COMPLETE: total cost in â‚¬k\n\n@model.Constraint()\ndef total_capacity(m):\n    return ___               # COMPLETE: \u003e= 500 MW total\n\n@model.Constraint()\ndef avg_output(m):\n    return ___               # COMPLETE: \u003e= 180 MW average output\n\nSOLVER.solve(model)\nprint(\"s =\", model.s(), \"w =\", model.w())\nprint(\"Cost (â‚¬k):\", pyo.value(model.cost))",
+                      "tips":  [
+                                   "A \u003e= constraint is valid in Pyomo â€” you do not need to flip it.",
+                                   "Wind\u0027s upper land permit cap is most naturally a bound=(0, 300).",
+                                   "This is minimization, so sense=pyo.minimize."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "This is a cost minimization with lower bounds on supply requirements. Each constraint is a floor on some quantity."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Cost = 800s + 1200w. Constraints: s + w \u003e= 500; 0.3s + 0.4w \u003e= 180. Wind bound already set via bounds=(0, 300)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Return 800*m.s + 1200*m.w for cost. total_capacity: return m.s + m.w \u003e= 500; avg_output: return 0.3*m.s + 0.4*m.w \u003e= 180."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "cost: return 800*m.s + 1200*m.w; total_capacity: return m.s + m.w \u003e= 500; avg_output: return 0.3*m.s + 0.4*m.w \u003e= 180."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Energy Mix\")\n\nmodel.s = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.w = pyo.Var(bounds=(0, 300))\n\n@model.Objective(sense=pyo.minimize)\ndef cost(m):\n    return 800 * m.s + 1200 * m.w\n\n@model.Constraint()\ndef total_capacity(m):\n    return m.s + m.w \u003e= 500\n\n@model.Constraint()\ndef avg_output(m):\n    return 0.3 * m.s + 0.4 * m.w \u003e= 180\n\nSOLVER.solve(model)\nprint(\"s =\", model.s(), \"w =\", model.w())\nprint(\"Cost (â‚¬k):\", pyo.value(model.cost))",
+                      "explanation":  "Cost minimization with \u003e= resource requirements is the mirror of the revenue-maximization problems seen earlier. Pyomo accepts \u003e= in constraints natively. Wind is capped by land permits via bounds=(0, 300); capacity and average output are shared lower bounds. The optimizer will favor the cheaper option (Solar at â‚¬800k/MW) while meeting both output floors. The capacity factor (30 %/40 %) distinguishes nameplate MW from actual expected output, making output the tighter constraint.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 3, Task 2 - Production Planning with Resource Constraints (minimization variant with \u003e= constraints)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab3-t08",
+                      "title":  "Debug: Food Truck Daily Menu",
+                      "lab":  "lab3",
+                      "labTitle":  "Modeling and Solving Problems With Pyomo",
+                      "topic":  "modeling-basics",
+                      "type":  "debugging",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "objective-function",
+                                       "linear-constraint",
+                                       "solver-interface",
+                                       "modeling-techniques"
+                                   ],
+                      "estimatedMinutes":  20,
+                      "problem":  "A food truck sells **Tacos** ($t$) and **Burritos** ($b$) each day. Each taco earns â‚¬4 profit and uses 0.1 prep-hours; each burrito earns â‚¬7 profit and uses 0.3 prep-hours. The truck has **12 prep-hours** per day, can serve at most **80 items**, and must prepare at least **10 burritos** (pre-orders). The code tries to **maximize profit** but has **three bugs**. Find and fix them.",
+                      "formulation":  {
+                                          "variables":  "$t \\ge 0$: tacos; $b \\ge 10$: burritos (integers).",
+                                          "objective":  "$\\max\\; 4t + 7b$",
+                                          "constraints":  "$0.1t + 0.3b \\le 12$ (prep-hours); $\\; t + b \\le 80$ (capacity); $\\; b \\ge 10$ (pre-orders).",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Food Truck\")\n\nmodel.t = pyo.Var(domain=pyo.NonNegativeIntegers)\n# BUG 1: lower bound should be 10, not 0\nmodel.b = pyo.Var(bounds=(0, None), domain=pyo.Integers)\n\n@model.Objective(sense=pyo.maximize)\ndef profit(m):\n    return 4 * m.t + 7 * m.b\n\n# BUG 2: prep-hours coefficient for tacos is wrong (should be 0.1, not 1.0)\n@model.Constraint()\ndef prep(m):\n    return 1.0 * m.t + 0.3 * m.b \u003c= 12\n\n@model.Constraint()\ndef capacity(m):\n    return m.t + m.b \u003c= 80\n\n# BUG 3: print runs before solve, so values are undefined\nprint(\"Profit:\", pyo.value(model.profit))\nSOLVER.solve(model)",
+                      "tips":  [
+                                   "Check each variable\u0027s bounds against the problem statement.",
+                                   "Coefficients in constraints must match the problem data exactly.",
+                                   "Always call SOLVER.solve(model) before reading any values."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Three things are wrong: one variable ignores its minimum quantity, one constraint has the wrong coefficient, and the print/solve order is reversed."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "b \u003e= 10 must be enforced; prep-hours per taco is 0.1, not 1.0; profit must be read after SOLVER.solve(model)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Use bounds=(10, None) for b; change 1.0 to 0.1 in the prep constraint; move the print line after SOLVER.solve(model)."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "model.b = pyo.Var(bounds=(10, None), ...); prep: return 0.1*m.t + 0.3*m.b \u003c= 12; SOLVER.solve(model) then print(...)."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Food Truck\")\n\nmodel.t = pyo.Var(domain=pyo.NonNegativeIntegers)\nmodel.b = pyo.Var(bounds=(10, None), domain=pyo.Integers)\n\n@model.Objective(sense=pyo.maximize)\ndef profit(m):\n    return 4 * m.t + 7 * m.b\n\n@model.Constraint()\ndef prep(m):\n    return 0.1 * m.t + 0.3 * m.b \u003c= 12\n\n@model.Constraint()\ndef capacity(m):\n    return m.t + m.b \u003c= 80\n\nSOLVER.solve(model)\nprint(\"Profit:\", pyo.value(model.profit))",
+                      "explanation":  "Bug 1: bounds=(0, None) ignores the 10-burrito pre-order minimum; correcting to bounds=(10, None) enforces it. Bug 2: tacos take 0.1 prep-hours, not 1.0 â€” the wrong coefficient makes tacos appear ten times more expensive in time, completely distorting the optimal mix. Bug 3: pyo.value() reads current variable values, which are undefined before the solve; the print must come after SOLVER.solve(model). All three bugs together produce an incorrect or error-prone result.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 3, Task 3 - Application Deployment Planning (debugging variant, similar three-bug pattern)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab3-t09",
+                      "title":  "Reading the Solver Status: Infeasible",
+                      "lab":  "lab3",
+                      "labTitle":  "Modeling and Solving Problems With Pyomo",
+                      "topic":  "modeling-basics",
+                      "type":  "theory-quiz",
+                      "difficulty":  "easy",
+                      "concepts":  [
+                                       "solver-interface",
+                                       "concrete-model",
+                                       "linear-constraint"
+                                   ],
+                      "estimatedMinutes":  5,
+                      "problem":  "A student adds two constraints to their Pyomo model:\n\n```python\n@model.Constraint()\ndef c1(m): return m.x \u003e= 10\n\n@model.Constraint()\ndef c2(m): return m.x \u003c= 5\n```\n\nWhen solved, HiGHS reports the problem is **infeasible**. Which explanation is correct?",
+                      "formulation":  {
+                                          "variables":  "$x$.",
+                                          "objective":  "(any objective)",
+                                          "constraints":  "$x \\ge 10$ and $x \\le 5$ simultaneously.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "The two constraints require x \u003e= 10 and x \u003c= 5 at the same time, which no value of x can satisfy.",
+                                                   "Infeasible means the objective has no finite minimum â€” the solver can improve it indefinitely.",
+                                                   "The solver ran out of memory and could not find a solution.",
+                                                   "The problem is infeasible because no objective function was defined."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "The constraints x \u003e= 10 and x \u003c= 5 create an empty feasible region â€” there is no value of x that satisfies both simultaneously. This is the definition of an infeasible LP."
+                               },
+                      "tips":  [
+                                   "\u0027Infeasible\u0027 means the constraint set has no solution â€” the feasible region is empty.",
+                                   "\u0027Unbounded\u0027 means the objective can improve without limit â€” a completely different issue."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "What range of values can x take while satisfying both constraints at the same time?"
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "x \u003e= 10 AND x \u003c= 5 is empty: no number is simultaneously \u003e= 10 and \u003c= 5."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "The solver returns \u0027infeasible\u0027 when the feasible region is empty â€” the constraints contradict each other."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "The answer is option 1: contradictory constraints produce an empty feasible region."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. The constraints x \u003e= 10 and x \u003c= 5 cannot hold simultaneously, so the feasible region is empty and the solver correctly reports infeasibility.",
+                      "explanation":  "An infeasible model has constraints that cannot all be satisfied at once. Here, x must be both \u003e= 10 and \u003c= 5, which is impossible. Common causes include contradictory resource floors/ceilings, typos in coefficients, or conflicting requirements. Infeasibility is distinct from unboundedness (no finite optimum) â€” both are modeling errors, but they arise differently and require different fixes.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 3, Example 1 - Cloud Server Allocation (the lab discusses infeasible vs unbounded solver statuses)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab3-t10",
+                      "title":  "Indexed Production Model with Sets",
+                      "lab":  "lab3",
+                      "labTitle":  "Modeling and Solving Problems With Pyomo",
+                      "topic":  "linear-optimization",
+                      "type":  "fill-in-blank",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "pyomo-sets",
+                                       "indexed-variable",
+                                       "pyomo-param",
+                                       "linear-constraint"
+                                   ],
+                      "estimatedMinutes":  25,
+                      "problem":  "A factory makes three products **{A, B, C}** on a single machine. Per-unit profit: A=â‚¬12, B=â‚¬18, C=â‚¬10. Machine hours per unit: A=2, B=4, C=1. Available machine hours: **200**. Market caps (max units per product): A=40, B=30, C=80. Use Pyomo **Sets and Params** to build an indexed model and maximize total profit.",
+                      "formulation":  {
+                                          "variables":  "$x_i \\ge 0,\\; i \\in \\{A, B, C\\}$, integer.",
+                                          "objective":  "$\\max\\; \\sum_{i} \\text{profit}_i \\cdot x_i$",
+                                          "constraints":  "$\\sum_{i} \\text{hours}_i \\cdot x_i \\le 200$; $\\; x_i \\le \\text{cap}_i \\; \\forall i$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Factory Products\")\n\nPRODUCTS = [\"A\", \"B\", \"C\"]\nPROFIT  = {\"A\": 12, \"B\": 18, \"C\": 10}\nHOURS   = {\"A\": 2,  \"B\": 4,  \"C\": 1}\nCAP     = {\"A\": 40, \"B\": 30, \"C\": 80}\n\nmodel.I      = pyo.Set(initialize=PRODUCTS)\nmodel.profit = pyo.Param(model.I, initialize=___)  # BLANK_1: which dict?\nmodel.hours  = pyo.Param(model.I, initialize=HOURS)\nmodel.cap    = pyo.Param(model.I, initialize=CAP)\n\nmodel.x = pyo.Var(model.I, domain=pyo.NonNegativeIntegers)\n\n@model.Objective(sense=pyo.maximize)\ndef total_profit(m):\n    return sum(m.profit[i] * m.x[i] for i in ___)  # BLANK_2: which set?\n\n@model.Constraint()\ndef machine(m):\n    return sum(m.hours[i] * m.x[i] for i in m.I) \u003c= 200\n\n@model.Constraint(model.I)\ndef market_cap(m, i):\n    return m.x[i] \u003c= ___   # BLANK_3: per-product cap param\n\nSOLVER.solve(model)\nfor i in model.I:\n    print(i, model.x[i]())",
+                      "blanks":  [
+                                     {
+                                         "id":  "BLANK_1",
+                                         "label":  "Initializer dict for the profit Param",
+                                         "answer":  "PROFIT",
+                                         "acceptable":  [
+                                                            "PROFIT"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_2",
+                                         "label":  "Set to iterate over in the objective sum",
+                                         "answer":  "m.I",
+                                         "acceptable":  [
+                                                            "m.I",
+                                                            "model.I"
+                                                        ]
+                                     },
+                                     {
+                                         "id":  "BLANK_3",
+                                         "label":  "Per-product market cap parameter",
+                                         "answer":  "m.cap[i]",
+                                         "acceptable":  [
+                                                            "m.cap[i]",
+                                                            "model.cap[i]"
+                                                        ]
+                                     }
+                                 ],
+                      "tips":  [
+                                   "pyo.Param(model.I, initialize=dict) maps each index to its value from the dictionary.",
+                                   "Indexed constraints use @model.Constraint(model.I) and receive the index i as a second argument.",
+                                   "sum(...) over m.I is the Pythonic way to write the mathematical Sigma notation."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "The model uses a Set so the same code scales to any number of products. Three things need filling: the profit Param initializer, the sum\u0027s iterator, and the per-product bound lookup."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "Objective: Î£ profit[i]*x[i] over I. Machine: Î£ hours[i]*x[i] \u003c= 200. Cap: x[i] \u003c= cap[i] for each i."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "pyo.Param(model.I, initialize=PROFIT) maps keys A/B/C to values. The sum iterates over m.I. The indexed constraint parameter is m.cap[i]."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "BLANK_1 = PROFIT, BLANK_2 = m.I, BLANK_3 = m.cap[i]."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Factory Products\")\n\nPRODUCTS = [\"A\", \"B\", \"C\"]\nPROFIT  = {\"A\": 12, \"B\": 18, \"C\": 10}\nHOURS   = {\"A\": 2,  \"B\": 4,  \"C\": 1}\nCAP     = {\"A\": 40, \"B\": 30, \"C\": 80}\n\nmodel.I      = pyo.Set(initialize=PRODUCTS)\nmodel.profit = pyo.Param(model.I, initialize=PROFIT)\nmodel.hours  = pyo.Param(model.I, initialize=HOURS)\nmodel.cap    = pyo.Param(model.I, initialize=CAP)\n\nmodel.x = pyo.Var(model.I, domain=pyo.NonNegativeIntegers)\n\n@model.Objective(sense=pyo.maximize)\ndef total_profit(m):\n    return sum(m.profit[i] * m.x[i] for i in m.I)\n\n@model.Constraint()\ndef machine(m):\n    return sum(m.hours[i] * m.x[i] for i in m.I) \u003c= 200\n\n@model.Constraint(model.I)\ndef market_cap(m, i):\n    return m.x[i] \u003c= m.cap[i]\n\nSOLVER.solve(model)\nfor i in model.I:\n    print(i, model.x[i]())",
+                      "explanation":  "Indexed sets and parameters let a single model structure scale to any number of products. pyo.Set stores the product names; pyo.Param(model.I, initialize=dict) maps each product to its data value. pyo.Var(model.I, ...) creates one variable per product. The indexed constraint @model.Constraint(model.I) is automatically replicated for each product index i, and m.cap[i] retrieves the correct bound for each. The Python generator sum(...) translates directly to the mathematical Sigma notation. This pattern â€” Set, Param, Var all indexed together â€” is the backbone of large-scale Pyomo models.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 3, Example 2 - Multi-product allocation using pyo.Set and pyo.Param (indexed models section of the lab notebook)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab3-t11",
+                      "title":  "Minimum-Cost Delivery Plan",
+                      "lab":  "lab3",
+                      "labTitle":  "Modeling and Solving Problems With Pyomo",
+                      "topic":  "linear-optimization",
+                      "type":  "complete-formulation",
+                      "difficulty":  "hard",
+                      "concepts":  [
+                                       "linear-program",
+                                       "minimization",
+                                       "objective-function",
+                                       "linear-constraint",
+                                       "modeling-techniques"
+                                   ],
+                      "estimatedMinutes":  25,
+                      "problem":  "A distributor ships goods from **two warehouses** (W1, W2) to **two shops** (S1, S2). Shipping cost per unit: W1â†’S1=â‚¬3, W1â†’S2=â‚¬5, W2â†’S1=â‚¬4, W2â†’S2=â‚¬2. W1 has **80 units** available; W2 has **60 units**. S1 demands at least **70 units**; S2 demands at least **50 units**. Decide how many units to ship on each route to **minimize total cost**. Define variables $x_{ij}$ for route $i \\to j$ and write the complete Pyomo model.",
+                      "formulation":  {
+                                          "variables":  "$x_{11}, x_{12}, x_{21}, x_{22} \\ge 0$.",
+                                          "objective":  "$\\min\\; 3x_{11} + 5x_{12} + 4x_{21} + 2x_{22}$",
+                                          "constraints":  "$x_{11} + x_{12} \\le 80$ (W1 supply); $\\; x_{21} + x_{22} \\le 60$ (W2 supply); $\\; x_{11} + x_{21} \\ge 70$ (S1 demand); $\\; x_{12} + x_{22} \\ge 50$ (S2 demand); $\\; x_{ij} \\ge 0$.",
+                                          "sense":  "minimize"
+                                      },
+                      "starterCode":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Transport\")\n\n# Route variables: x_ij = units shipped from Wi to Sj\nmodel.x11 = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.x12 = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.x21 = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.x22 = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.minimize)\ndef cost(m):\n    return ___   # COMPLETE: total shipping cost\n\n@model.Constraint()\ndef w1_supply(m):\n    return ___   # COMPLETE: W1 cannot ship more than 80\n\n@model.Constraint()\ndef w2_supply(m):\n    return ___   # COMPLETE: W2 cannot ship more than 60\n\n@model.Constraint()\ndef s1_demand(m):\n    return ___   # COMPLETE: S1 must receive at least 70\n\n@model.Constraint()\ndef s2_demand(m):\n    return ___   # COMPLETE: S2 must receive at least 50\n\nSOLVER.solve(model)\nfor v in [model.x11, model.x12, model.x21, model.x22]:\n    print(v.name, \"=\", v())",
+                      "tips":  [
+                                   "Supply constraints cap outgoing shipments from each warehouse (\u003c=).",
+                                   "Demand constraints require incoming shipments to each shop (\u003e=).",
+                                   "Only two warehouses contribute to each shop â€” keep the routes straight."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Four routes, four variables. The cost is a weighted sum. Supply is an upper limit; demand is a lower limit."
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "cost = 3x11 + 5x12 + 4x21 + 2x22. W1: x11 + x12 \u003c= 80. W2: x21 + x22 \u003c= 60. S1: x11 + x21 \u003e= 70. S2: x12 + x22 \u003e= 50."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "Objective returns the weighted sum; w1_supply returns m.x11 + m.x12 \u003c= 80; s1_demand returns m.x11 + m.x21 \u003e= 70."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "cost: return 3*m.x11 + 5*m.x12 + 4*m.x21 + 2*m.x22; w1: \u003c= 80; w2: \u003c= 60; s1: \u003e= 70; s2: \u003e= 50."
+                                    }
+                                ],
+                      "solution":  "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\nmodel = pyo.ConcreteModel(\"Transport\")\n\nmodel.x11 = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.x12 = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.x21 = pyo.Var(domain=pyo.NonNegativeReals)\nmodel.x22 = pyo.Var(domain=pyo.NonNegativeReals)\n\n@model.Objective(sense=pyo.minimize)\ndef cost(m):\n    return 3*m.x11 + 5*m.x12 + 4*m.x21 + 2*m.x22\n\n@model.Constraint()\ndef w1_supply(m):\n    return m.x11 + m.x12 \u003c= 80\n\n@model.Constraint()\ndef w2_supply(m):\n    return m.x21 + m.x22 \u003c= 60\n\n@model.Constraint()\ndef s1_demand(m):\n    return m.x11 + m.x21 \u003e= 70\n\n@model.Constraint()\ndef s2_demand(m):\n    return m.x12 + m.x22 \u003e= 50\n\nSOLVER.solve(model)\nfor v in [model.x11, model.x12, model.x21, model.x22]:\n    print(v.name, \"=\", v())",
+                      "explanation":  "This is the classic transportation problem â€” a fundamental LP. Each warehouse constrains total outflow (\u003c= supply); each shop constrains total inflow (\u003e= demand). The four route variables decouple naturally: x11 and x21 both contribute to S1\u0027s demand, while x12 and x22 contribute to S2\u0027s. The cheapest route (W2â†’S2 at â‚¬2) will be maximized by the solver; the more expensive routes fill remaining gaps. Total supply (140) exceeds total demand (120), so supply constraints will have slack.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 3, Task 2 - Production Planning with Resource Constraints (extension to transportation-style supply/demand formulation)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  },
+                  {
+                      "id":  "lab3-t12",
+                      "title":  "Identifying Binding Constraints",
+                      "lab":  "lab3",
+                      "labTitle":  "Modeling and Solving Problems With Pyomo",
+                      "topic":  "linear-optimization",
+                      "type":  "theory-quiz",
+                      "difficulty":  "medium",
+                      "concepts":  [
+                                       "linear-constraint",
+                                       "linear-program",
+                                       "objective-function"
+                                   ],
+                      "estimatedMinutes":  7,
+                      "problem":  "An LP with two variables $(x, y)$ is solved. At the optimum: $x^* = 10, y^* = 20$. The model has three constraints:\n\n- **C1:** $x + y \\le 30$ â†’ evaluated LHS = 30\n- **C2:** $2x + y \\le 50$ â†’ evaluated LHS = 40\n- **C3:** $x \\le 15$ â†’ evaluated LHS = 10\n\nWhich constraints are **binding** (active) at the optimum?",
+                      "formulation":  {
+                                          "variables":  "$x, y \\ge 0$.",
+                                          "objective":  "(any maximization)",
+                                          "constraints":  "C1: $x + y \\le 30$; C2: $2x + y \\le 50$; C3: $x \\le 15$.",
+                                          "sense":  "maximize"
+                                      },
+                      "starterCode":  "",
+                      "quiz":  {
+                                   "choices":  [
+                                                   "C1 only â€” it is the only constraint where LHS equals RHS at the optimum.",
+                                                   "C1 and C2 â€” both use resources, so both must be binding.",
+                                                   "C2 and C3 â€” they have the largest and smallest LHS values.",
+                                                   "All three constraints are always binding at any LP optimum."
+                                               ],
+                                   "answer":  0,
+                                   "rationale":  "A constraint is binding if its LHS equals its RHS at the optimal solution. C1: 10 + 20 = 30 = 30 (binding). C2: 2*10 + 20 = 40 \u003c 50 (slack = 10). C3: 10 \u003c 15 (slack = 5). Only C1 is tight."
+                               },
+                      "tips":  [
+                                   "Substitute the optimal values into each constraint\u0027s left-hand side.",
+                                   "Binding means LHS equals RHS exactly; slack means LHS \u003c RHS."
+                               ],
+                      "hints":  [
+                                    {
+                                        "level":  1,
+                                        "type":  "conceptual",
+                                        "text":  "Plug x*=10 and y*=20 into each constraint\u0027s left-hand side. Which ones exactly hit the right-hand side limit?"
+                                    },
+                                    {
+                                        "level":  2,
+                                        "type":  "mathematical",
+                                        "text":  "C1: 10+20=30=30 (binding); C2: 20+20=40 \u003c 50 (slack); C3: 10 \u003c 15 (slack)."
+                                    },
+                                    {
+                                        "level":  3,
+                                        "type":  "pyomo",
+                                        "text":  "In Pyomo, zero slack at a constraint means it is binding. Check with pyo.value(model.c.body) compared to the RHS."
+                                    },
+                                    {
+                                        "level":  4,
+                                        "type":  "almost-complete",
+                                        "text":  "The answer is option 1: only C1 is binding (LHS = RHS = 30)."
+                                    }
+                                ],
+                      "solution":  "Correct answer: option 1. Only C1 is binding. C2 has 10 units of slack (40 \u003c 50), and C3 has 5 units of slack (10 \u003c 15).",
+                      "explanation":  "A binding (or active) constraint is one where the optimal solution lies exactly on the constraint boundary â€” there is no remaining slack. For a maximization problem, the optimum typically lies at the intersection of binding constraints (a vertex of the feasible polytope). Non-binding constraints have positive slack: the resource is not fully used. Knowing which constraints are binding reveals the bottlenecks of the model and guides sensitivity analysis â€” only binding constraints have non-zero shadow prices.",
+                      "professor":  {
+                                        "originalLabReference":  "Lab 3, Example 1 - Cloud Server Allocation (the lab discusses which resource constraint is binding at the optimum)",
+                                        "originalLabSolution":  null,
+                                        "hasOriginalSolution":  false
+                                    }
+                  }
+              ]
+}

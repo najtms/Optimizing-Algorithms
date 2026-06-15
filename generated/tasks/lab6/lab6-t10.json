@@ -1,0 +1,61 @@
+{
+  "id": "lab6-t10",
+  "title": "Two-Index Model: Supply Chain Routes",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "two-index-model",
+  "type": "fill-in-blank",
+  "difficulty": "hard",
+  "concepts": ["pyo.Set", "cross-product", "two-index", "transportation"],
+  "estimatedMinutes": 25,
+  "problem": "A supply chain model ships goods from 3 warehouses to 4 customers. Shipping cost is indexed by (warehouse, customer) pairs. Fill in the blanks to complete the two-index model that minimizes total shipping cost.",
+  "formulation": {
+    "variables": "$x_{w,c} \\ge 0$: units shipped from warehouse $w$ to customer $c$.",
+    "objective": "$\\min \\sum_{w,c} cost_{w,c} \\cdot x_{w,c}$",
+    "constraints": "$\\sum_c x_{w,c} \\le supply_w \\;\\forall w$; $\\sum_w x_{w,c} \\ge demand_c \\;\\forall c$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nwarehouses = [\"WH1\", \"WH2\", \"WH3\"]\ncustomers  = [\"C1\",  \"C2\",  \"C3\",  \"C4\"]\nsupply  = {\"WH1\": 300, \"WH2\": 250, \"WH3\": 400}\ndemand  = {\"C1\": 150, \"C2\": 200, \"C3\": 175, \"C4\": 220}\ncost = {\n    (\"WH1\",\"C1\"): 4, (\"WH1\",\"C2\"): 8, (\"WH1\",\"C3\"): 6, (\"WH1\",\"C4\"): 9,\n    (\"WH2\",\"C1\"): 7, (\"WH2\",\"C2\"): 3, (\"WH2\",\"C3\"): 5, (\"WH2\",\"C4\"): 6,\n    (\"WH3\",\"C1\"): 5, (\"WH3\",\"C2\"): 6, (\"WH3\",\"C3\"): 4, (\"WH3\",\"C4\"): 3,\n}\n\nm = pyo.ConcreteModel(\"SupplyChain\")\nm.W = pyo.Set(initialize=warehouses)\nm.C = pyo.Set(initialize=customers)\nm.WC = pyo.Set(initialize=___)  # BLANK_1: cross-product of W and C\n\nm.cost   = pyo.Param(m.WC, initialize=cost)\nm.supply = pyo.Param(m.W, initialize=supply)\nm.demand = pyo.Param(m.C, initialize=demand)\n\nm.x = pyo.Var(m.WC, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef total_cost(mm):\n    return sum(mm.cost[w,c] * mm.x[w,c] for w,c in mm.WC)\n\n@m.Constraint(m.W)\ndef supply_limit(mm, w):\n    return sum(mm.x[w,c] for c in ___) <= mm.supply[w]  # BLANK_2: iterate over C\n\n@m.Constraint(m.C)\ndef demand_meet(mm, c):\n    return sum(mm.x[w,c] for w in ___) >= mm.demand[c]  # BLANK_3: iterate over W\n\nSOLVER.solve(m)\nfor w,c in m.WC:\n    v = m.x[w,c]()\n    if v > 0.01:\n        print(f\"{w}→{c}: {v:.1f} units\")",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Cross-product set of warehouses × customers",
+      "answer": "m.W * m.C",
+      "acceptable": [
+        "m.W * m.C",
+        "[(w,c) for w in warehouses for c in customers]",
+        "list(m.W * m.C)"
+      ]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Iterate over customers in supply constraint",
+      "answer": "mm.C",
+      "acceptable": ["mm.C", "m.C"]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "Iterate over warehouses in demand constraint",
+      "answer": "mm.W",
+      "acceptable": ["mm.W", "m.W"]
+    }
+  ],
+  "tips": [
+    "pyo.Set supports the * operator to create a cross-product set of tuples.",
+    "In the supply constraint, fix w and sum over all customers c.",
+    "In the demand constraint, fix c and sum over all warehouses w."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "A two-index variable x[w,c] is indexed on a set of (warehouse, customer) tuples. Pyomo creates this with m.W * m.C."},
+    {"level": 2, "type": "mathematical", "text": "BLANK_1: m.W * m.C creates {(WH1,C1),(WH1,C2),...}. BLANK_2: iterate over mm.C for fixed w. BLANK_3: iterate over mm.W for fixed c."},
+    {"level": 3, "type": "pyomo", "text": "m.WC = pyo.Set(initialize=m.W*m.C). supply sum: sum(mm.x[w,c] for c in mm.C). demand sum: sum(mm.x[w,c] for w in mm.W)."},
+    {"level": 4, "type": "almost-complete", "text": "BLANK_1=m.W*m.C, BLANK_2=mm.C, BLANK_3=mm.W."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\nwarehouses = [\"WH1\", \"WH2\", \"WH3\"]\ncustomers  = [\"C1\",  \"C2\",  \"C3\",  \"C4\"]\nsupply  = {\"WH1\": 300, \"WH2\": 250, \"WH3\": 400}\ndemand  = {\"C1\": 150, \"C2\": 200, \"C3\": 175, \"C4\": 220}\ncost = {\n    (\"WH1\",\"C1\"): 4, (\"WH1\",\"C2\"): 8, (\"WH1\",\"C3\"): 6, (\"WH1\",\"C4\"): 9,\n    (\"WH2\",\"C1\"): 7, (\"WH2\",\"C2\"): 3, (\"WH2\",\"C3\"): 5, (\"WH2\",\"C4\"): 6,\n    (\"WH3\",\"C1\"): 5, (\"WH3\",\"C2\"): 6, (\"WH3\",\"C3\"): 4, (\"WH3\",\"C4\"): 3,\n}\n\nm = pyo.ConcreteModel(\"SupplyChain\")\nm.W = pyo.Set(initialize=warehouses)\nm.C = pyo.Set(initialize=customers)\nm.WC = pyo.Set(initialize=m.W * m.C)\n\nm.cost   = pyo.Param(m.WC, initialize=cost)\nm.supply = pyo.Param(m.W, initialize=supply)\nm.demand = pyo.Param(m.C, initialize=demand)\n\nm.x = pyo.Var(m.WC, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef total_cost(mm):\n    return sum(mm.cost[w,c] * mm.x[w,c] for w,c in mm.WC)\n\n@m.Constraint(m.W)\ndef supply_limit(mm, w):\n    return sum(mm.x[w,c] for c in mm.C) <= mm.supply[w]\n\n@m.Constraint(m.C)\ndef demand_meet(mm, c):\n    return sum(mm.x[w,c] for w in mm.W) >= mm.demand[c]\n\nSOLVER.solve(m)\nfor w,c in m.WC:\n    v = m.x[w,c]()\n    if v > 0.01:\n        print(f\"{w}→{c}: {v:.1f} units\")",
+  "explanation": "Two-index models are a natural extension of the single-index pattern. Pyomo supports cross-product sets via the * operator on two pyo.Set objects, producing a set of tuples. The cost Param is then indexed on these tuples. In the supply constraint, w is fixed (passed by the decorator) and the sum runs over all customers; the demand constraint is the mirror image. This is the classic transportation problem structure and appears in logistics, network flow, and assignment problems.",
+  "professor": {
+    "originalLabReference": "Lab 6, advanced pattern - two-index transportation model with cross-product pyo.Set",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

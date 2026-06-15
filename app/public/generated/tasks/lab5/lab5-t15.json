@@ -1,0 +1,46 @@
+{
+  "id": "lab5-t15",
+  "title": "Economic Interpretation of Dual Variables",
+  "lab": "lab5",
+  "labTitle": "Linear Duality, Linear Optimization Solution Methods",
+  "topic": "duality",
+  "type": "theory-quiz",
+  "difficulty": "medium",
+  "concepts": ["dual-variables", "shadow-prices", "economic-interpretation", "linear-duality"],
+  "estimatedMinutes": 7,
+  "problem": "In the Concert Ticket Sales dual, $\\lambda_1$ (seat constraint, 800 seats) has an optimal value of **35** and $\\lambda_2$ (staff constraint, 1500 staff units) has optimal value **15**. Which statement best describes the economic meaning of $\\lambda_1 = 35$?",
+  "formulation": {
+    "variables": "$\\lambda_1 = 35$; $\\lambda_2 = 15$.",
+    "objective": "min 800*l1 + 1500*l2 (dual)",
+    "constraints": "l1+l2>=50; l1+3*l2>=120",
+    "sense": "minimize"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "Adding one more seat (raising the seat limit from 800 to 801) would increase maximum festival profit by approximately €35.",
+      "Each seat currently earns €35 in revenue.",
+      "lambda_1 = 35 means the seat constraint is non-binding.",
+      "The festival should reduce seats by 35 to maximize profit."
+    ],
+    "answer": 0,
+    "rationale": "Dual variables are shadow prices. lambda_1 = 35 means the primal optimal (maximum profit) increases by approximately €35 for each additional unit of the corresponding constraint's RHS (one more seat). This is the marginal value of the seat resource."
+  },
+  "tips": [
+    "A dual variable equals the shadow price of the corresponding primal constraint.",
+    "Shadow price = rate of change of optimal objective per unit relaxation of the constraint RHS."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "Dual variables measure how much the primal optimal changes when you give the model one more unit of a constrained resource."},
+    {"level": 2, "type": "mathematical", "text": "lambda_1 = dZ*/db_1 where b_1 is the seat limit. So Z* increases by ~35 per extra seat."},
+    {"level": 3, "type": "pyomo", "text": "Verify: re-solve the primal with seats=801, compare new optimal to original. Difference ≈ lambda_1."},
+    {"level": 4, "type": "almost-complete", "text": "The answer is option 1: each extra seat adds ~€35 to maximum profit."}
+  ],
+  "solution": "Correct answer: option 1. lambda_1 = 35 means each additional seat (relaxing the seat constraint RHS by 1) increases the primal optimal profit by approximately €35.",
+  "explanation": "Dual variables have a direct economic interpretation as shadow prices or marginal values of resources. lambda_1 = 35 means the festival could profitably 'pay' up to €35 for one extra seat, because that seat would unlock €35 of additional profit. Similarly, lambda_2 = 15 means one extra staff unit is worth €15. This insight guides resource investment decisions: if renting an extra seat costs less than €35, it is profitable to do so. Non-binding constraints have dual variables of 0, indicating that relaxing them would not help.",
+  "professor": {
+    "originalLabReference": "Lab 5, Task 2 - Concert Ticket Sales dual (interpretation of lambda_1 as value of one extra seat)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

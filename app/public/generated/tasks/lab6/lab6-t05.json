@@ -1,0 +1,47 @@
+{
+  "id": "lab6-t05",
+  "title": "pyo.Set vs pyo.RangeSet: When to Use Each",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "theory-quiz",
+  "difficulty": "easy",
+  "concepts": ["pyo.Set", "pyo.RangeSet", "indexed-model", "data-driven"],
+  "estimatedMinutes": 5,
+  "problem": "You have a pandas DataFrame with named product rows (e.g., 'Widget', 'Gadget', 'Gizmo'). Which Pyomo construct should you use to build the index set for your model?",
+  "formulation": {
+    "variables": "N/A",
+    "objective": "N/A",
+    "constraints": "N/A",
+    "sense": "N/A"
+  },
+  "starterCode": "",
+  "quiz": {
+    "choices": [
+      "pyo.Set(initialize=data.index.tolist()) — because the index contains named strings, not integers.",
+      "pyo.RangeSet(len(data)) — because RangeSet is always the right choice for DataFrame rows.",
+      "pyo.Set(initialize=range(len(data))) — equivalent to RangeSet but always use range() instead.",
+      "No set needed — pyo.Param can read directly from a DataFrame without a set."
+    ],
+    "answer": 0,
+    "rationale": "pyo.Set(initialize=...) accepts any iterable, including string labels from a DataFrame index. pyo.RangeSet(n) is only appropriate when the index is consecutive integers 1..n. Using string keys keeps the model readable and matches the DataFrame labels exactly."
+  },
+  "tips": [
+    "pyo.RangeSet(n) creates {1, 2, ..., n} — integers only.",
+    "pyo.Set(initialize=list) accepts any hashable elements including strings.",
+    "Named keys are preferable when they come from real-world data."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "The DataFrame index has string labels. RangeSet only works for integer ranges. pyo.Set is the flexible choice."},
+    {"level": 2, "type": "mathematical", "text": "String-indexed Param: m.profit['Widget'] is more readable than m.profit[1]."},
+    {"level": 3, "type": "pyomo", "text": "pyo.Set(initialize=data.index.tolist()) works for any hashable index type."},
+    {"level": 4, "type": "almost-complete", "text": "Option 1 is correct."}
+  ],
+  "solution": "Correct answer: option 1. Use pyo.Set(initialize=data.index.tolist()) for named string indices. pyo.RangeSet is reserved for consecutive integer sets like {1, ..., n}.",
+  "explanation": "pyo.RangeSet(n) is a shorthand for {1, 2, ..., n} and only works when the index is a sequence of consecutive integers. When a DataFrame has string labels (product names, course names, city names), pyo.Set(initialize=...) is the correct choice. It accepts any Python iterable of hashable objects and keeps the Pyomo model's constraint and variable names aligned with the real-world data. This makes debugging and interpreting results much easier because you see 'Widget: 42 units' rather than '1: 42 units'.",
+  "professor": {
+    "originalLabReference": "Lab 6, Introduction section - pyo.Set vs pyo.RangeSet choice when using DataFrames",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

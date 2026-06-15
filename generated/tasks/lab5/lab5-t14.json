@@ -1,0 +1,37 @@
+{
+  "id": "lab5-t14",
+  "title": "Dual with ConstraintList: Three-Variable Problem",
+  "lab": "lab5",
+  "labTitle": "Linear Duality, Linear Optimization Solution Methods",
+  "topic": "duality",
+  "type": "complete-formulation",
+  "difficulty": "hard",
+  "concepts": ["dual-problem", "pyomo-sets", "constraint-list", "linear-duality"],
+  "estimatedMinutes": 25,
+  "problem": "Use the `solve_dual_problem(b, A, c)` pattern to solve the dual of the following primal:\n\n$\\min\\; 6x_1 + 8x_2 + 5x_3$ subject to $x_1 + 2x_2 \\ge 4$, $3x_1 + x_3 \\ge 6$, $x_2 + 2x_3 \\ge 5$, $x_i \\ge 0$.\n\nDerive b, A, and c from the primal, then call the function. Also state what each dual variable represents economically.",
+  "formulation": {
+    "variables": "$\\lambda_1, \\lambda_2, \\lambda_3 \\ge 0$.",
+    "objective": "$\\max\\; 4\\lambda_1 + 6\\lambda_2 + 5\\lambda_3$",
+    "constraints": "$\\lambda_1 + 3\\lambda_2 \\le 6$; $\\; 2\\lambda_1 + \\lambda_3 \\le 8$; $\\; \\lambda_2 + 2\\lambda_3 \\le 5$.",
+    "sense": "maximize"
+  },
+  "starterCode": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndef solve_dual_problem(b, A, c):\n    m = pyo.ConcreteModel()\n    n_vars = len(b)\n    n_cons = len(c)\n    m.l = pyo.Var(range(n_vars), domain=pyo.NonNegativeReals)\n    m.obj = pyo.Objective(\n        expr=sum(b[i] * m.l[i] for i in range(n_vars)),\n        sense=pyo.maximize\n    )\n    m.constraints = pyo.ConstraintList()\n    for j in range(n_cons):\n        m.constraints.add(\n            sum(A[i][j] * m.l[i] for i in range(n_vars)) <= c[j]\n        )\n    SOLVER.solve(m)\n    return [round(pyo.value(m.l[i]), 4) for i in range(n_vars)], round(pyo.value(m.obj), 4)\n\n# Primal: min 6x1 + 8x2 + 5x3\n# subject to: x1 + 2x2 >= 4\n#             3x1      + x3 >= 6\n#                  x2 + 2x3 >= 5\n#\n# COMPLETE: fill in b, A, c\nb = ___   # COMPLETE: RHS of primal constraints\nA = ___   # COMPLETE: primal constraint matrix (row = constraint, col = variable)\nc = ___   # COMPLETE: primal objective coefficients\n\nlambdas, obj = solve_dual_problem(b, A, c)\nprint(\"Dual variables:\", lambdas)\nprint(\"Dual obj (= primal min):\", obj)",
+  "tips": [
+    "b = RHS of primal constraints = [4, 6, 5].",
+    "A[i][j] = coefficient of x_j in constraint i. Build the matrix row by row.",
+    "c = primal objective coefficients = [6, 8, 5]."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "For a min LP with >= constraints: dual obj uses b (RHS), dual constraints use A matrix, dual RHS uses c (obj coefficients)."},
+    {"level": 2, "type": "mathematical", "text": "b=[4,6,5]; A=[[1,2,0],[3,0,1],[0,1,2]]; c=[6,8,5]."},
+    {"level": 3, "type": "pyomo", "text": "b=[4,6,5]; A=[[1,2,0],[3,0,1],[0,1,2]]; c=[6,8,5]. Then call solve_dual_problem(b, A, c)."},
+    {"level": 4, "type": "almost-complete", "text": "b=[4,6,5], A=[[1,2,0],[3,0,1],[0,1,2]], c=[6,8,5]."}
+  ],
+  "solution": "import pyomo.environ as pyo\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndef solve_dual_problem(b, A, c):\n    m = pyo.ConcreteModel()\n    n_vars = len(b)\n    n_cons = len(c)\n    m.l = pyo.Var(range(n_vars), domain=pyo.NonNegativeReals)\n    m.obj = pyo.Objective(\n        expr=sum(b[i] * m.l[i] for i in range(n_vars)),\n        sense=pyo.maximize\n    )\n    m.constraints = pyo.ConstraintList()\n    for j in range(n_cons):\n        m.constraints.add(\n            sum(A[i][j] * m.l[i] for i in range(n_vars)) <= c[j]\n        )\n    SOLVER.solve(m)\n    return [round(pyo.value(m.l[i]), 4) for i in range(n_vars)], round(pyo.value(m.obj), 4)\n\nb = [4, 6, 5]\nA = [[1, 2, 0], [3, 0, 1], [0, 1, 2]]\nc = [6, 8, 5]\n\nlambdas, obj = solve_dual_problem(b, A, c)\nprint(\"Dual variables:\", lambdas)\nprint(\"Dual obj (= primal min):\", obj)",
+  "explanation": "To use solve_dual_problem, extract the three inputs from the primal: b = the RHS of primal constraints = [4,6,5]; A = the primal constraint coefficient matrix where A[i][j] is the coefficient of x_j in constraint i; c = the primal objective coefficients = [6,8,5]. The function solves max b^T*lambda, A^T*lambda <= c. By strong duality, the dual optimal equals the primal minimum. Each dual variable lambda_i represents the marginal cost reduction per unit relaxation of primal constraint i.",
+  "professor": {
+    "originalLabReference": "Lab 5, Focus section - solve_dual_problem applied to a 3-constraint, 3-variable primal",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

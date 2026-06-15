@@ -1,0 +1,63 @@
+{
+  "id": "lab6-t03",
+  "title": "Cloud Storage Allocation: pyo.Param with Dict Init",
+  "lab": "lab6",
+  "labTitle": "Pandas DataFrames and Indexed Pyomo Models",
+  "topic": "indexed-models",
+  "type": "fill-in-blank",
+  "difficulty": "medium",
+  "concepts": ["pyo.Param", "pyo.Set", "DataFrame", "indexed-constraints"],
+  "estimatedMinutes": 18,
+  "problem": "A cloud provider has 6 storage tiers. A DataFrame stores cost-per-GB and latency data. Fill in the four blanks to complete the indexed model that minimizes total cost while meeting minimum latency requirements and a 500 GB total allocation.",
+  "formulation": {
+    "variables": "$x_i \\ge 0$: GB allocated to tier $i$.",
+    "objective": "$\\min \\sum_i cost_i \\cdot x_i$",
+    "constraints": "$\\sum_i x_i = 500$; $\\; latency_i \\cdot x_i \\ge min\\_sla_i \\;\\forall i$.",
+    "sense": "minimize"
+  },
+  "starterCode": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"tier\":    [\"Hot\",  \"Warm\", \"Cool\",  \"Cold\",  \"Archive\", \"Glacier\"],\n    \"cost\":    [0.023,  0.015,  0.010,   0.004,   0.001,     0.0004],\n    \"latency\": [1,      5,      50,      500,     5000,      50000],\n    \"min_sla\": [100,    80,     60,      40,      20,        10]\n}).set_index(\"tier\")\n\nm = pyo.ConcreteModel(\"CloudStorage\")\nm.TIERS   = pyo.Set(initialize=data.index.tolist())\nm.cost    = pyo.Param(m.TIERS, initialize=data[\"cost\"].to_dict())\nm.latency = pyo.Param(m.TIERS, initialize=data[\"latency\"].to_dict())\nm.min_sla = pyo.Param(m.TIERS, initialize=___) # BLANK_1: min_sla column as dict\n\nm.x = pyo.Var(___, domain=pyo.NonNegativeReals) # BLANK_2: index on TIERS\n\n@m.Objective(sense=pyo.minimize)\ndef total_cost(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in ___) # BLANK_3: iterate over TIERS\n\n@m.Constraint()\ndef total_alloc(mm):\n    return sum(mm.x[i] for i in mm.TIERS) == 500\n\n@m.Constraint(m.TIERS)\ndef sla_floor(mm, i):\n    return mm.latency[i] * mm.x[i] >= ___ # BLANK_4: minimum SLA for tier i\n\nSOLVER.solve(m)\nfor t in m.TIERS:\n    print(f\"{t}: {m.x[t]():.2f} GB\")",
+  "blanks": [
+    {
+      "id": "BLANK_1",
+      "label": "Initialize min_sla Param from DataFrame",
+      "answer": "data[\"min_sla\"].to_dict()",
+      "acceptable": ["data[\"min_sla\"].to_dict()", "data['min_sla'].to_dict()"]
+    },
+    {
+      "id": "BLANK_2",
+      "label": "Index pyo.Var on the tiers set",
+      "answer": "m.TIERS",
+      "acceptable": ["m.TIERS", "m.TIERS,"]
+    },
+    {
+      "id": "BLANK_3",
+      "label": "Iterate over the tiers set in objective",
+      "answer": "mm.TIERS",
+      "acceptable": ["mm.TIERS", "m.TIERS"]
+    },
+    {
+      "id": "BLANK_4",
+      "label": "RHS of the SLA floor constraint",
+      "answer": "mm.min_sla[i]",
+      "acceptable": ["mm.min_sla[i]", "m.min_sla[i]"]
+    }
+  ],
+  "tips": [
+    "All four blanks follow the same pattern used in the E-Learning task.",
+    "pyo.Var indexed on a set: pyo.Var(m.TIERS, domain=...).",
+    "In a constraint function, use mm (the model argument) to access components."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "BLANK_1 converts a DataFrame column to a dict. BLANK_2 names the set the Var is indexed on. BLANK_3 is which set to iterate over. BLANK_4 is the Param value for tier i."},
+    {"level": 2, "type": "mathematical", "text": "BLANK_1: to_dict(). BLANK_2: m.TIERS. BLANK_3: mm.TIERS. BLANK_4: mm.min_sla[i]."},
+    {"level": 3, "type": "pyomo", "text": "BLANK_1 = data['min_sla'].to_dict(); BLANK_2 = m.TIERS; BLANK_3 = mm.TIERS; BLANK_4 = mm.min_sla[i]."},
+    {"level": 4, "type": "almost-complete", "text": "All four: data['min_sla'].to_dict(), m.TIERS, mm.TIERS, mm.min_sla[i]."}
+  ],
+  "solution": "import pyomo.environ as pyo\nimport pandas as pd\n\nSOLVER = pyo.SolverFactory(\"appsi_highs\")\n\ndata = pd.DataFrame({\n    \"tier\":    [\"Hot\",  \"Warm\", \"Cool\",  \"Cold\",  \"Archive\", \"Glacier\"],\n    \"cost\":    [0.023,  0.015,  0.010,   0.004,   0.001,     0.0004],\n    \"latency\": [1,      5,      50,      500,     5000,      50000],\n    \"min_sla\": [100,    80,     60,      40,      20,        10]\n}).set_index(\"tier\")\n\nm = pyo.ConcreteModel(\"CloudStorage\")\nm.TIERS   = pyo.Set(initialize=data.index.tolist())\nm.cost    = pyo.Param(m.TIERS, initialize=data[\"cost\"].to_dict())\nm.latency = pyo.Param(m.TIERS, initialize=data[\"latency\"].to_dict())\nm.min_sla = pyo.Param(m.TIERS, initialize=data[\"min_sla\"].to_dict())\n\nm.x = pyo.Var(m.TIERS, domain=pyo.NonNegativeReals)\n\n@m.Objective(sense=pyo.minimize)\ndef total_cost(mm):\n    return sum(mm.cost[i] * mm.x[i] for i in mm.TIERS)\n\n@m.Constraint()\ndef total_alloc(mm):\n    return sum(mm.x[i] for i in mm.TIERS) == 500\n\n@m.Constraint(m.TIERS)\ndef sla_floor(mm, i):\n    return mm.latency[i] * mm.x[i] >= mm.min_sla[i]\n\nSOLVER.solve(m)\nfor t in m.TIERS:\n    print(f\"{t}: {m.x[t]():.2f} GB\")",
+  "explanation": "All four blanks reinforce the Set/Param/Var/constraint recipe: .to_dict() converts any pandas Series to the dict format pyo.Param expects; pyo.Var takes the set as its first argument; the objective and constraints iterate over mm.TIERS (the model's copy of the set); the indexed constraint receives element i and uses mm.min_sla[i] to access the parameter value for that specific tier.",
+  "professor": {
+    "originalLabReference": "Lab 6, Task 3 - Cloud Storage Allocation (6-tier indexed model with SLA constraints)",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}

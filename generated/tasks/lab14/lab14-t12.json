@@ -1,0 +1,47 @@
+{
+  "id": "lab14-t12",
+  "title": "Effect of Holding Cost on Order Quantity",
+  "lab": "lab14",
+  "labTitle": "Conic Optimization",
+  "topic": "conic-optimization",
+  "type": "theory-quiz",
+  "difficulty": "medium",
+  "concepts": ["EOQ", "holding-cost", "sensitivity", "analytical-formula"],
+  "estimatedMinutes": 10,
+  "problem": "Using the EOQ formula x* = sqrt(2cd/h), if the holding cost h doubles from 0.75 to 1.50 (all else equal: c=500, d=10000), by what factor does the optimal order quantity x* change?",
+  "formulation": {
+    "variables": "h₁=0.75 → h₂=1.50; c=500, d=10000",
+    "objective": "Compute x₂*/x₁*",
+    "constraints": "N/A",
+    "sense": "N/A"
+  },
+  "starterCode": "# No code to write — select the correct answer.\n# x* = sqrt(2*c*d / h)\n# x1* = sqrt(2*500*10000 / 0.75) ≈ 3651\n# x2* = sqrt(2*500*10000 / 1.50) ≈ ???\n#\n# Options:\n# (A) x2* = x1* * 2     (doubles)\n# (B) x2* = x1* / 2     (halves)\n# (C) x2* = x1* / sqrt(2)  (≈ 0.707x)\n# (D) x2* = x1* * sqrt(2)  (≈ 1.414x)",
+  "quiz": {
+    "choices": [
+      "x2* = x1* * 2  (doubles)",
+      "x2* = x1* / 2  (halves)",
+      "x2* = x1* / sqrt(2)  (≈ 0.707x)",
+      "x2* = x1* * sqrt(2)  (≈ 1.414x)"
+    ],
+    "answer": "x2* = x1* / sqrt(2)  (≈ 0.707x)",
+    "rationale": "x* = sqrt(2cd/h). When h doubles, x* = sqrt(2cd/(2h)) = sqrt(2cd/h) / sqrt(2) = x1*/sqrt(2). So x* decreases by a factor of sqrt(2) ≈ 0.707. Numerically: x1*=sqrt(10000000/0.75)≈3651, x2*=sqrt(10000000/1.50)≈2582≈3651/1.414. The square root means doubling h does NOT halve x* — it only reduces it by about 29%."
+  },
+  "tips": [
+    "x* ∝ 1/sqrt(h). Doubling h multiplies x* by 1/sqrt(2).",
+    "The relationship is sub-linear: you need to quadruple h to halve x*.",
+    "This is why EOQ is 'robust': large cost changes → smaller quantity changes."
+  ],
+  "hints": [
+    {"level": 1, "type": "conceptual", "text": "x* = sqrt(2cd/h). If h → 2h, the new x* = sqrt(2cd/2h) = x*/sqrt(2)."},
+    {"level": 2, "type": "mathematical", "text": "Ratio: x2*/x1* = sqrt(h1/h2) = sqrt(0.75/1.50) = sqrt(0.5) = 1/sqrt(2) ≈ 0.707."},
+    {"level": 3, "type": "pyomo", "text": "Answer: C. x2* = x1*/sqrt(2)."},
+    {"level": 4, "type": "almost-complete", "text": "Answer is C: x2* = x1* / sqrt(2). Ratio ≈ 0.707."}
+  ],
+  "solution": "# Answer: C — x2* = x1* / sqrt(2)\n#\nimport numpy as np\nc, d = 500.0, 10000.0\nh1, h2 = 0.75, 1.50\n\nx1 = np.sqrt(2*c*d/h1)\nx2 = np.sqrt(2*c*d/h2)\nprint(f\"x1* = {x1:.2f}\")\nprint(f\"x2* = {x2:.2f}\")\nprint(f\"Ratio x2*/x1* = {x2/x1:.4f} (= 1/sqrt(2) = {1/np.sqrt(2):.4f})\")",
+  "explanation": "Since x* = sqrt(2cd/h), we have x* ∝ h^(-1/2). Doubling h (h → 2h) gives x_new = x_old * (h/(2h))^(1/2) = x_old / sqrt(2). This is the key insight: because of the square root, parameter changes have a dampened effect on x*. To halve x*, you must quadruple h (since sqrt(1/4) = 1/2). This robustness property of EOQ is why it remains practical even when cost estimates are imprecise.",
+  "professor": {
+    "originalLabReference": "Lab 14 — sensitivity analysis quiz",
+    "originalLabSolution": null,
+    "hasOriginalSolution": false
+  }
+}
